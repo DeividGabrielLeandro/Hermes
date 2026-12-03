@@ -39,6 +39,19 @@ namespace Hermes.Api.Services
 
             return id_gerado;
         }
+        public async Task<bool> DeletarConversa(int idConversa, string email)
+        {
+            await using var conn = await banco.OpenConnectionAsync();
+            var sql = @"DELETE FROM conversas
+                WHERE id = @id
+                AND usuario_id = (SELECT id FROM usuarios WHERE email = @email)";
+            await using var comando = new NpgsqlCommand(sql, conn);
+            comando.Parameters.AddWithValue("id", idConversa);
+            comando.Parameters.AddWithValue("email", email);
+
+            int linhasApagadas = await comando.ExecuteNonQueryAsync();
+            return linhasApagadas > 0;
+        }
         public async Task SalvarMensagem(int conversa_id, string papel, string conteudo)
         {
             await using var conn = await banco.OpenConnectionAsync();

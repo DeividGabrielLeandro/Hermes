@@ -133,13 +133,14 @@ async function carregarConversa(id, email) {
   }
   if (resposta.status === 401) return sessaoExpirou();
 }
-async function enviarJSON(mensagem, email, modelo) {
+
+async function enviarJSON(textoMensagem, email, modelo) {
   if (enviar.disabled) return;
   enviar.disabled = true;
   const conversaDeOrigem = idConversa;
 
   const usuario = {
-    mensagem: mensagem,
+    mensagem: textoMensagem,
     email: email,
     idConversa: idConversa,
     modelo: modelo,
@@ -167,8 +168,13 @@ async function enviarJSON(mensagem, email, modelo) {
     carregarHistorico(email);
   } else if (resposta.status === 400) {
     mostrarMensagem(await resposta.json(), "mensagemAPI");
+    mensagem.value = textoMensagem;
+  } else if (resposta.status === 401) return sessaoExpirou();
+  else if (resposta.status === 500) {
+    const erro = await resposta.json();
+    mostrarMensagem(erro.detail, "mensagemAPI");
+    mensagem.value = textoMensagem;
   }
-  if (resposta.status === 401) return sessaoExpirou();
 }
 
 async function enviarChave(chaveAPI, email) {

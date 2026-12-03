@@ -193,6 +193,8 @@ app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem
     {
         try
         {
+            int tentativas = 0;
+            string resposta = "";
 
             string email = usuario.FindFirst("email")!.Value;
 
@@ -234,21 +236,45 @@ app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem
             se ele escrever de forma informal, com gírias, responda no mesmo tom, de um jeito natural; 
             se ele for mais formal, seja formal também.";
 
-            var contexto = await conversa.ListarMensagens(conversaId.Value);
-            contexto.Add(new MensagemResumo("user", dados.Mensagem));
-            contexto.Insert(0, new MensagemResumo("system", instrucao));
-            await conversa.SalvarMensagem(conversaId.Value, "user", dados.Mensagem);
+            do
+            {
+                try
+                {
+                    var contexto = await conversa.ListarMensagens(conversaId.Value);
+                    contexto.Add(new MensagemResumo("user", dados.Mensagem));
+                    contexto.Insert(0, new MensagemResumo("system", instrucao));
+                    resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
+                }
+                catch (Exception)
+                {
+                    tentativas++;
+                }
 
-            // 6. Manda pra IA e salva a resposta
-            var resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
-            await conversa.SalvarMensagem(conversaId.Value, "model", resposta);
+            } while (tentativas <= 2 && resposta == "");
+            if (resposta != "")
+            {
+                await conversa.SalvarMensagem(conversaId.Value, "user", dados.Mensagem);
 
-            return Results.Ok(new { resposta, conversaId });
+                await conversa.SalvarMensagem(conversaId.Value, "model", resposta);
+
+                return Results.Ok(new { resposta, conversaId });
+            }
+            else
+            {
+                if (dados.idConversa == null)
+                {
+                    await conversa.DeletarConversa(conversaId.Value, email);
+                }
+                return Results.BadRequest("A API deu problema ao retornar a mensagem, tente novamente mais tarde.");
+
+            }
+
+
+
 
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
             return Results.Problem(ex.Message);
         }
 
