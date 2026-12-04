@@ -161,6 +161,8 @@ async function enviarJSON(textoMensagem, email, modelo) {
 
   if (resposta.status === 200) {
     const dados = await resposta.json();
+    document.getElementById("provedorApi").textContent = modelo;
+
     if (idConversa === conversaDeOrigem) {
       idConversa = dados.conversaId;
       mostrarMensagem(dados.resposta, "mensagemAPI");

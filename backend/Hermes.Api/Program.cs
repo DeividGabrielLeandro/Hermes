@@ -197,6 +197,7 @@ app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem
             string resposta = "";
 
             string email = usuario.FindFirst("email")!.Value;
+            var nome = await usuarios.BuscarNome(email);
 
             // 1. Conversa: cria uma nova ou confere se a antiga é do usuário
             int? conversaId = dados.idConversa;
@@ -234,7 +235,7 @@ app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem
             Responda SEMPRE em português do Brasil, mesmo que a mensagem tenha palavras em inglês. 
             Nunca troque de idioma no meio da resposta.Adapte seu jeito de falar ao do usuário: 
             se ele escrever de forma informal, com gírias, responda no mesmo tom, de um jeito natural; 
-            se ele for mais formal, seja formal também.";
+            se ele for mais formal, seja formal também. O nome do usuário é {nome}";
 
             do
             {
