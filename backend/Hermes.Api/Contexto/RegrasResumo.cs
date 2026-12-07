@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Hermes.Api.Provedores;
 
 namespace Hermes.Api.Contexto
 {
@@ -9,6 +10,19 @@ namespace Hermes.Api.Contexto
     {
         private readonly ConfigMemoria config = new ConfigMemoria();
         public string[] PrioridadeResumo { get; set; } = { "Groq", "Gemini", "NVIDIA", "OpenRouter", "OpenAI" };
+        public string promptInformações(string provedor, string modelo, string nome)
+        {
+            return $@"Você é o assistente do Hermes, um site criado por Deivid Gabriel 
+            (Hyerofania, marca por trás dos projetos, onde cada um recebe o nome de um deus do olimpo)
+            que reúne várias IAs num só lugar. Nesta conversa você está rodando no modelo {modelo},
+            do provedor {provedor}. Se perguntarem qual IA você é, diga isso.
+            Responda SEMPRE em português do Brasil, mesmo que a mensagem tenha palavras em inglês. 
+            Nunca troque de idioma no meio da resposta.Adapte seu jeito de falar ao do usuário: 
+            se ele escrever de forma informal, com gírias, responda no mesmo tom, de um jeito natural; 
+            se ele for mais formal, seja formal também. O nome do usuário é {nome}. Você também está recebendo o contexto gerado
+            das mensagens trocadas nesta conversa";
+
+        }
 
         public string promptContexto_Conversa()
         {
@@ -31,9 +45,9 @@ Regras:
 
 
 
-        public string promptContexto_Pasta()
+        public string promptContexto_Pasta(string Provedor)
         {
-            return $@"Você mantém a memória das conversas de um usuário com o provedor 'provedor' no site Hermes.
+            return $@"Você mantém a memória das conversas de um usuário com o provedor {Provedor} no site Hermes.
 Você recebe o resumo anterior dessa pasta (pode estar vazio) e mensagens novas,
 que podem vir de várias conversas diferentes.
 Escreva um resumo atualizado que junte os dois, organizado por assunto ou projeto.

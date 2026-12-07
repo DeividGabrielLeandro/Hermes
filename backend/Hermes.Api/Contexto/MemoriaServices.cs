@@ -11,7 +11,7 @@ namespace Hermes.Api.Contexto
 {
     public class MemoriaServices
     {
-        public record MensagensConversa(long Conversa_id, string Papel, string Conteudo);
+        public record MensagensConversa(long Id, string Papel, string Conteudo);
         public record Memoria(string Texto, long UltimaMensagemId, DateTime AtualizadoEm);
         private readonly NpgsqlDataSource banco;
         private readonly ChaveServices cripto;
@@ -62,7 +62,7 @@ namespace Hermes.Api.Contexto
 
             return null!;
         }
-        public async Task<bool> SalvarMemoria(string escopo, int? conversaId, string email, string? provedor, string texto, long ultimaMensagemId)
+        public async Task<bool> SalvarMemoria(string escopo, long? conversaId, string email, string? provedor, string texto, long ultimaMensagemId)
         {
             await using var conn = await banco.OpenConnectionAsync();
 
@@ -143,5 +143,6 @@ namespace Hermes.Api.Contexto
             }
             return mensagens;
         }
+
     }
 }

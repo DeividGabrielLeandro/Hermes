@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Hermes.Api.Contexto;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +32,10 @@ builder.Services.AddScoped<ConversaServices>();
 builder.Services.AddScoped<ChaveServices>();
 builder.Services.AddScoped<TokenServices>();
 builder.Services.AddScoped<OpenAiServices>();
+builder.Services.AddScoped<ContextoServices>();
+builder.Services.AddScoped<ConfigMemoria>();
+builder.Services.AddScoped<MemoriaServices>();
+builder.Services.AddScoped<RegrasResumo>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opcoes =>
@@ -189,12 +194,15 @@ app.MapPost("/api/auth/redefinir-senha", async (RedefinirSenha dados, UsuarioSer
         }
 
     });
-app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem dados, UsuarioServices usuarios, ConversaServices conversa, ChaveServices chave, OpenAiServices openIA) =>
+app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem dados, UsuarioServices usuarios,
+ConversaServices conversa, ChaveServices chave, OpenAiServices openIA, ContextoServices Contexto, ConfigMemoria config, 
+MemoriaServices memoria, RegrasResumo resumo) =>
     {
         try
         {
             int tentativas = 0;
             string resposta = "";
+            string resumoAntigo = "";
 
             string email = usuario.FindFirst("email")!.Value;
             var nome = await usuarios.BuscarNome(email);
@@ -228,22 +236,26 @@ app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem
                 return Results.BadRequest("Chave não reconhecida.");
 
             // 5. Instrução + histórico
-            string instrucao = $@"Você é o assistente do Hermes, um site criado por Deivid Gabriel 
-            (Hyerofania, marca por trás dos projetos, onde cada um recebe o nome de um deus do olimpo)
-            que reúne várias IAs num só lugar. Nesta conversa você está rodando no modelo {infoModelo.Modelo},
-            do provedor {infoModelo.Provedor}. Se perguntarem qual IA você é, diga isso.
-            Responda SEMPRE em português do Brasil, mesmo que a mensagem tenha palavras em inglês. 
-            Nunca troque de idioma no meio da resposta.Adapte seu jeito de falar ao do usuário: 
-            se ele escrever de forma informal, com gírias, responda no mesmo tom, de um jeito natural; 
-            se ele for mais formal, seja formal também. O nome do usuário é {nome}";
+            string instrucao = resumo.promptInformações(infoModelo.Provedor, infoModelo.Modelo, nome!);
 
+                    if (config.ContextoConversa)
+                    {
+                        var antigo = await memoria.ContextoAntigo("conversa", conversaId, email, null);
+                        resumoAntigo = antigo?.Texto ?? "";
+                    }
             do
             {
                 try
                 {
+
+
                     var contexto = await conversa.ListarMensagens(conversaId.Value);
                     contexto.Add(new MensagemResumo("user", dados.Mensagem));
                     contexto.Insert(0, new MensagemResumo("system", instrucao));
+
+                    if (resumoAntigo != "")
+                        contexto.Insert(1, new MensagemResumo("system", resumoAntigo));
+
                     resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
                 }
                 catch (Exception)
@@ -257,6 +269,16 @@ app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem
                 await conversa.SalvarMensagem(conversaId.Value, "user", dados.Mensagem);
 
                 await conversa.SalvarMensagem(conversaId.Value, "model", resposta);
+
+                try
+                {
+                    if (config.ContextoConversa)
+                        await Contexto.GerarResumo("conversa", conversaId, email, null);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[resumo falhou: {ex.Message}]");
+                }
 
                 return Results.Ok(new { resposta, conversaId });
             }
