@@ -195,14 +195,16 @@ app.MapPost("/api/auth/redefinir-senha", async (RedefinirSenha dados, UsuarioSer
 
     });
 app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem dados, UsuarioServices usuarios,
-ConversaServices conversa, ChaveServices chave, OpenAiServices openIA, ContextoServices Contexto, ConfigMemoria config, 
+ConversaServices conversa, ChaveServices chave, OpenAiServices openIA, ContextoServices Contexto, ConfigMemoria config,
 MemoriaServices memoria, RegrasResumo resumo) =>
     {
         try
         {
             int tentativas = 0;
             string resposta = "";
-            string resumoAntigo = "";
+            string resumoConversa = "";
+            string resumoPasta = "";
+            string resumoGeral = "";
 
             string email = usuario.FindFirst("email")!.Value;
             var nome = await usuarios.BuscarNome(email);
@@ -238,25 +240,31 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             // 5. Instrução + histórico
             string instrucao = resumo.promptInformações(infoModelo.Provedor, infoModelo.Modelo, nome!);
 
-                    if (config.ContextoConversa)
-                    {
-                        var antigo = await memoria.ContextoAntigo("conversa", conversaId, email, null);
-                        resumoAntigo = antigo?.Texto ?? "";
-                    }
+            if (config.ContextoConversa)
+            {
+                var antigo = await memoria.ContextoAntigo("conversa", conversaId, email, null);
+                resumoConversa = antigo?.Texto ?? "";
+            }
+            if (config.ContextoPasta)
+            {
+                var antigo = await memoria.ContextoAntigo("pasta", null, email, infoModelo.Provedor);
+                resumoPasta = antigo?.Texto ?? "";
+            }
             do
             {
                 try
                 {
-
-
                     var contexto = await conversa.ListarMensagens(conversaId.Value);
                     contexto.Add(new MensagemResumo("user", dados.Mensagem));
                     contexto.Insert(0, new MensagemResumo("system", instrucao));
 
-                    if (resumoAntigo != "")
-                        contexto.Insert(1, new MensagemResumo("system", resumoAntigo));
+                    if (resumoConversa != "")
+                        contexto.Insert(1, new MensagemResumo("system", "Resumo do que já foi falado nesta conversa:\n" + resumoConversa));
+                    if (resumoPasta != "")
+                        contexto.Insert(1, new MensagemResumo("system", "Resumo das outras conversas do usuário com este provedor:\n" + resumoPasta));
 
                     resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
+
                 }
                 catch (Exception)
                 {
@@ -274,6 +282,8 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 {
                     if (config.ContextoConversa)
                         await Contexto.GerarResumo("conversa", conversaId, email, null);
+                    if (config.ContextoPasta)
+                        await Contexto.GerarResumo("pasta", null, email, infoModelo.Provedor);
                 }
                 catch (Exception ex)
                 {

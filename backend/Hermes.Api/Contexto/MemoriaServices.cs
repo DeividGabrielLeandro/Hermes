@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using Npgsql;
 using System.Text;
 using Hermes.Api.Services;
+using System.Net.Http.Headers;
 
 namespace Hermes.Api.Contexto
 {
@@ -143,6 +144,15 @@ namespace Hermes.Api.Contexto
             }
             return mensagens;
         }
+        public bool UltimoCorte(DateTime horarioCorte, DateTime horarioResumo)
+        {
+            DateTime horarioAtual = DateTime.UtcNow;
 
+            if (horarioCorte > horarioResumo && horarioCorte <= horarioAtual)
+            {
+                return true;
+            }
+            return false;
+        }
     }
 }

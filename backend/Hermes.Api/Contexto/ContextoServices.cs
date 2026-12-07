@@ -8,7 +8,7 @@ namespace Hermes.Api.Contexto
 {
     public class ContextoServices
     {
-        private int LimiteMensagensLidas { get; set; } = 200;
+        private int LimiteMensagensLidas { get; set; } = 100;
         private readonly ConfigMemoria config = new();
         private readonly RegrasResumo regras = new();
         private readonly ChaveServices cripto;
@@ -24,6 +24,7 @@ namespace Hermes.Api.Contexto
         {
             string apiKey = "";
             string prompt = "";
+            bool atualizarResumo = false;
             switch (escopo)
             {
                 case "conversa":
@@ -58,18 +59,32 @@ namespace Hermes.Api.Contexto
             string resumoAntigo = antigo?.Texto ?? "";
             long ultimaId = antigo?.UltimaMensagemId ?? 0;
 
+            DateTime corte1 = DateTime.UtcNow.Date + config.Horario1.ToTimeSpan();
+            DateTime corte2 = DateTime.UtcNow.Date + config.Horario2.ToTimeSpan();
+            DateTime corte3 = DateTime.UtcNow.Date + config.Horario3.ToTimeSpan();
+
+            if (antigo == null)
+            {
+                atualizarResumo = true;
+            }
+            else
+            {
+                if (memoria.UltimoCorte(corte1, antigo.AtualizadoEm) || memoria.UltimoCorte(corte2, antigo.AtualizadoEm) ||
+                memoria.UltimoCorte(corte3, antigo.AtualizadoEm) || memoria.UltimoCorte(corte3.AddDays(-1), antigo.AtualizadoEm))
+                    atualizarResumo = true;
+            }
+
+            if (escopo != "conversa" && !atualizarResumo)
+                return false;
+
             var mensagens = await memoria.BuscarMensagens(escopo, conversaId, email, provedor, ultimaId, LimiteMensagensLidas);
             if (mensagens.Count == 0)
                 return false;
-            
+
             if (escopo == "conversa" && mensagens.Count <= config.mensagensRecentes) return false;
 
             string transcricao = "RESUMO ANTERIOR:\n" + resumoAntigo + "\n\nMENSAGENS NOVAS:\n";
 
-            foreach (var mensagem in mensagens)
-            {
-                transcricao += mensagem.Papel + ": " + mensagem.Conteudo + "\n";
-            }
             List<MensagemResumo> resumo = new List<MensagemResumo>();
             resumo.Add(new MensagemResumo("system", prompt));
             resumo.Add(new MensagemResumo("user", transcricao));
@@ -82,8 +97,9 @@ namespace Hermes.Api.Contexto
                 await memoria.SalvarMemoria(escopo, conversaId, email, provedor, Contexto, ultimaMensagemResumida);
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"[falha no resumo {escopo}: {ex.Message}]");
                 return false;
             }
         }
