@@ -14,6 +14,7 @@ const principal = document.querySelector(".Principal");
 const titulo = document.getElementById("tituloConversa");
 const listaModelos = document.getElementById("selecionarModelo");
 const listaChaves = document.getElementById("listaChaves");
+const provedorPilula = document.getElementById("provedorApi");
 const email = sessionStorage.getItem("email");
 const token = sessionStorage.getItem("token");
 let idConversa = null;
@@ -76,7 +77,6 @@ async function carregarHistorico(email) {
       li.appendChild(botao);
       const nomePasta = item.provedor || "Outros";
 
-      // se a pasta ainda não existe, cria agora
       if (!pastas[nomePasta]) {
         const liPasta = document.createElement("li");
         liPasta.className = "pasta";
@@ -133,13 +133,14 @@ async function carregarConversa(id, email) {
   }
   if (resposta.status === 401) return sessaoExpirou();
 }
-async function enviarJSON(mensagem, email, modelo) {
+
+async function enviarJSON(textoMensagem, email, modelo) {
   if (enviar.disabled) return;
   enviar.disabled = true;
   const conversaDeOrigem = idConversa;
 
   const usuario = {
-    mensagem: mensagem,
+    mensagem: textoMensagem,
     email: email,
     idConversa: idConversa,
     modelo: modelo,
@@ -160,6 +161,8 @@ async function enviarJSON(mensagem, email, modelo) {
 
   if (resposta.status === 200) {
     const dados = await resposta.json();
+    document.getElementById("provedorApi").textContent = modelo;
+
     if (idConversa === conversaDeOrigem) {
       idConversa = dados.conversaId;
       mostrarMensagem(dados.resposta, "mensagemAPI");
@@ -167,8 +170,13 @@ async function enviarJSON(mensagem, email, modelo) {
     carregarHistorico(email);
   } else if (resposta.status === 400) {
     mostrarMensagem(await resposta.json(), "mensagemAPI");
+    mensagem.value = textoMensagem;
+  } else if (resposta.status === 401) return sessaoExpirou();
+  else if (resposta.status === 500) {
+    const erro = await resposta.json();
+    mostrarMensagem(erro.detail, "mensagemAPI");
+    mensagem.value = textoMensagem;
   }
-  if (resposta.status === 401) return sessaoExpirou();
 }
 
 async function enviarChave(chaveAPI, email) {
@@ -285,6 +293,7 @@ novaConversa.addEventListener("click", (evento) => {
   idConversa = null;
   painel.innerHTML = "";
   titulo.textContent = "";
+  provedorPilula.textContent = "Sem modelo escolhido";
   tirarDestaque();
 });
 

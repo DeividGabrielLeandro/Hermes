@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Npgsql;
 using System.Security.Cryptography;
+using Hermes.Api.Contexto;
 
 namespace Hermes.Api.Services
 {
@@ -14,12 +15,14 @@ namespace Hermes.Api.Services
     {
         private readonly NpgsqlDataSource banco;
         private readonly ChaveServices cripto;
+        private readonly ConfigMemoria config;
 
 
-        public ConversaServices(NpgsqlDataSource banco, ChaveServices cripto)
+        public ConversaServices(NpgsqlDataSource banco, ChaveServices cripto, ConfigMemoria config)
         {
             this.banco = banco;
             this.cripto = cripto;
+            this.config = config;
         }
         public async Task<int> CriarConversa(string titulo, string email, string modelo, string provedor)
         {
@@ -38,6 +41,19 @@ namespace Hermes.Api.Services
             int id_gerado = (int)(await comando.ExecuteScalarAsync())!;
 
             return id_gerado;
+        }
+        public async Task<bool> DeletarConversa(int idConversa, string email)
+        {
+            await using var conn = await banco.OpenConnectionAsync();
+            var sql = @"DELETE FROM conversas
+                WHERE id = @id
+                AND usuario_id = (SELECT id FROM usuarios WHERE email = @email)";
+            await using var comando = new NpgsqlCommand(sql, conn);
+            comando.Parameters.AddWithValue("id", idConversa);
+            comando.Parameters.AddWithValue("email", email);
+
+            int linhasApagadas = await comando.ExecuteNonQueryAsync();
+            return linhasApagadas > 0;
         }
         public async Task SalvarMensagem(int conversa_id, string papel, string conteudo)
         {
@@ -82,13 +98,13 @@ namespace Hermes.Api.Services
         public async Task<List<MensagemResumo>> ListarMensagens(int conversa_id)
         {
             await using var conn = await banco.OpenConnectionAsync();
-            var sql = @"SELECT papel, conteudo
+            var sql = @$"SELECT papel, conteudo
                         FROM (
                             SELECT papel, conteudo, criado_em
                             FROM mensagens
                             WHERE conversa_id = @id
                             ORDER BY criado_em DESC
-                            LIMIT 20
+                            LIMIT {config.mensagensRecentes}
                         ) AS recentes
                         ORDER BY criado_em";
             await using var comando = new NpgsqlCommand(sql, conn);

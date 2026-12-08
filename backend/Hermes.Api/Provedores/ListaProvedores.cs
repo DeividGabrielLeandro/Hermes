@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 namespace Hermes.Api.Provedores
 {
     public record Provedor(string Nome, string Prefixo, string Endpoint, List<string> Modelos);
+    public record ProvedorContexto(string Nome, string Modelo, string Prefixo, string Endpoint);
 
     public static class ListaProvedores
     {
@@ -47,10 +48,23 @@ namespace Hermes.Api.Provedores
             "gemini-3.5-flash-lite",
         }),
     };
-
+        public static readonly List<ProvedorContexto> ModelosContexto = new()
+{
+    new("Groq",       "openai/gpt-oss-20b",                    "gsk_",   "https://api.groq.com/openai/v1"), 
+    new("Gemini",     "gemini-3.5-flash-lite",                 "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("NVIDIA",     "nvidia/nemotron-3.5-lightning-30b-a3b", "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("OpenRouter", "deepseek/deepseek-chat",                "sk-or-", "https://openrouter.ai/api/v1"),
+    new("OpenAI",     "gpt-4o-mini",                           "sk-",    "https://api.openai.com/v1"),
+};
         public static Provedor? Encontrar(string chave)
         {
             return Todos.FirstOrDefault(p => chave.StartsWith(p.Prefixo));
         }
+        public static ProvedorContexto? EncontrarContexto(string chave)
+        {
+            return ModelosContexto.FirstOrDefault(p => chave.StartsWith(p.Prefixo));
+        }
+
     }
+
 }
