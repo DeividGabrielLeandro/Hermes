@@ -50,8 +50,7 @@ namespace Hermes.Api.Provedores
     };
         public static readonly List<ProvedorContexto> ModelosContexto = new()
 {
-    new("Groq",       "openai/gpt-oss-20b",                    "gsk_",   "https://api.groq.com/openai/v1"),
-    new("Gemini",     "gemini-2.5-flash-lite",                 "AIza",   "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("Groq",       "openai/gpt-oss-20b",                    "gsk_",   "https://api.groq.com/openai/v1"), 
     new("Gemini",     "gemini-3.5-flash-lite",                 "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
     new("NVIDIA",     "nvidia/nemotron-3.5-lightning-30b-a3b", "nvapi-", "https://integrate.api.nvidia.com/v1"),
     new("OpenRouter", "deepseek/deepseek-chat",                "sk-or-", "https://openrouter.ai/api/v1"),

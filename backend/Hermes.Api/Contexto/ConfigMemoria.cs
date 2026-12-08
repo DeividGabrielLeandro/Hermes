@@ -7,7 +7,7 @@ namespace Hermes.Api.Contexto
 {
     public class ConfigMemoria
     {
-        public bool ContextoGeral { get; set; } = true;
+        public bool ContextoGeral { get; set; } = false;
         public bool ContextoPasta { get; set; } = true;
         public bool ContextoConversa { get; set; } = true;
         public TimeOnly Horario1 { get; set; } = new TimeOnly(3, 0);

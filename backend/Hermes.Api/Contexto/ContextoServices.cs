@@ -39,21 +39,7 @@ namespace Hermes.Api.Contexto
             }
 
             var chaveApi = await cripto.ObterChave(email);
-            foreach (var nome in regras.PrioridadeResumo)
-            {
-                var chaveCerta = chaveApi.FirstOrDefault(c => c.Provedor == nome);
-                if (chaveCerta != null)
-                {
-                    apiKey = chaveCerta.Chave;
-                    break;
-                }
-            }
 
-            if (apiKey == "")
-                return false;
-
-            var modelo = ListaProvedores.EncontrarContexto(apiKey);
-            if (modelo == null) return false;
 
             var antigo = await memoria.ContextoAntigo(escopo, conversaId, email, provedor);
             string resumoAntigo = antigo?.Texto ?? "";
@@ -89,19 +75,35 @@ namespace Hermes.Api.Contexto
             resumo.Add(new MensagemResumo("system", prompt));
             resumo.Add(new MensagemResumo("user", transcricao));
 
-            try
+            foreach (var nome in regras.PrioridadeResumo)
             {
-                var Contexto = await Enviar(modelo.Endpoint, apiKey, modelo.Modelo, resumo, transcricao);
+                var chaveCerta = chaveApi.FirstOrDefault(c => c.Provedor == nome);
+                if (chaveCerta != null)
+                {
+                    apiKey = chaveCerta.Chave;
+                }
 
-                long ultimaMensagemResumida = mensagens[^1].Id;
-                await memoria.SalvarMemoria(escopo, conversaId, email, provedor, Contexto, ultimaMensagemResumida);
-                return true;
+
+                if (chaveCerta == null) continue;
+
+                var modelo = ListaProvedores.EncontrarContexto(apiKey);
+                if (modelo == null) continue;
+
+                try
+                {
+                    var Contexto = await Enviar(modelo.Endpoint, apiKey, modelo.Modelo, resumo, transcricao);
+
+                    long ultimaMensagemResumida = mensagens[^1].Id;
+                    await memoria.SalvarMemoria(escopo, conversaId, email, provedor, Contexto, ultimaMensagemResumida);
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[falha no resumo {escopo}: {ex.Message}]");
+                }
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[falha no resumo {escopo}: {ex.Message}]");
-                return false;
-            }
+            return false;
+
         }
 
         private static readonly HttpClient http = new();

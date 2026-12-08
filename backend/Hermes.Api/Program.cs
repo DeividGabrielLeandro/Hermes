@@ -250,6 +250,11 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 var antigo = await memoria.ContextoAntigo("pasta", null, email, infoModelo.Provedor);
                 resumoPasta = antigo?.Texto ?? "";
             }
+            if (config.ContextoGeral)
+            {
+                var antigo = await memoria.ContextoAntigo("geral", null, email, null);
+                resumoGeral = antigo?.Texto ?? "";
+            }
             do
             {
                 try
@@ -261,7 +266,9 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                     if (resumoConversa != "")
                         contexto.Insert(1, new MensagemResumo("system", "Resumo do que já foi falado nesta conversa:\n" + resumoConversa));
                     if (resumoPasta != "")
-                        contexto.Insert(1, new MensagemResumo("system", "Resumo das outras conversas do usuário com este provedor:\n" + resumoPasta));
+                        contexto.Insert(1, new MensagemResumo("system", "Resumo das outras conversas de outros chat do usuário com este provedor:\n" + resumoPasta));
+                    if (resumoGeral != "")
+                        contexto.Insert(1, new MensagemResumo("system", "Resumo de todas as conversas do usuário com diferentes provedores: \n" + resumoGeral));
 
                     resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
 
@@ -269,6 +276,7 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 catch (Exception)
                 {
                     tentativas++;
+                    await Task.Delay(2000);
                 }
 
             } while (tentativas <= 2 && resposta == "");
@@ -284,6 +292,8 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                         await Contexto.GerarResumo("conversa", conversaId, email, null);
                     if (config.ContextoPasta)
                         await Contexto.GerarResumo("pasta", null, email, infoModelo.Provedor);
+                    if (config.ContextoGeral)
+                        await Contexto.GerarResumo("geral", null, email, null);
                 }
                 catch (Exception ex)
                 {

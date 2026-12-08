@@ -14,6 +14,7 @@ const principal = document.querySelector(".Principal");
 const titulo = document.getElementById("tituloConversa");
 const listaModelos = document.getElementById("selecionarModelo");
 const listaChaves = document.getElementById("listaChaves");
+const provedorPilula = document.getElementById("provedorApi");
 const email = sessionStorage.getItem("email");
 const token = sessionStorage.getItem("token");
 let idConversa = null;
@@ -76,7 +77,6 @@ async function carregarHistorico(email) {
       li.appendChild(botao);
       const nomePasta = item.provedor || "Outros";
 
-      // se a pasta ainda não existe, cria agora
       if (!pastas[nomePasta]) {
         const liPasta = document.createElement("li");
         liPasta.className = "pasta";
@@ -293,6 +293,7 @@ novaConversa.addEventListener("click", (evento) => {
   idConversa = null;
   painel.innerHTML = "";
   titulo.textContent = "";
+  provedorPilula.textContent = "Sem modelo escolhido";
   tirarDestaque();
 });
 

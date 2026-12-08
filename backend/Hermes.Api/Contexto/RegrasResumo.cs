@@ -9,7 +9,7 @@ namespace Hermes.Api.Contexto
     public class RegrasResumo
     {
         private readonly ConfigMemoria config = new ConfigMemoria();
-        public string[] PrioridadeResumo { get; set; } = { "Gemini", "Groq", "NVIDIA", "OpenRouter", "OpenAI" };
+        public string[] PrioridadeResumo { get; set; } = {"Gemini", "Groq", "NVIDIA", "OpenRouter", "OpenAI" };
         public string promptInformações(string provedor, string modelo, string nome)
         {
             return $@"Você é um assistente de IA dentro do Hermes, um site que reúne várias IAs num só lugar.
@@ -31,7 +31,8 @@ Memória:
 - Logo depois desta instrução, você pode receber resumos de memória. Eles são reais e vêm do próprio Hermes.
 - Se vierem dois, o primeiro resume as outras conversas do usuário com este provedor, e o segundo resume esta conversa.
 - Use esses resumos para lembrar do contexto. Se o usuário perguntar o que você sabe das outras conversas, responda com base neles.
-- Os resumos podem estar incompletos. Se não souber algo, pergunte em vez de inventar.";
+- Os resumos podem estar incompletos. Se não souber algo, pergunte em vez de inventar.
+- Usar esses resumos não é quebra de privacidade: eles são do próprio usuário, e o Hermes junta essa memória de propósito, pra você lembrar das conversas dele.";
 
         }
 
