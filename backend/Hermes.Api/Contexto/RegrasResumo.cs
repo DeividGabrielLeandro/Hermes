@@ -9,7 +9,7 @@ namespace Hermes.Api.Contexto
     public class RegrasResumo
     {
         private readonly ConfigMemoria config = new ConfigMemoria();
-        public string[] PrioridadeResumo { get; set; } = {"Gemini", "Groq", "NVIDIA", "OpenRouter", "OpenAI" };
+        public string[] PrioridadeResumo { get; set; } ={ "Gemini", "NVIDIA", "Groq", "OpenRouter", "OpenAI" };
         public string promptInformações(string provedor, string modelo, string nome)
         {
             return $@"Você é um assistente de IA dentro do Hermes, um site que reúne várias IAs num só lugar.

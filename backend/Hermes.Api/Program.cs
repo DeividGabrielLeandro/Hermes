@@ -205,6 +205,7 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             string resumoConversa = "";
             string resumoPasta = "";
             string resumoGeral = "";
+            string resumoParaIA = "";
 
             string email = usuario.FindFirst("email")!.Value;
             var nome = await usuarios.BuscarNome(email);
@@ -255,6 +256,15 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 var antigo = await memoria.ContextoAntigo("geral", null, email, null);
                 resumoGeral = antigo?.Texto ?? "";
             }
+
+            if (resumoConversa != "")
+                resumoParaIA += $"[Resumo do começo desta conversa] \n {resumoConversa} \n";
+            if (resumoPasta != "")
+                resumoParaIA += $"[Resumo das outras conversas do usuário com este provedor] \n {resumoPasta}\n";
+            if (resumoGeral != "")
+                resumoParaIA += $"[Resumo geral de todas as conversas, com todas as IAs]\n {resumoGeral} \n";
+            if (resumoParaIA != "")
+                instrucao += "\n\nMEMÓRIA (resumos que o próprio Hermes fez das conversas do usuário):\n" + resumoParaIA;
             do
             {
                 try
@@ -263,12 +273,6 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                     contexto.Add(new MensagemResumo("user", dados.Mensagem));
                     contexto.Insert(0, new MensagemResumo("system", instrucao));
 
-                    if (resumoConversa != "")
-                        contexto.Insert(1, new MensagemResumo("system", "Resumo do que já foi falado nesta conversa:\n" + resumoConversa));
-                    if (resumoPasta != "")
-                        contexto.Insert(1, new MensagemResumo("system", "Resumo das outras conversas de outros chat do usuário com este provedor:\n" + resumoPasta));
-                    if (resumoGeral != "")
-                        contexto.Insert(1, new MensagemResumo("system", "Resumo de todas as conversas do usuário com diferentes provedores: \n" + resumoGeral));
 
                     resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
 

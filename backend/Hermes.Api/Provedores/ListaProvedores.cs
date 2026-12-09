@@ -34,9 +34,11 @@ namespace Hermes.Api.Provedores
             "gemini-2.5-flash-lite"
         }),
 
-        new("OpenRouter", "sk-or-", "https://openrouter.ai/api/v1", new()
+       new("OpenRouter", "sk-or-", "https://openrouter.ai/api/v1", new()
         {
-            "deepseek/deepseek-chat"
+            "google/gemma-4-31b-it:free",
+            "google/gemma-4-26b-a4b-it:free",
+            "nvidia/nemotron-3.5-super-vl:free"
         }),
 
         new("OpenAI", "sk-", "https://api.openai.com/v1", new()
@@ -50,10 +52,10 @@ namespace Hermes.Api.Provedores
     };
         public static readonly List<ProvedorContexto> ModelosContexto = new()
 {
-    new("Groq",       "openai/gpt-oss-20b",                    "gsk_",   "https://api.groq.com/openai/v1"), 
+    new("Groq",       "openai/gpt-oss-20b",                    "gsk_",   "https://api.groq.com/openai/v1"),
     new("Gemini",     "gemini-3.5-flash-lite",                 "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
-    new("NVIDIA",     "nvidia/nemotron-3.5-lightning-30b-a3b", "nvapi-", "https://integrate.api.nvidia.com/v1"),
-    new("OpenRouter", "deepseek/deepseek-chat",                "sk-or-", "https://openrouter.ai/api/v1"),
+    new("NVIDIA",     "google/gemma-3-12b-it",                 "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("OpenRouter", "google/gemma-4-26b-a4b-it:free",        "sk-or-", "https://openrouter.ai/api/v1"),
     new("OpenAI",     "gpt-4o-mini",                           "sk-",    "https://api.openai.com/v1"),
 };
         public static Provedor? Encontrar(string chave)
