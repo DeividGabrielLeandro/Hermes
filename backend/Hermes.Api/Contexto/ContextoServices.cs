@@ -13,11 +13,13 @@ namespace Hermes.Api.Contexto
         private readonly RegrasResumo regras = new();
         private readonly ChaveServices cripto;
         private readonly MemoriaServices memoria;
+        private readonly ConversaServices conversa;
 
-        public ContextoServices(ChaveServices cripto, MemoriaServices memoria)
+        public ContextoServices(ChaveServices cripto, MemoriaServices memoria, ConversaServices conversa)
         {
             this.cripto = cripto;
             this.memoria = memoria;
+            this.conversa = conversa;
         }
 
         public async Task<bool> GerarResumo(string escopo, int? conversaId, string email, string? provedor)
@@ -106,6 +108,12 @@ namespace Hermes.Api.Contexto
 
         }
 
+        public async Task<bool> GerarTitulo(string endpoint, string chave, string modelo, string mensagem, string respostaMensagem, string email, int idConversa)
+        {
+            var Titulo = await CriarTitulo(endpoint, chave, modelo, mensagem, respostaMensagem);
+            return await conversa.SalvarTitulo(Titulo, email, idConversa);
+        }
+
         private static readonly HttpClient http = new();
 
         public async Task<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string contextoAntigo)
@@ -117,6 +125,34 @@ namespace Hermes.Api.Contexto
                 model = modelo,
                 max_tokens = 2048,
                 messages = mensagens.Select(m => new { role = m.Papel == "model" ? "assistant" : m.Papel, content = m.Conteudo })
+            });
+
+            var resposta = await http.SendAsync(requisicao);
+            string json = await resposta.Content.ReadAsStringAsync();
+
+            if (!resposta.IsSuccessStatusCode)
+                throw new Exception($"O provedor recusou ({(int)resposta.StatusCode}): {json}");
+
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement
+                .GetProperty("choices")[0]
+                .GetProperty("message")
+                .GetProperty("content")
+                .GetString()!;
+        }
+        public async Task<string> CriarTitulo(string endpoint, string chave, string modelo, string mensagem, string respostaMensagem)
+        {
+            var requisicao = new HttpRequestMessage(HttpMethod.Post, endpoint.TrimEnd('/') + "/chat/completions");
+            requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
+            requisicao.Content = JsonContent.Create(new
+            {
+                model = modelo,
+                max_tokens = 2048,
+                messages = new[]
+                {
+                    new { role = "system", content = "Crie um título curto, de até 5 palavras, em português, para a conversa abaixo. Responda só com o título, sem aspas e sem ponto final." },
+                    new { role = "user", content = $"Mensagem do usuário: {mensagem}\n\nResposta: {respostaMensagem}" }
+                }
             });
 
             var resposta = await http.SendAsync(requisicao);

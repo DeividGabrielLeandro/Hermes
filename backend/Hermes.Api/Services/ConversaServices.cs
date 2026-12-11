@@ -42,6 +42,23 @@ namespace Hermes.Api.Services
 
             return id_gerado;
         }
+        public async Task<bool> SalvarTitulo(string titulo, string email, int idConversa)
+        {
+            await using var conn = await banco.OpenConnectionAsync();
+            var sqlBusca = @"UPDATE conversas c
+                    SET titulo = @titulo
+                    FROM usuarios u
+                    WHERE c.id = @id
+                    AND u.id = c.usuario_id
+                    AND u.email = @email;";
+            await using var comando = new NpgsqlCommand(sqlBusca, conn);
+            comando.Parameters.AddWithValue("email", email);
+            comando.Parameters.AddWithValue("id", idConversa);
+            comando.Parameters.AddWithValue("titulo", cripto.CriptografarChave(titulo));
+
+            int linhas = await comando.ExecuteNonQueryAsync();
+            return linhas > 1;
+        }
         public async Task<bool> DeletarConversa(int idConversa, string email)
         {
             await using var conn = await banco.OpenConnectionAsync();
@@ -168,6 +185,52 @@ namespace Hermes.Api.Services
             var resultado = await comando.ExecuteScalarAsync();
 
             return resultado != null;
+        }
+        public async Task<bool> ApagarConversa(int idConversa, string email)
+        {
+            await using var conn = await banco.OpenConnectionAsync();
+            var sql = @"WITH dona AS (
+                SELECT c.id
+                FROM conversas c
+                JOIN usuarios u ON u.id = c.usuario_id
+                WHERE c.id = @id AND u.email = @email
+            ),
+            apaga_mensagens AS (
+                DELETE FROM mensagens
+                WHERE conversa_id IN (SELECT id FROM dona)
+            ),
+            apaga_memoria AS (
+                DELETE FROM memorias
+                WHERE conversa_id IN (SELECT id FROM dona)
+            )
+            DELETE FROM conversas
+            WHERE id IN (SELECT id FROM dona);";
+
+            await using var comando = new NpgsqlCommand(sql, conn);
+
+            comando.Parameters.AddWithValue("@id", idConversa);
+            comando.Parameters.AddWithValue("@email", email);
+
+            var resultado = await comando.ExecuteNonQueryAsync();
+            return resultado > 0;
+        }
+        public async Task<bool> RenomearConversa(int idConversa, string email, string novoNome)
+        {
+            await using var conn = await banco.OpenConnectionAsync();
+            var sql = @"UPDATE conversas c
+                SET titulo = @titulo
+                FROM usuarios u
+                WHERE c.id = @id
+                AND u.id = c.usuario_id
+                AND u.email = @email;";
+            await using var comando = new NpgsqlCommand(sql, conn);
+
+            comando.Parameters.AddWithValue("@id", idConversa);
+            comando.Parameters.AddWithValue("@email", email);
+            comando.Parameters.AddWithValue("@titulo", cripto.CriptografarChave(novoNome));
+
+            var resultado = await comando.ExecuteNonQueryAsync();
+            return resultado > 0;
         }
 
         public async Task<ModeloConversa> buscarModelo(int id)

@@ -206,6 +206,7 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             string resumoPasta = "";
             string resumoGeral = "";
             string resumoParaIA = "";
+            bool conversaNova = false;
 
             string email = usuario.FindFirst("email")!.Value;
             var nome = await usuarios.BuscarNome(email);
@@ -214,7 +215,8 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             int? conversaId = dados.idConversa;
             if (conversaId == null)
             {
-                conversaId = await conversa.CriarConversa(dados.Mensagem, email, dados.Modelo, dados.Provedor);
+                conversaNova = true;
+                conversaId = await conversa.CriarConversa("", email, dados.Modelo, dados.Provedor);
             }
             else if (!await conversa.ConversaPertence(conversaId.Value, email))
             {
@@ -290,6 +292,11 @@ MemoriaServices memoria, RegrasResumo resumo) =>
 
                 await conversa.SalvarMensagem(conversaId.Value, "model", resposta);
 
+                if (conversaNova)
+                {
+                    var Titulo = await Contexto.GerarTitulo(provedor.Endpoint, apiKey, infoModelo.Modelo, dados.Mensagem, resposta, email, conversaId.Value);      
+                }
+
                 try
                 {
                     if (config.ContextoConversa)
@@ -344,6 +351,40 @@ app.MapPost("/api/conversas", async (ClaimsPrincipal usuario, EnviarMensagem dad
         }
 
     }).RequireAuthorization();
+app.MapPost("/api/conversas/opcoes", async (ClaimsPrincipal usuario, AcaoConversa dados, ConversaServices conversa) =>
+{
+    try
+    {
+        bool resposta = false;
+        string email = usuario.FindFirst("email")!.Value;
+
+        int? conversaId = dados.idConversa;
+        if (conversaId == null)
+            return Results.BadRequest();
+
+
+        if (dados.acao == "apagar")
+        {
+            resposta = await conversa.ApagarConversa(conversaId.Value, email);
+        }
+        else if (dados.acao == "renomear" && !string.IsNullOrWhiteSpace(dados.novoTitulo))
+        {
+            resposta = await conversa.RenomearConversa(conversaId.Value, email, dados.novoTitulo!);
+        }
+
+        if (resposta != false)
+            return Results.Ok();
+
+        return Results.BadRequest("Ocorreu um erro, tente novamente.");
+
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
 app.MapPost("/api/conversas/abrir", async (ClaimsPrincipal usuario, EnviarMensagem dados, ConversaServices conversa) =>
 {
     try

@@ -67,12 +67,15 @@
             <!-- Cada chave: <li><strong>NVIDIA</strong><span>13 modelos</span></li> -->
             <ul id="listaChaves"></ul>
             <p class="dica-chaves">
-              <span
-                ><strong>Dica:</strong> cadastre chaves de mais de um provedor. A memória do Hermes, que resume as suas
-                conversas, também usa as suas chaves. Se um provedor falhar ou bater o limite grátis, o Hermes passa
-                para o próximo, e as suas conversas continuam sendo lembradas.<br /><strong>Provedores aceitos:</strong>
-                NVIDIA, Groq, Gemini, OpenRouter e OpenAI.</span
-              >
+              <span></span>
+                <strong>Dica:</strong>
+                cadastre chaves de mais de um provedor. A memória do Hermes, que resume as suas conversas, também usa as
+                suas chaves. Se um provedor falhar ou bater o limite grátis, o Hermes passa para o próximo, e as suas
+                conversas continuam sendo lembradas.
+                <br />
+                <strong>Provedores aceitos:</strong>
+                NVIDIA, Groq, Gemini, OpenRouter e OpenAI.
+              </span>
             </p>
           </div>
           <label for="novaChave">Nova chave</label>
@@ -88,6 +91,32 @@
           <label id="mensagemApiSalva"></label>
           <button type="button" id="cancelarChave">Cancelar</button>
           <button type="button" id="salvarChave">Salvar chave</button>
+        </div>
+      </dialog>
+      <div id="menuConversa" hidden>
+        <button id="renomearConversa" class="renomearConversa">Renomear este chat</button>
+        <button id="apagarConversa" class="apagarConversa">Excluir este chat</button>
+      </div>
+      <dialog id="janelaRenomear" class="janelaConversa">
+        <h2>Renomear conversa</h2>
+        <label for="novoTitulo">Novo nome</label>
+        <input id="novoTitulo" name="novo-titulo" type="text" maxlength="80" autocomplete="off" />
+        <div class="acoesJanela">
+          <button type="button" id="cancelarRenomear" class="botaoCancelar">Cancelar</button>
+          <button type="button" id="salvarRenomear" class="botaoConfirmar">Salvar</button>
+        </div>
+        <h1 id="feedback"></h1>
+      </dialog>
+      <dialog id="janelaApagar" class="janelaConversa perigo">
+        <h2>Apagar conversa?</h2>
+        <p>
+          A conversa
+          <strong id="tituloApagar"></strong>
+          e todas as mensagens dela serão apagadas. Isso não pode ser desfeito.
+        </p>
+        <div class="acoesJanela">
+          <button type="button" id="cancelarApagar" class="botaoCancelar">Cancelar</button>
+          <button type="button" id="confirmarApagar" class="botaoPerigo">Apagar</button>
         </div>
       </dialog>
     </div>

@@ -196,8 +196,7 @@ HERMES
         │   ├── ConversaServices.cs   Conversas e mensagens (com criptografia)
         │   ├── ChaveServices.cs      Criptografia AES-GCM e chaves de API
         │   ├── TokenServices.cs      Geração do token JWT
-        │   ├── EmailServices.cs      Envio dos códigos por e-mail (Brevo)
-        │   └── ApiServices.cs        Comunicação antiga com o Gemini (v1)
+        │   └── EmailServices.cs      Envio dos códigos por e-mail (Brevo)
         ├── Contexto/
         │   ├── ConfigMemoria.cs      Limites, horários de corte e liga/desliga de cada resumo
         │   ├── RegrasResumo.cs       Prioridade de quem resume e os prompts

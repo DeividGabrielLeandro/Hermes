@@ -15,10 +15,14 @@ const titulo = document.getElementById("tituloConversa");
 const listaModelos = document.getElementById("selecionarModelo");
 const listaChaves = document.getElementById("listaChaves");
 const provedorPilula = document.getElementById("provedorApi");
+const menuConversa = document.getElementById("menuConversa");
+const renomearConversa = document.getElementById("renomearConversa");
+const apagarConversa = document.getElementById("apagarConversa");
 const email = sessionStorage.getItem("email");
 const token = sessionStorage.getItem("token");
 let idConversa = null;
 let nomeUsuario = null;
+let conversaDoMenu = null;
 
 function sessaoExpirou() {
   sessionStorage.clear();
@@ -31,6 +35,24 @@ function mostrarMensagem(texto, classe) {
   Mensagem.className = classe;
   painel.appendChild(Mensagem);
   painel.scrollTop = painel.scrollHeight;
+
+  const copiar = document.createElement("button");
+  copiar.textContent = "copiar";
+  copiar.className = "botaoCopiar";
+
+  Mensagem.appendChild(copiar);
+  
+    copiar.addEventListener("click", (evento) => {
+    const ultimoCopiado = document.querySelector(".copiado");
+    if (ultimoCopiado) {
+      ultimoCopiado.classList.remove("copiado");
+      ultimoCopiado.textContent = "copiar";
+    }
+
+    navigator.clipboard.writeText(texto);
+    copiar.textContent = "copiado";
+    copiar.classList.add("copiado");
+  });
 }
 
 async function carregarHistorico(email) {
@@ -57,9 +79,13 @@ async function carregarHistorico(email) {
     for (const item of lista) {
       const li = document.createElement("li");
       const botao = document.createElement("button");
+      const botaoOpcoes = document.createElement("button");
+      botaoOpcoes.className = "botaoOpcoes";
+      botaoOpcoes.type = "button";
       botao.className = "conversa";
       botao.type = "button";
       botao.textContent = item.titulo;
+      botaoOpcoes.textContent = "...";
 
       if (item.id === idConversa) {
         titulo.textContent = item.titulo;
@@ -73,8 +99,23 @@ async function carregarHistorico(email) {
         botao.classList.add("ativa");
         carregarConversa(item.id, email);
       });
+      botaoOpcoes.addEventListener("click", (evento) => {
+        evento.stopPropagation();
+        const menu = document.getElementById("menuConversa");
+        conversaDoMenu = item.id;
+        const posicao = botaoOpcoes.getBoundingClientRect();
 
+        menu.style.top = posicao.bottom + 4 + "px";
+        menu.style.left = posicao.left + "px";
+        menu.hidden = false;
+      });
+      // Botão direito na conversa abre o mesmo quadro do "..."
+      botao.addEventListener("contextmenu", (evento) => {
+        evento.preventDefault();
+        botaoOpcoes.click();
+      });
       li.appendChild(botao);
+      li.appendChild(botaoOpcoes);
       const nomePasta = item.provedor || "Outros";
 
       if (!pastas[nomePasta]) {
@@ -267,6 +308,31 @@ async function buscarNome(email) {
 }
 buscarNome(email);
 
+async function acaoConversa(acao, email, idConversa, novoTitulo) {
+  const usuario = {
+    acao: acao,
+    email: email,
+    idConversa: idConversa,
+    novoTitulo: novoTitulo,
+  };
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  const resposta = await fetch(API_URL + "/api/conversas/opcoes", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+    },
+    body: jsonString,
+  });
+  if (resposta.status === 200) {
+    carregarHistorico(email);
+    return true;
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+  return false; // 400 ou 500: quem chamou decide como avisar
+}
+
 mensagem.addEventListener("keydown", (evento) => {
   if (evento.key === "Enter" && !evento.shiftKey) {
     evento.preventDefault();
@@ -295,6 +361,53 @@ novaConversa.addEventListener("click", (evento) => {
   titulo.textContent = "";
   provedorPilula.textContent = "Sem modelo escolhido";
   tirarDestaque();
+});
+const janelaRenomear = document.getElementById("janelaRenomear");
+const janelaApagar = document.getElementById("janelaApagar");
+const novoTitulo = document.getElementById("novoTitulo");
+
+renomearConversa.addEventListener("click", (evento) => {
+  evento.preventDefault();
+  menuConversa.hidden = true;
+  novoTitulo.value = "";
+  document.getElementById("feedback").textContent = "";
+  janelaRenomear.showModal();
+});
+apagarConversa.addEventListener("click", (evento) => {
+  evento.preventDefault();
+  menuConversa.hidden = true;
+  janelaApagar.showModal();
+});
+
+document.getElementById("cancelarRenomear").addEventListener("click", () => {
+  janelaRenomear.close();
+});
+document.getElementById("salvarRenomear").addEventListener("click", async () => {
+  const deuCerto = await acaoConversa("renomear", email, conversaDoMenu, novoTitulo.value);
+  if (!deuCerto) {
+    document.getElementById("feedback").textContent = "Não foi possível renomear. Confira o nome e tente de novo.";
+    return;
+  }
+  janelaRenomear.close();
+  if (conversaDoMenu === idConversa) titulo.textContent = novoTitulo.value;
+});
+document.getElementById("cancelarApagar").addEventListener("click", () => {
+  janelaApagar.close();
+});
+document.getElementById("confirmarApagar").addEventListener("click", async () => {
+  janelaApagar.close();
+  const deuCerto = await acaoConversa("apagar", email, conversaDoMenu, null);
+  if (!deuCerto) return alert("Não foi possível apagar a conversa. Tente de novo.");
+  if (conversaDoMenu === idConversa) novaConversa.click();
+});
+
+document.addEventListener("click", (evento) => {
+  if (!menuConversa.hidden && !menuConversa.contains(evento.target)) {
+    menuConversa.hidden = true;
+  }
+});
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") menuConversa.hidden = true;
 });
 
 function tirarDestaque() {
@@ -342,4 +455,13 @@ salvarChave.addEventListener("click", () => {
 
 barraLateral.addEventListener("click", () => {
   principal.classList.toggle("lateral-fechada");
+});
+
+// No celular, tocar no fundo escuro fora da lateral fecha ela
+// (o fundo escuro é o ::after da .Principal, então o clique chega como sendo nela)
+principal.addEventListener("click", (evento) => {
+  const celular = window.matchMedia("(max-width: 800px)").matches;
+  if (celular && evento.target === principal && principal.classList.contains("lateral-fechada")) {
+    principal.classList.remove("lateral-fechada");
+  }
 });

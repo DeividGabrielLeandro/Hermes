@@ -293,6 +293,156 @@
   outline-offset: -2px;
 }
 
+/* ===== Botão "..." de cada conversa =====
+   Esperado do JS: <li><button class="conversa">Título</button><button class="botaoOpcoes">...</button></li>
+   No PC ele só aparece com o mouse em cima ou na conversa aberta; no celular (sem mouse) fica sempre visível. */
+#historico li:has(> .botaoOpcoes) {
+  position: relative;
+}
+
+/* Abre espaço na direita pro título não passar por baixo do botão */
+#historico li:has(> .botaoOpcoes) > .conversa {
+  padding-right: 40px;
+}
+
+#historico .botaoOpcoes {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-2);
+  font-size: 0;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Os três pontinhos desenhados (o texto "..." fica escondido) */
+#historico .botaoOpcoes::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='19' cy='12' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='19' cy='12' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#historico li:hover > .botaoOpcoes,
+#historico li:has(> .conversa.ativa) > .botaoOpcoes,
+#historico .botaoOpcoes:focus-visible,
+#historico .botaoOpcoes[aria-expanded="true"] {
+  opacity: 1;
+}
+
+#historico .botaoOpcoes:hover,
+#historico .botaoOpcoes[aria-expanded="true"] {
+  color: var(--texto);
+  background: rgba(212, 175, 55, 0.16);
+}
+
+#historico .botaoOpcoes:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: -2px;
+}
+
+@media (hover: none) {
+  #historico .botaoOpcoes {
+    opacity: 1;
+  }
+}
+
+/* ===== Quadro de opções da conversa (abre pelo "...") =====
+   Esperado do HTML: <div id="menuConversa" hidden> com os botões dentro,
+   o de apagar com id="apagarConversa" (fica vermelho).
+   O JS tira o hidden e coloca o top e o left em px (o quadro é position: fixed). */
+#menuConversa {
+  --perigo: #f08a7e;
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  animation: abrirMenuConversa 0.12s ease both;
+}
+
+:root[data-tema="claro"] #menuConversa {
+  --perigo: #b42318;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) #menuConversa {
+    --perigo: #b42318;
+  }
+}
+
+#menuConversa[hidden] {
+  display: none;
+}
+
+#menuConversa button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#menuConversa button:hover {
+  background: rgba(212, 175, 55, 0.12);
+}
+
+#menuConversa button:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: -2px;
+}
+
+#menuConversa #apagarConversa,
+#menuConversa .apagarConversa {
+  color: var(--perigo);
+}
+
+#menuConversa #apagarConversa:hover,
+#menuConversa .apagarConversa:hover {
+  background: rgba(220, 80, 64, 0.12);
+}
+
+@keyframes abrirMenuConversa {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menuConversa {
+    animation: none;
+  }
+}
+
 /* ===== Pastas por provedor (o JS cria uma <li class="pasta"> com <details> pra cada um) ===== */
 #historico .pasta {
   margin-top: 14px;
@@ -1709,4 +1859,518 @@
 #nomeUsuario {
   grid-row: 1 / span 2;
   align-self: center;
+}
+
+/* Ícones dos botões do quadro "..." (lápis e lixeira, na cor do texto do botão) */
+#menuConversa .renomearConversa::before,
+#menuConversa .apagarConversa::before {
+  content: "";
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+}
+
+#menuConversa .renomearConversa::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#menuConversa .apagarConversa::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ===== Janelas de renomear e apagar conversa (.janelaConversa) =====
+   Esperado do HTML: <dialog class="janelaConversa"> com h2, conteúdo e .acoesJanela com os botões.
+   A de apagar tem também a classe "perigo" (ícone e botão vermelhos). */
+.janelaConversa {
+  --perigo: #f08a7e;
+  width: min(440px, calc(100% - 32px));
+  padding: 28px 30px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(212, 175, 55, 0.1), transparent 45%),
+    var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-tema="claro"] .janelaConversa {
+  --perigo: #b42318;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) .janelaConversa {
+    --perigo: #b42318;
+  }
+}
+
+.janelaConversa.perigo {
+  border-color: rgba(220, 80, 64, 0.45);
+  background:
+    radial-gradient(circle at 100% 0, rgba(220, 80, 64, 0.1), transparent 45%),
+    var(--superficie);
+}
+
+.janelaConversa[open] {
+  display: flex;
+  flex-direction: column;
+  animation: janela-abrir 0.2s ease both;
+}
+
+.janelaConversa::backdrop {
+  background: rgba(8, 7, 5, 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Título com o ícone num quadradinho: lápis dourado ou lixeira vermelha */
+.janelaConversa h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--borda);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--texto);
+}
+
+.janelaConversa h2::before {
+  content: "";
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / 18px no-repeat, rgba(212, 175, 55, 0.08);
+}
+
+.janelaConversa.perigo h2::before {
+  border-color: rgba(220, 80, 64, 0.5);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f08a7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E") center / 18px no-repeat, rgba(220, 80, 64, 0.1);
+}
+
+.janelaConversa p {
+  margin: 0 0 24px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--texto-2);
+}
+
+.janelaConversa p strong {
+  color: var(--texto);
+}
+
+/* Sem nome preenchido pelo JS, o espaço some */
+.janelaConversa p strong:empty {
+  display: none;
+}
+
+.janelaConversa label {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+#novoTitulo {
+  height: 48px;
+  margin-bottom: 24px;
+  padding: 0 16px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#novoTitulo:focus {
+  border-color: var(--dourado);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+}
+
+.acoesJanela {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.botaoCancelar,
+.botaoConfirmar,
+.botaoPerigo {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
+}
+
+.botaoCancelar {
+  border: 1px solid var(--borda);
+  background: transparent;
+  color: var(--texto);
+}
+
+.botaoCancelar:hover {
+  border-color: var(--dourado);
+}
+
+.botaoConfirmar {
+  border: 0;
+  background: var(--dourado);
+  color: #1c1a17;
+  box-shadow: 0 8px 22px rgba(212, 175, 55, 0.3);
+}
+
+.botaoConfirmar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(212, 175, 55, 0.42);
+}
+
+.botaoPerigo {
+  border: 0;
+  background: #b42318;
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(180, 35, 24, 0.3);
+}
+
+.botaoPerigo:hover {
+  transform: translateY(-1px);
+  background: #c8291d;
+  box-shadow: 0 10px 26px rgba(180, 35, 24, 0.42);
+}
+
+.botaoCancelar:focus-visible,
+.botaoConfirmar:focus-visible,
+.botaoPerigo:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+.botaoCancelar:disabled,
+.botaoConfirmar:disabled,
+.botaoPerigo:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .janelaConversa {
+    padding: 24px 20px;
+  }
+
+  .acoesJanela > button {
+    flex: 1;
+  }
+}
+
+/* Aviso de erro dentro da janela de renomear (<h1 id="feedback"> no HTML) */
+.janelaConversa #feedback {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--perigo);
+}
+
+.janelaConversa #feedback:empty {
+  display: none;
+}
+
+/* ===== Botão de copiar em cada mensagem (.botaoCopiar, criado no mostrarMensagem) =====
+   Fica discreto e ganha força quando o mouse passa em cima da mensagem.
+   Na resposta da IA fica à esquerda; no balão do usuário, à direita. */
+.botaoCopiar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.botaoCopiar::before {
+  content: "";
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.mensagemUsuario .botaoCopiar {
+  margin-left: auto;
+}
+
+:is(.mensagemAPI, .mensagemUsuario):hover .botaoCopiar,
+.botaoCopiar:focus-visible {
+  opacity: 1;
+}
+
+.botaoCopiar:hover {
+  border-color: var(--borda);
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--texto);
+}
+
+.botaoCopiar:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+/* Celular: sem mouse, o botão fica sempre visível */
+@media (hover: none) {
+  .botaoCopiar {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   Redesenho do chat (dez/2026)
+   Mensagem do usuário num balão escuro quente (cores do Hermes),
+   botão de copiar só aparece passando o mouse, etiqueta do modelo e seletor de modelos novos.
+   ========================================================= */
+
+/* ----- Mensagem do usuário: balão escuro quente, no lugar do amarelo ----- */
+.mensagemUsuario {
+  position: relative;
+  max-width: min(78%, 620px);
+  margin-bottom: 12px;
+  padding: 12px 18px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 20px 20px 6px 20px;
+  background: #2e281e;
+  color: var(--texto);
+  line-height: 1.6;
+}
+
+:root[data-tema="claro"] .mensagemUsuario {
+  border-color: #dccb9f;
+  background: #f1e7cf;
+  color: var(--texto);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) .mensagemUsuario {
+    border-color: #dccb9f;
+    background: #f1e7cf;
+    color: var(--texto);
+  }
+}
+
+.mensagemUsuario code {
+  border-color: var(--borda);
+  background: var(--chat-codigo);
+  color: inherit;
+}
+
+/* ----- Botão de copiar: escondido, aparece passando o mouse na mensagem ----- */
+.botaoCopiar {
+  opacity: 0;
+}
+
+/* No balão do usuário ele fica fora do balão, embaixo à direita */
+.mensagemUsuario .botaoCopiar {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin: 2px 0 0;
+}
+
+:is(.mensagemAPI, .mensagemUsuario):hover .botaoCopiar,
+.botaoCopiar:focus-visible {
+  opacity: 1;
+}
+
+/* Celular: sem mouse, ele fica sempre visível, mas bem discreto */
+@media (hover: none) {
+  .botaoCopiar {
+    opacity: 0.7;
+  }
+}
+
+/* ----- Etiqueta do modelo no topo: caduceu no lugar da bolinha ----- */
+#provedorApi {
+  height: 32px;
+  padding: 0 14px 0 11px;
+  gap: 8px;
+  border-color: var(--borda);
+  background: transparent;
+  color: var(--texto-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+#provedorApi::before {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 0;
+  background: var(--dourado-texto);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ----- Seletor de modelos (conversa nova) ----- */
+#escolherModelo label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#selecionarModelo {
+  height: 50px;
+  border-color: var(--borda);
+  border-radius: 16px;
+}
+
+/* Navegadores novos (Chrome e Edge 135+): a lista que abre também ganha o visual do Hermes.
+   Nos outros, continua a lista padrão do sistema. */
+@supports (appearance: base-select) {
+  #selecionarModelo,
+  #selecionarModelo::picker(select) {
+    appearance: base-select;
+  }
+
+  #selecionarModelo {
+    display: flex;
+    align-items: center;
+    padding: 0 16px 0 20px;
+    background-image: none;
+  }
+
+  #selecionarModelo::picker-icon {
+    color: var(--dourado);
+    transition: rotate 0.2s ease;
+  }
+
+  #selecionarModelo:open {
+    border-color: var(--dourado);
+  }
+
+  #selecionarModelo:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  #selecionarModelo::picker(select) {
+    max-height: min(360px, 50vh);
+    margin-top: 8px;
+    padding: 6px;
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    background: var(--superficie);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+    scrollbar-width: thin;
+    scrollbar-color: var(--borda) transparent;
+  }
+
+  /* Nome do provedor, separando os grupos */
+  #selecionarModelo optgroup {
+    padding: 10px 12px 4px;
+    background: transparent;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--dourado-texto);
+  }
+
+  #selecionarModelo optgroup + optgroup {
+    margin-top: 4px;
+    border-top: 1px solid var(--borda);
+  }
+
+  #selecionarModelo option {
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--texto);
+    cursor: pointer;
+  }
+
+  #selecionarModelo option:hover,
+  #selecionarModelo option:focus-visible {
+    outline: none;
+    background: rgba(212, 175, 55, 0.1);
+  }
+
+  #selecionarModelo option:checked {
+    background: rgba(212, 175, 55, 0.16);
+    font-weight: 600;
+  }
+
+  #selecionarModelo option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--dourado);
+  }
+}
+
+/* ----- Dica da janela da chave: o texto fica num bloco só, com a lâmpada à esquerda ----- */
+.dica-chaves {
+  display: block;
+  position: relative;
+  padding-left: 40px;
+}
+
+.dica-chaves::before {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+}
+
+/* Lista aberta mais suave no tema claro */
+:root[data-tema="claro"] #selecionarModelo::picker(select) {
+  box-shadow: 0 18px 44px rgba(28, 26, 23, 0.14);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) #selecionarModelo::picker(select) {
+    box-shadow: 0 18px 44px rgba(28, 26, 23, 0.14);
+  }
+}
+
+/* ----- Botão de copiar depois de copiar: fica dourado, com um ✓, e não some -----
+   O JS coloca a classe "copiado" no botão e tira depois de um tempo */
+.botaoCopiar.copiado {
+  opacity: 1;
+  color: var(--dourado-texto);
+}
+
+.botaoCopiar.copiado::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 }
