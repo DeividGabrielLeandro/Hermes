@@ -8,7 +8,13 @@ namespace Hermes.Api.Contexto
 {
     public class RegrasResumo
     {
-        private readonly ConfigMemoria config = new ConfigMemoria();
+        private readonly ConfigMemoria config;
+
+        public RegrasResumo(ConfigMemoria config)
+        {
+
+            this.config = config;
+        }
         public string[] PrioridadeResumo { get; set; } ={ "Gemini", "NVIDIA", "Groq", "OpenRouter", "OpenAI" };
         public string promptInformações(string provedor, string modelo, string nome)
         {
@@ -47,7 +53,7 @@ preferências do usuário e o que ficou pendente ou combinado.
 Descarte: cumprimentos, agradecimentos, conversa à toa e explicações longas que podem ser refeitas.
 
 Regras:
-- No máximo {config.limitePalavrasConversa} palavras, em português do Brasil, em tópicos curtos.
+- No máximo {config.LimitePalavrasConversa} palavras, em português do Brasil, em tópicos curtos.
 - Escreva só o que aparece nas mensagens ou no resumo anterior. Nunca invente.
 - Se algo mudou ao longo da conversa, guarde só a versão mais recente.
 - Se passar do limite, corte primeiro o que for menos importante.
@@ -69,7 +75,7 @@ preferências, dados importantes e pendências.
 Descarte: cumprimentos, conversa à toa e detalhes que só importavam no momento.
 
 Regras:
-- No máximo {config.limitePalavrasPasta} palavras, em português do Brasil, com um tópico por assunto.
+- No máximo {config.LimitePalavrasPasta} palavras, em português do Brasil, com um tópico por assunto.
 - Escreva só o que aparece nas mensagens ou no resumo anterior. Nunca invente.
 - Se algo mudou, guarde só a versão mais recente.
 - Se passar do limite, corte primeiro o que for menos importante.
@@ -88,7 +94,7 @@ Guarde só: os temas principais, os projetos do usuário e as decisões mais imp
 Descarte: detalhes, exemplos, números específicos, explicações e conversa casual.
 
 Regras:
-- No máximo {config.limitePalavrasGeral} palavras, em português do Brasil, em texto corrido e curto.
+- No máximo {config.LimitePalavrasGeral} palavras, em português do Brasil, em texto corrido e curto.
 - Escreva só o que aparece nas mensagens ou no resumo anterior. Nunca invente.
 - Se algo mudou, guarde só a versão mais recente.
 - Se passar do limite, corte primeiro o que for menos importante.

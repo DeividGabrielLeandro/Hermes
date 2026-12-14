@@ -41,8 +41,8 @@ function mostrarMensagem(texto, classe) {
   copiar.className = "botaoCopiar";
 
   Mensagem.appendChild(copiar);
-  
-    copiar.addEventListener("click", (evento) => {
+
+  copiar.addEventListener("click", (evento) => {
     const ultimoCopiado = document.querySelector(".copiado");
     if (ultimoCopiado) {
       ultimoCopiado.classList.remove("copiado");
@@ -291,7 +291,7 @@ async function buscarNome(email) {
     email: email,
   };
 
-  const resposta = await fetch(API_URL + "/api/usuario/nome", {
+  const resposta = await fetch(API_URL + "/api/usuario/perfil/buscar", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -303,6 +303,10 @@ async function buscarNome(email) {
     nomeUsuario = dados.nome;
     document.getElementById("nomeUsuario").textContent = nomeUsuario;
     document.querySelector(".perfil .avatar").textContent = nomeUsuario[0].toUpperCase();
+
+    if (dados.fotoURL != null) {
+      document.querySelector(".perfil .avatar").innerHTML = `<img src="${dados.fotoURL}" alt="Sua foto">`;
+    }
   }
   if (resposta.status === 401) return sessaoExpirou();
 }

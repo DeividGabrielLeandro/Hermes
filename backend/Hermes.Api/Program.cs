@@ -103,8 +103,9 @@ app.MapPost("/api/auth/login", async (LoginRequest dados, UsuarioServices usuari
                 return Results.Unauthorized();
             }
         }
-        catch
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.Message);
             return Results.Problem();
         }
     });
@@ -209,7 +210,10 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             bool conversaNova = false;
 
             string email = usuario.FindFirst("email")!.Value;
-            var nome = await usuarios.BuscarNome(email);
+            var perfilUsuario = await usuarios.BuscarPerfil(email);
+
+            var infoConfig = await config.BuscarConfig(email);
+            config.AlimentarConfig(infoConfig);
 
             // 1. Conversa: cria uma nova ou confere se a antiga é do usuário
             int? conversaId = dados.idConversa;
@@ -241,7 +245,8 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 return Results.BadRequest("Chave não reconhecida.");
 
             // 5. Instrução + histórico
-            string instrucao = resumo.promptInformações(infoModelo.Provedor, infoModelo.Modelo, nome!);
+
+            string instrucao = resumo.promptInformações(infoModelo.Provedor, infoModelo.Modelo, perfilUsuario.Nome);
 
             if (config.ContextoConversa)
             {
@@ -294,7 +299,7 @@ MemoriaServices memoria, RegrasResumo resumo) =>
 
                 if (conversaNova)
                 {
-                    var Titulo = await Contexto.GerarTitulo(provedor.Endpoint, apiKey, infoModelo.Modelo, dados.Mensagem, resposta, email, conversaId.Value);      
+                    var Titulo = await Contexto.GerarTitulo(provedor.Endpoint, apiKey, infoModelo.Modelo, dados.Mensagem, resposta, email, conversaId.Value);
                 }
 
                 try
@@ -428,14 +433,38 @@ app.MapPost("/api/chaves", async (ClaimsPrincipal usuario, ApiKey dados, ChaveSe
     }
 
 }).RequireAuthorization();
-app.MapPost("/api/usuario/nome", async (ClaimsPrincipal usuario, UsuarioServices usuarios) =>
+app.MapPost("/api/usuario/perfil/buscar", async (ClaimsPrincipal usuario, UsuarioServices usuarios) =>
 {
     try
     {
         string email = usuario.FindFirst("email")!.Value;
-        var nome = await usuarios.BuscarNome(email);
-        return Results.Ok(new { nome });
+        var perfil = await usuarios.BuscarPerfil(email);
 
+        if (perfil.FotoURL == null)
+            return Results.Ok(new { perfil.Nome });
+        else
+            return Results.Ok(new { perfil.Nome, perfil.FotoURL });
+
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapPost("/api/usuario/perfil/salvar", async (ClaimsPrincipal usuario, UsuarioServices usuarios, AtualizarPerfil perfil) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+
+        bool perfilAlterado = await usuarios.AlterarFoto(perfil.fotoURL, email, perfil.nome);
+        if (!perfilAlterado)
+            return Results.BadRequest("Ocorreu um problema, tente novamente");
+
+
+        return Results.Ok();
     }
     catch (Exception ex)
     {

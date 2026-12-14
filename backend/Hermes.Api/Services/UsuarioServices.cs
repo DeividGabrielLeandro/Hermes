@@ -6,11 +6,13 @@ using System.Threading.Tasks;
 using Hermes.Api;
 using Npgsql;
 using System.Security.Cryptography;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Hermes.Api.Services
 {
     public class UsuarioServices
     {
+        public record Perfil(string Nome, string FotoURL);
         private readonly NpgsqlDataSource banco;
 
         public UsuarioServices(NpgsqlDataSource banco)
@@ -60,26 +62,34 @@ namespace Hermes.Api.Services
             return hashSenha.VerificaHash(senha, (string)resultado);
 
         }
-        public async Task<string?> BuscarNome(string email)
+        public async Task<Perfil> BuscarPerfil(string email)
         {
             await using var conn = await banco.OpenConnectionAsync();
 
-            var sql = "SELECT nome FROM usuarios WHERE email = @email;";
+            var sql = "SELECT nome, foto FROM usuarios WHERE email = @email;";
 
             await using var comando = new NpgsqlCommand(sql, conn);
 
             comando.Parameters.AddWithValue("@email", email);
 
-            var nome = await comando.ExecuteScalarAsync();
-            if (nome == null)
-            {
-                return null;
-            }
+            var leitor = await comando.ExecuteReaderAsync();
 
-            return nome.ToString();
+
+            while (await leitor.ReadAsync())
+            {
+                var nome = leitor.GetString(0);
+
+                string? foto = null;
+                if (!leitor.IsDBNull(1))
+                {
+                    foto = leitor.GetString(1);
+                }
+                return new Perfil(nome, foto!);
+            }
+            return null!;
 
         }
-        
+
         public async Task<string> CriarCodigo(string email, string tipo)
         {
             var codigo = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
@@ -110,7 +120,7 @@ namespace Hermes.Api.Services
         {
             await using var conn = await banco.OpenConnectionAsync();
 
-           var sql = @"SELECT c.id, c.codigo_hash
+            var sql = @"SELECT c.id, c.codigo_hash
             FROM codigos_verificacao c
             JOIN usuarios u ON u.id = c.usuario_id
             WHERE u.email = @email
@@ -158,7 +168,7 @@ namespace Hermes.Api.Services
                     comando_acerto.Parameters.AddWithValue("email", email);
                     await comando_acerto.ExecuteNonQueryAsync();
                 }
-               
+
                 return true;
             }
 
@@ -178,6 +188,24 @@ namespace Hermes.Api.Services
 
             comando.Parameters.AddWithValue("senha_hash", novaSenhaHash);
             comando.Parameters.AddWithValue("email", email);
+
+            await comando.ExecuteNonQueryAsync();
+            return true;
+        }
+        public async Task<bool> AlterarFoto(string fotoURL, string email, string nome)
+        {
+
+            await using var conn = await banco.OpenConnectionAsync();
+
+            var sql = @"UPDATE usuarios
+            SET nome = @nome, foto = @foto
+            WHERE email = @email";
+
+            await using var comando = new NpgsqlCommand(sql, conn);
+
+            comando.Parameters.AddWithValue("foto", (object?)fotoURL ?? DBNull.Value);
+            comando.Parameters.AddWithValue("email", email);
+            comando.Parameters.AddWithValue("nome", nome);
 
             await comando.ExecuteNonQueryAsync();
             return true;

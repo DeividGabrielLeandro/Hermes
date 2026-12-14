@@ -9,17 +9,19 @@ namespace Hermes.Api.Contexto
     public class ContextoServices
     {
         private int LimiteMensagensLidas { get; set; } = 100;
-        private readonly ConfigMemoria config = new();
-        private readonly RegrasResumo regras = new();
+        private readonly RegrasResumo regras;
+        private readonly ConfigMemoria config;
         private readonly ChaveServices cripto;
         private readonly MemoriaServices memoria;
         private readonly ConversaServices conversa;
 
-        public ContextoServices(ChaveServices cripto, MemoriaServices memoria, ConversaServices conversa)
+        public ContextoServices(ChaveServices cripto, MemoriaServices memoria, ConversaServices conversa, ConfigMemoria config, RegrasResumo regras)
         {
             this.cripto = cripto;
             this.memoria = memoria;
             this.conversa = conversa;
+            this.config = config;
+            this.regras = regras;
         }
 
         public async Task<bool> GerarResumo(string escopo, int? conversaId, string email, string? provedor)
@@ -69,7 +71,7 @@ namespace Hermes.Api.Contexto
             if (mensagens.Count == 0)
                 return false;
 
-            if (escopo == "conversa" && mensagens.Count <= config.mensagensRecentes) return false;
+            if (escopo == "conversa" && mensagens.Count <= config.MensagensRecentes) return false;
 
             string transcricao = "RESUMO ANTERIOR:\n" + resumoAntigo + "\n\nMENSAGENS NOVAS:\n";
 

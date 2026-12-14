@@ -121,7 +121,7 @@ namespace Hermes.Api.Services
                             FROM mensagens
                             WHERE conversa_id = @id
                             ORDER BY criado_em DESC
-                            LIMIT {config.mensagensRecentes}
+                            LIMIT {config.MensagensRecentes}
                         ) AS recentes
                         ORDER BY criado_em";
             await using var comando = new NpgsqlCommand(sql, conn);

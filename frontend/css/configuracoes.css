@@ -1,0 +1,518 @@
+/* =========================================================
+   Configurações do Hermes
+   Mesma paleta do chat: preto quente, superfícies marrom-escuras e detalhes dourados.
+   A página tem duas partes: .BarraLateral (as opções) e .Principal (o conteúdo de cada uma).
+   ========================================================= */
+
+body {
+  --fundo: #12100c;
+  --lateral: #17140f;
+  --superficie: #1a1712;
+  --campo: #221d16;
+  --borda: #332d22;
+  --texto: #f3ede0;
+  --texto-forte: #f3ede0;
+  --texto-2: #b5aa94;
+  --dourado: #d4af37;
+  --dourado-texto: #e2c46a;
+  --dourado-fundo: rgba(212, 175, 55, 0.1);
+
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+:root[data-tema="claro"] body {
+  --fundo: #fbf8f1;
+  --lateral: #f4eee1;
+  --superficie: #ffffff;
+  --campo: #fbf8f1;
+  --borda: #e9e0cc;
+  --texto: #1c1a17;
+  --texto-forte: #1c1a17;
+  --texto-2: #5c5446;
+  --dourado-texto: #8a6a12;
+  --dourado-fundo: rgba(212, 175, 55, 0.14);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) body {
+    --fundo: #fbf8f1;
+    --lateral: #f4eee1;
+    --superficie: #ffffff;
+    --campo: #fbf8f1;
+    --borda: #e9e0cc;
+    --texto: #1c1a17;
+    --texto-forte: #1c1a17;
+    --texto-2: #5c5446;
+    --dourado-texto: #8a6a12;
+    --dourado-fundo: rgba(212, 175, 55, 0.14);
+  }
+}
+
+/* ----- Barra lateral ----- */
+.BarraLateral {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 28px 18px;
+  border-right: 1px solid var(--borda);
+  background: var(--lateral);
+}
+
+#voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-bottom: 26px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 8px;
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+/* Seta pra esquerda: é a mesma seta do site, virada */
+#voltar::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icone-seta) center / contain no-repeat;
+  mask: var(--icone-seta) center / contain no-repeat;
+  rotate: 180deg;
+}
+
+#voltar:hover {
+  background: var(--dourado-fundo);
+  color: var(--texto);
+}
+
+.BarraLateral h1 {
+  margin: 0 10px 22px;
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+
+/* Cada opção (Perfil, Memória, Chaves) inteira é clicável */
+.BarraLateral > div {
+  position: relative;
+  padding: 12px 14px 12px 16px;
+  border-radius: 12px;
+  transition: background-color 0.2s ease;
+}
+
+.BarraLateral > div:hover {
+  background: var(--dourado-fundo);
+}
+
+.BarraLateral > div button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* O clique vale pro quadrado todo, não só pra palavra */
+.BarraLateral > div button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.BarraLateral > div button:focus-visible {
+  outline: none;
+}
+
+.BarraLateral > div:has(button:focus-visible) {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+.BarraLateral > div p {
+  margin: 3px 0 0;
+  color: var(--texto-2);
+  font-size: 12.5px;
+}
+
+/* Opção aberta: o JS coloca a classe "ativo" no botão (ou na div dele) */
+.BarraLateral > div:has(button.ativo),
+.BarraLateral > div.ativo {
+  background: var(--dourado-fundo);
+}
+
+.BarraLateral > div:has(button.ativo)::before,
+.BarraLateral > div.ativo::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--dourado);
+}
+
+/* ----- Conteúdo ----- */
+.Principal {
+  width: 100%;
+  max-width: 760px;
+  padding: 56px clamp(20px, 5vw, 64px) 80px;
+}
+
+/* Só aparece a seção da opção que tá com a classe "ativo" na barra do lado.
+   Se nenhuma estiver ativa (quando a página abre), aparece o Perfil. */
+body:has(#perfil.ativo) .Principal > div:not(.perfilPrincipal),
+body:has(#memoria.ativo) .Principal > div:not(.memoriaPrincipal),
+body:has(#chaves.ativo) .Principal > div:not(.chavesPrincipal),
+body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
+  display: none;
+}
+
+/* Perfil */
+.perfilPrincipal {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.perfilPrincipal .avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 1px solid var(--dourado);
+  border-radius: 50%;
+  background: var(--dourado-fundo);
+  color: var(--dourado-texto);
+  font-family: "Cinzel", serif;
+  font-size: 28px;
+}
+
+.perfilPrincipal h3 {
+  margin: 0;
+  color: var(--texto-forte);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Memória: liga e desliga de cada contexto */
+.memoriaPrincipal > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--texto);
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* O checkbox vira um interruptor: bolinha à esquerda desligado, dourado à direita ligado */
+.memoriaPrincipal > label input[type="checkbox"] {
+  order: 2;
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--campo);
+  cursor: pointer;
+  appearance: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.memoriaPrincipal > label input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--texto-2);
+  transition: translate 0.2s ease, background-color 0.2s ease;
+}
+
+.memoriaPrincipal > label input[type="checkbox"]:checked {
+  border-color: var(--dourado);
+  background: var(--dourado);
+}
+
+.memoriaPrincipal > label input[type="checkbox"]:checked::before {
+  translate: 18px 0;
+  background: #17140f;
+}
+
+.memoriaPrincipal > label input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+/* Memória: quantidade de palavras e de mensagens (texto à esquerda, número à direita) */
+.palavrasPorContexto,
+.quantidadeMensagensEnvio {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 28px;
+}
+
+.palavrasPorContexto p,
+.quantidadeMensagensEnvio p {
+  grid-column: 1 / -1;
+  margin: 0 0 6px;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.palavrasPorContexto label,
+.quantidadeMensagensEnvio label {
+  color: var(--texto);
+  font-size: 14px;
+}
+
+.Principal input[type="number"] {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--campo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+  transition: border-color 0.2s ease;
+}
+
+.Principal input[type="number"]:hover {
+  border-color: color-mix(in srgb, var(--dourado) 40%, var(--borda));
+}
+
+.Principal input[type="number"]:focus {
+  outline: none;
+  border-color: var(--dourado);
+}
+
+/* ----- Celular: as opções viram uma faixa em cima ----- */
+@media (max-width: 760px) {
+  body {
+    grid-template-columns: 1fr;
+  }
+
+  .BarraLateral {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    height: auto;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--borda);
+  }
+
+  #voltar {
+    margin-bottom: 0;
+  }
+
+  .BarraLateral h1 {
+    flex-basis: 100%;
+    margin: 10px 4px 12px;
+    font-size: 21px;
+  }
+
+  .BarraLateral > div {
+    padding: 8px 14px;
+  }
+
+  .BarraLateral > div p {
+    display: none;
+  }
+
+  .BarraLateral > div:has(button.ativo)::before,
+  .BarraLateral > div.ativo::before {
+    top: auto;
+    right: 14px;
+    bottom: 2px;
+    left: 14px;
+    width: auto;
+    height: 2px;
+  }
+
+  .Principal {
+    padding: 32px 20px 64px;
+  }
+
+  .palavrasPorContexto,
+  .quantidadeMensagensEnvio {
+    grid-template-columns: 1fr 90px;
+  }
+}
+
+/* ----- Botão de salvar (dourado) ----- */
+.botaoSalvar {
+  height: 40px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dourado);
+  color: #17140f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.botaoSalvar:hover {
+  filter: brightness(1.08);
+}
+
+.botaoSalvar:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+/* Se o JS colocar disabled (ex.: nada mudou ainda), ele fica apagadinho */
+.botaoSalvar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* No perfil, o botão fica na ponta direita */
+.perfilPrincipal .botaoSalvar {
+  margin-left: auto;
+}
+
+/* ----- Perfil: avatar à esquerda, nome e "Trocar foto" no meio, Salvar à direita -----
+   [avatar] [nome       ] [Salvar]
+   [avatar] [Trocar foto]          */
+.perfilPrincipal {
+  position: relative;
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 18px;
+  row-gap: 8px;
+  align-items: center;
+}
+
+.perfilPrincipal .avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  overflow: hidden;
+}
+
+/* A foto escolhida aparece dentro do círculo, cortada certinho */
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.perfilPrincipal h3 {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+}
+
+.perfilPrincipal .botaoSalvar {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  margin-left: 0;
+}
+
+/* O input de arquivo fica escondido; quem aparece é o label "Trocar foto" */
+#escolherFoto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.botaoFoto {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  color: var(--texto-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+/* Ícone de câmera */
+.botaoFoto::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.botaoFoto:hover {
+  border-color: var(--dourado);
+  background: var(--dourado-fundo);
+  color: var(--texto);
+}
+
+/* Quem navega pelo teclado vê o contorno no botão quando o input escondido tem foco */
+.perfilPrincipal:has(#escolherFoto:focus-visible) .botaoFoto {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .perfilPrincipal {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  .perfilPrincipal .avatar {
+    width: 60px;
+    height: 60px;
+  }
+
+  .perfilPrincipal .botaoSalvar {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: stretch;
+    margin-top: 12px;
+  }
+}

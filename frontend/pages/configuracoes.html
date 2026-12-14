@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Configurações · HERMES</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/configuracoes.css" />
+  </head>
+  <body>
+    <div class="BarraLateral">
+      <a href="../pages/chat.html" id="voltar">Voltar</a>
+      <h1>Configurações</h1>
+      <div class="perfil">
+        <button id="perfil">Perfil</button>
+        <p>Altere seu perfil</p>
+      </div>
+      <div class="memoria">
+        <button id="memoria">Memória</button>
+        <p>Opções da memória</p>
+      </div>
+      <div class="chaves">
+        <button id="chaves">Chaves</button>
+        <p>Suas chaves cadastradas</p>
+      </div>
+    </div>
+
+    <div class="Principal">
+      <div class="perfilPrincipal">
+        <span class="avatar">M</span>
+        <label for="escolherFoto" class="botaoFoto">Trocar foto</label>
+        <input type="file" id="escolherFoto" accept="image/*" />
+        <h3 id="nomeUsuario">Seu nome</h3>
+        <button id="salvarPerfil" type="button" class="botaoSalvar">Salvar</button>
+      </div>
+      <div class="memoriaPrincipal">
+        <!-- explicação do contexto -->
+
+        <label>
+          <input type="checkbox" name="geral" value="1" />
+          Contexto geral
+        </label>
+        <label>
+          <input type="checkbox" name="pasta" value="1" />
+          Contexto do provedor
+        </label>
+        <label>
+          <input type="checkbox" name="conversa" value="1" />
+          Contexto da conversa
+        </label>
+
+        <div class="palavrasPorContexto">
+          <p>dependendo da quantidade de palavras, o contexto ficará mais ou menos completo</p>
+
+          <label for="numero">Quantidade de palavras no resumo geral:</label>
+          <input type="number" id="palavrasGeral" name="numero" required />
+          <label for="numero">Quantidade de palavras no resumo do provedor:</label>
+          <input type="number" id="palavrasPasta" name="numero" required />
+          <label for="numero">Quantidade de palavras no resumo da conversa:</label>
+          <input type="number" id="palavrasConversa" name="numero" required />
+        </div>
+        <div class="quantidadeMensagensEnvio">
+          <p>
+            Quantas mensagens você quer que envie a cada sua. Quando passar dessa quantidade, será gerado um resumo das
+            mensagens passadas
+          </p>
+          <label for="numero">Quantidade de mensagens:</label>
+          <input type="number" id="mensagensEnviadas" name="numero" required />
+        </div>
+      </div>
+      <div class="chavesPrincipal">
+        <!-- depois faz as chaves -->
+      </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/script.js"></script>
+    <script src="../js/configuracoes.js"></script>
+  </body>
+</html>
