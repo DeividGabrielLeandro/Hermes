@@ -4,16 +4,9 @@ const novaConversa = document.getElementById("novaConversa");
 const mensagem = document.getElementById("mensagem");
 const painel = document.getElementById("mensagens");
 const busca = document.getElementById("buscarConversas");
-const sairJanelaAPI = document.getElementById("cancelarChave");
-const entrarJanelaAPI = document.getElementById("botaoChave");
-const janelaChave = document.getElementById("janelaChave");
-const salvarChave = document.getElementById("salvarChave");
-const campoChave = document.getElementById("novaChave");
-const mensagemApi = document.getElementById("mensagemApiSalva");
 const principal = document.querySelector(".Principal");
 const titulo = document.getElementById("tituloConversa");
 const listaModelos = document.getElementById("selecionarModelo");
-const listaChaves = document.getElementById("listaChaves");
 const provedorPilula = document.getElementById("provedorApi");
 const menuConversa = document.getElementById("menuConversa");
 const renomearConversa = document.getElementById("renomearConversa");
@@ -220,31 +213,6 @@ async function enviarJSON(textoMensagem, email, modelo) {
   }
 }
 
-async function enviarChave(chaveAPI, email) {
-  const usuario = {
-    email: email,
-    apiKey: chaveAPI,
-  };
-
-  const jsonString = JSON.stringify(usuario, null, 2);
-
-  const resposta = await fetch(API_URL + "/api/chaves", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-    body: jsonString,
-  });
-  if (resposta.status === 200) {
-    const dados = await resposta.json();
-    document.getElementById("status").textContent = "Configurada";
-    campoChave.value = "";
-    janelaChave.close();
-    verModelos();
-  } else if (resposta.status === 400) {
-    ((mensagemApi.textContent = await resposta.json()), "mensagemAPI");
-  }
-  if (resposta.status === 401) return sessaoExpirou();
-}
-
 async function verModelos() {
   const resposta = await fetch(API_URL + "/api/modelos", {
     method: "GET",
@@ -253,7 +221,6 @@ async function verModelos() {
   if (resposta.status === 200) {
     const dados = await resposta.json();
     listaModelos.innerHTML = "";
-    listaChaves.innerHTML = "";
 
     for (const provedor of dados.provedores) {
       const grupo = document.createElement("optgroup");
@@ -265,21 +232,8 @@ async function verModelos() {
         opcao.textContent = modelo;
         grupo.appendChild(opcao);
       }
-      const listaChave = document.createElement("li");
-      const strong = document.createElement("strong");
-      const span = document.createElement("span");
-
-      strong.textContent = provedor.nome;
-      span.textContent = provedor.modelos.length + " modelos";
-
-      listaChave.appendChild(strong);
-      listaChave.appendChild(span);
-      listaChaves.appendChild(listaChave);
-
       listaModelos.appendChild(grupo);
     }
-  } else if (resposta.status === 400) {
-    ((mensagemApi.textContent = await resposta.json()), "mensagemAPI");
   }
   if (resposta.status === 401) return sessaoExpirou();
 }
@@ -435,34 +389,11 @@ busca.addEventListener("input", () => {
   }
 });
 
-entrarJanelaAPI.addEventListener("click", (evento) => {
-  evento.preventDefault();
-  janelaChave.showModal();
-  carregarHistorico(email);
-});
-sairJanelaAPI.addEventListener("click", (evento) => {
-  evento.preventDefault();
-  janelaChave.close();
-  carregarHistorico(email);
-});
-
-salvarChave.addEventListener("click", () => {
-  const chave = campoChave.value.trim();
-  if (!chave) {
-    mensagemApi.textContent = "Chave de API inválida ou nula.";
-    return;
-  }
-
-  mensagemApi.textContent = "Chave salva com sucesso.";
-  enviarChave(chave, email);
-});
 
 barraLateral.addEventListener("click", () => {
   principal.classList.toggle("lateral-fechada");
 });
 
-// No celular, tocar no fundo escuro fora da lateral fecha ela
-// (o fundo escuro é o ::after da .Principal, então o clique chega como sendo nela)
 principal.addEventListener("click", (evento) => {
   const celular = window.matchMedia("(max-width: 800px)").matches;
   if (celular && evento.target === principal && principal.classList.contains("lateral-fechada")) {

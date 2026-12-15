@@ -23,10 +23,6 @@
         />
         <ul id="historico"></ul>
         <div class="informacoesExtra">
-          <button type="button" id="botaoChave">
-            <span>Chave de API</span>
-            <span id="status"></span>
-          </button>
 
           <div class="perfil">
           <span class="avatar">M</span>
@@ -56,44 +52,7 @@
         </div>
         <p class="aviso">O Hermes pode errar. Confira as informações importantes.</p>
       </div>
-      <dialog id="janelaChave">
-        <div id="etapaChave">
-          <h2>Sua chave de API</h2>
-          <p>
-            Sua chave de API é criptografada e guardada no servidor do Hermes. Ela só é usada para enviar as suas
-            mensagens ao provedor escolhido.
-          </p>
-          <div class="chaves-salvas">
-            <p class="titulo-chaves">Suas chaves</p>
-            <!-- Cada chave: <li><strong>NVIDIA</strong><span>13 modelos</span></li> -->
-            <ul id="listaChaves"></ul>
-            <p class="dica-chaves">
-              <span></span>
-                <strong>Dica:</strong>
-                cadastre chaves de mais de um provedor. A memória do Hermes, que resume as suas conversas, também usa as
-                suas chaves. Se um provedor falhar ou bater o limite grátis, o Hermes passa para o próximo, e as suas
-                conversas continuam sendo lembradas.
-                <br />
-                <strong>Provedores aceitos:</strong>
-                NVIDIA, Groq, Gemini, OpenRouter e OpenAI.
-              </span>
-            </p>
-          </div>
-          <label for="novaChave">Nova chave</label>
-          <input
-            id="novaChave"
-            name="chave-api"
-            type="password"
-            autocomplete="new-password"
-            spellcheck="false"
-            data-lpignore="true"
-            data-1p-ignore
-          />
-          <label id="mensagemApiSalva"></label>
-          <button type="button" id="cancelarChave">Cancelar</button>
-          <button type="button" id="salvarChave">Salvar chave</button>
-        </div>
-      </dialog>
+
       <div id="menuConversa" hidden>
         <button id="renomearConversa" class="renomearConversa">Renomear este chat</button>
         <button id="apagarConversa" class="apagarConversa">Excluir este chat</button>

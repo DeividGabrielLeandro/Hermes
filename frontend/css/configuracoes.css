@@ -666,3 +666,219 @@ body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
     width: 100%;
   }
 }
+
+/* =========================================================
+   Chaves de API
+   ========================================================= */
+#etapaChave {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  column-gap: 10px;
+  padding: 22px 24px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+#etapaChave > * {
+  grid-column: 1 / -1;
+}
+
+#etapaChave > h2 {
+  margin: 0 0 6px;
+  color: var(--texto-forte);
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+#etapaChave > p {
+  margin: 0 0 18px;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.chaves-salvas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.titulo-chaves {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#listaChaves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#listaChaves:empty::before {
+  content: "Nenhuma chave cadastrada ainda.";
+  padding: 14px;
+  border: 1px dashed var(--borda);
+  border-radius: 10px;
+  color: var(--texto-2);
+  font-size: 13px;
+  text-align: center;
+}
+
+#listaChaves li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--campo);
+}
+
+#listaChaves li strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#listaChaves li strong::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dourado);
+}
+
+#listaChaves li span {
+  padding: 3px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  color: var(--texto-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dica-chaves {
+  display: block;
+  margin: 4px 0 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--dourado);
+  border-radius: 4px 10px 10px 4px;
+  background: var(--dourado-fundo);
+  color: var(--texto);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dica-chaves strong {
+  color: var(--dourado-texto);
+}
+
+label[for="novaChave"] {
+  margin-bottom: 8px;
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#novaChave {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--campo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  transition: border-color 0.2s ease;
+}
+
+#novaChave:hover {
+  border-color: color-mix(in srgb, var(--dourado) 40%, var(--borda));
+}
+
+#novaChave:focus {
+  outline: none;
+  border-color: var(--dourado);
+}
+
+#mensagemApiSalva {
+  margin-top: 8px;
+  color: var(--dourado-texto);
+  font-size: 13px;
+}
+
+#mensagemApiSalva:empty {
+  display: none;
+}
+
+#cancelarChave,
+#salvarChave {
+  height: 42px;
+  margin-top: 18px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, filter 0.2s ease;
+}
+
+#cancelarChave {
+  grid-column: 2;
+  border: 1px solid var(--borda);
+  background: transparent;
+  color: var(--texto);
+  font-weight: 500;
+}
+
+#cancelarChave:hover {
+  border-color: var(--dourado);
+  background: var(--dourado-fundo);
+}
+
+#salvarChave {
+  grid-column: 3;
+  border: 0;
+  background: var(--dourado);
+  color: #17140f;
+  font-weight: 600;
+}
+
+#salvarChave:hover {
+  filter: brightness(1.08);
+}
+
+#cancelarChave:focus-visible,
+#salvarChave:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  #etapaChave {
+    grid-template-columns: 1fr 1fr;
+    padding: 18px;
+  }
+
+  #cancelarChave {
+    grid-column: 1;
+  }
+
+  #salvarChave {
+    grid-column: 2;
+  }
+}

@@ -13,6 +13,12 @@ let palavrasPasta = document.getElementById("palavrasPasta");
 let palavrasConversa = document.getElementById("palavrasConversa");
 let mensagensEnviadas = document.getElementById("mensagensEnviadas");
 let salvarMemoria = document.getElementById("salvarMemoria");
+const salvarChave = document.getElementById("salvarChave");
+const campoChave = document.getElementById("novaChave");
+const listaChaves = document.getElementById("listaChaves");
+const mensagemApi = document.getElementById("mensagemApiSalva");
+const cancelarChave = document.getElementById("cancelarChave");
+
 let nomeUsuario;
 let fotoEscolhida = null;
 
@@ -160,6 +166,60 @@ async function configuracaoBuscar(email) {
 }
 configuracaoBuscar(email);
 
+async function enviarChave(chaveAPI, email) {
+  const usuario = {
+    email: email,
+    apiKey: chaveAPI,
+  };
+
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  const resposta = await fetch(API_URL + "/api/chaves", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: jsonString,
+  });
+  if (resposta.status === 200) {
+    const dados = await resposta.json();
+    campoChave.value = "";
+    mensagemApi.textContent = "Chave salva com sucesso.";
+    carregarChaves();
+  } else if (resposta.status === 400) {
+    ((mensagemApi.textContent = await resposta.json()), "mensagemAPI");
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+}
+
+async function carregarChaves() {
+  const resposta = await fetch(API_URL + "/api/modelos", {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token },
+  });
+  if (resposta.status === 200) {
+    const dados = await resposta.json();
+    listaChaves.innerHTML = "";
+
+    for (const provedor of dados.provedores) {
+      const listaChave = document.createElement("li");
+      const strong = document.createElement("strong");
+      const span = document.createElement("span");
+
+      strong.textContent = provedor.nome;
+      span.textContent = provedor.modelos.length + " modelos";
+
+      listaChave.appendChild(strong);
+      listaChave.appendChild(span);
+      listaChaves.appendChild(listaChave);
+    }
+  } else if (resposta.status === 400) {
+    mensagemApi.textContent = await resposta.json();
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+}
+
+carregarChaves();
+
+
 perfil.addEventListener("click", (evento) => {
   const anterior = document.querySelector(".ativo");
   if (anterior) {
@@ -204,4 +264,20 @@ salvarMemoria.addEventListener("click", async (evento) => {
     Number(palavrasGeral.value),
     Number(mensagensEnviadas.value),
   );
+});
+
+salvarChave.addEventListener("click", () => {
+  const chave = campoChave.value.trim();
+  if (!chave) {
+    mensagemApi.textContent = "Chave de API inválida ou nula.";
+    return;
+  }
+
+  mensagemApi.textContent = "Chave salva com sucesso.";
+  enviarChave(chave, email);
+});
+
+cancelarChave.addEventListener("click", () => {
+  campoChave.value = "";
+  mensagemApi.textContent = "";
 });
