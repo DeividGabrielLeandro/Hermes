@@ -5,6 +5,14 @@ const email = sessionStorage.getItem("email");
 const token = sessionStorage.getItem("token");
 let escolherFoto = document.getElementById("escolherFoto");
 let salvarPerfil = document.getElementById("salvarPerfil");
+let geral = document.getElementById("geral");
+let pasta = document.getElementById("pasta");
+let conversa = document.getElementById("conversa");
+let palavrasGeral = document.getElementById("palavrasGeral");
+let palavrasPasta = document.getElementById("palavrasPasta");
+let palavrasConversa = document.getElementById("palavrasConversa");
+let mensagensEnviadas = document.getElementById("mensagensEnviadas");
+let salvarMemoria = document.getElementById("salvarMemoria");
 let nomeUsuario;
 let fotoEscolhida = null;
 
@@ -51,11 +59,12 @@ async function buscarPerfil(email) {
   if (resposta.status === 200) {
     const dados = await resposta.json();
     nomeUsuario = dados.nome;
-    document.getElementById("nomeUsuario").textContent = nomeUsuario;
+    document.getElementById("nomeUsuario").value = nomeUsuario;
     4;
 
     if (dados.fotoURL != null) {
-      document.querySelector(".perfilAvatar .avatar").innerHTML = `<img src="${dados.fotoURL}" alt="Sua foto">`;
+      fotoEscolhida = dados.fotoURL;
+      document.querySelector(".perfilPrincipal .avatar").innerHTML = `<img src="${dados.fotoURL}" alt="Sua foto">`;
     }
   }
   if (resposta.status === 401) return sessaoExpirou();
@@ -85,16 +94,29 @@ async function atualizarPerfil(email, fotoURL, nome) {
   if (resposta.status === 401) return sessaoExpirou();
 }
 
-async function configuracao(acao, email, idConversa, novoTitulo) {
+async function configuracaoSalvar(
+  email,
+  contextoGeral,
+  contextoPasta,
+  contextoConversa,
+  limitePalavrasConversa,
+  limitePalavrasPasta,
+  limitePalavrasGeral,
+  mensagensRecentes,
+) {
   const usuario = {
-    acao: acao,
     email: email,
-    idConversa: idConversa,
-    novoTitulo: novoTitulo,
+    contextoGeral: contextoGeral,
+    contextoPasta: contextoPasta,
+    contextoConversa: contextoConversa,
+    limitePalavrasConversa: limitePalavrasConversa,
+    limitePalavrasPasta: limitePalavrasPasta,
+    limitePalavrasGeral: limitePalavrasGeral,
+    mensagensRecentes: mensagensRecentes,
   };
   const jsonString = JSON.stringify(usuario, null, 2);
 
-  const resposta = await fetch(API_URL + "/api/conversas/opcoes", {
+  const resposta = await fetch(API_URL + "/api/config/salvar", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -103,12 +125,41 @@ async function configuracao(acao, email, idConversa, novoTitulo) {
     body: jsonString,
   });
   if (resposta.status === 200) {
-    carregarHistorico(email);
-    return true;
+    configuracaoBuscar(email);
   }
   if (resposta.status === 401) return sessaoExpirou();
-  return false; // 400 ou 500: quem chamou decide como avisar
+  return false;
 }
+
+async function configuracaoBuscar(email) {
+  const usuario = {
+    email: email,
+  };
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  const resposta = await fetch(API_URL + "/api/config/buscar", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+    },
+    body: jsonString,
+  });
+  if (resposta.status === 200) {
+    const dados = await resposta.json();
+    document.querySelector('input[name="geral"]').checked = dados.contextoGeral;
+    document.querySelector('input[name="pasta"]').checked = dados.contextoPasta;
+    document.querySelector('input[name="conversa"]').checked = dados.contextoConversa;
+    document.getElementById("palavrasGeral").value = dados.limitePalavrasGeral;
+    document.getElementById("palavrasPasta").value = dados.limitePalavrasPasta;
+    document.getElementById("palavrasConversa").value = dados.limitePalavrasConversa;
+    document.getElementById("mensagensEnviadas").value = dados.mensagensRecentes;
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+  return false;
+}
+configuracaoBuscar(email);
+
 perfil.addEventListener("click", (evento) => {
   const anterior = document.querySelector(".ativo");
   if (anterior) {
@@ -116,6 +167,7 @@ perfil.addEventListener("click", (evento) => {
   }
   perfil.classList.add("ativo");
 });
+
 memoria.addEventListener("click", (evento) => {
   const anterior = document.querySelector(".ativo");
   if (anterior) {
@@ -123,6 +175,7 @@ memoria.addEventListener("click", (evento) => {
   }
   memoria.classList.add("ativo");
 });
+
 chaves.addEventListener("click", (evento) => {
   const anterior = document.querySelector(".ativo");
   if (anterior) {
@@ -130,10 +183,25 @@ chaves.addEventListener("click", (evento) => {
   }
   chaves.classList.add("ativo");
 });
+
 escolherFoto.addEventListener("change", async (evento) => {
   const arquivo = escolherFoto.files[0];
   fotoEscolhida = await prepararFoto(arquivo);
 });
+
 salvarPerfil.addEventListener("click", async (evento) => {
-  atualizarPerfil(email, fotoEscolhida, nomeUsuario);
+  atualizarPerfil(email, fotoEscolhida, document.getElementById("nomeUsuario").value);
+});
+
+salvarMemoria.addEventListener("click", async (evento) => {
+  configuracaoSalvar(
+    email,
+    geral.checked,
+    pasta.checked,
+    conversa.checked,
+    Number(palavrasConversa.value),
+    Number(palavrasPasta.value),
+    Number(palavrasGeral.value),
+    Number(mensagensEnviadas.value),
+  );
 });

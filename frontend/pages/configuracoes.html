@@ -27,49 +27,134 @@
 
     <div class="Principal">
       <div class="perfilPrincipal">
-        <span class="avatar">M</span>
-        <label for="escolherFoto" class="botaoFoto">Trocar foto</label>
-        <input type="file" id="escolherFoto" accept="image/*" />
-        <h3 id="nomeUsuario">Seu nome</h3>
-        <button id="salvarPerfil" type="button" class="botaoSalvar">Salvar</button>
+        <header class="cabecalhoSecao">
+          <h2>Perfil</h2>
+          <p>Seu nome e sua foto aparecem no canto do chat.</p>
+        </header>
+
+        <div class="cartao cartaoPerfil">
+          <span class="avatar">M</span>
+          <label for="escolherFoto" class="botaoFoto">Trocar foto</label>
+          <input type="file" id="escolherFoto" accept="image/*" />
+
+          <div class="campoNome">
+            <label for="nomeUsuario">Nome</label>
+            <input type="text" id="nomeUsuario" maxlength="50" />
+          </div>
+        </div>
+
+        <div class="rodapeSecao">
+          <button id="salvarPerfil" type="button" class="botaoSalvar">Salvar</button>
+        </div>
       </div>
+
       <div class="memoriaPrincipal">
-        <!-- explicação do contexto -->
-
-        <label>
-          <input type="checkbox" name="geral" value="1" />
-          Contexto geral
-        </label>
-        <label>
-          <input type="checkbox" name="pasta" value="1" />
-          Contexto do provedor
-        </label>
-        <label>
-          <input type="checkbox" name="conversa" value="1" />
-          Contexto da conversa
-        </label>
-
-        <div class="palavrasPorContexto">
-          <p>dependendo da quantidade de palavras, o contexto ficará mais ou menos completo</p>
-
-          <label for="numero">Quantidade de palavras no resumo geral:</label>
-          <input type="number" id="palavrasGeral" name="numero" required />
-          <label for="numero">Quantidade de palavras no resumo do provedor:</label>
-          <input type="number" id="palavrasPasta" name="numero" required />
-          <label for="numero">Quantidade de palavras no resumo da conversa:</label>
-          <input type="number" id="palavrasConversa" name="numero" required />
-        </div>
-        <div class="quantidadeMensagensEnvio">
+        <header class="cabecalhoSecao">
+          <h2>Memória</h2>
           <p>
-            Quantas mensagens você quer que envie a cada sua. Quando passar dessa quantidade, será gerado um resumo das
-            mensagens passadas
+            Pra lembrar do que vocês já conversaram, o Hermes faz resumos das suas conversas e manda junto com cada
+            pergunta. Quem escreve esses resumos é uma IA, usando as suas chaves de API.
           </p>
-          <label for="numero">Quantidade de mensagens:</label>
-          <input type="number" id="mensagensEnviadas" name="numero" required />
+        </header>
+
+        <section class="cartao">
+          <h3>O que o Hermes lembra</h3>
+
+          <label class="opcao">
+            <input type="checkbox" id="conversa" name="conversa" value="1" />
+            <span class="textoOpcao">
+              <strong>Contexto da conversa</strong>
+              <small>Resume o começo das conversas longas, pra IA não esquecer o que foi dito lá atrás.</small>
+            </span>
+          </label>
+          <label class="opcao">
+            <input type="checkbox" id="pasta" name="pasta" value="1" />
+            <span class="textoOpcao">
+              <strong>Contexto do provedor</strong>
+              <small>
+                Lembra do que você falou nas outras conversas com o mesmo provedor. Numa conversa nova com o Gemini, por
+                exemplo, ele sabe o que você já conversou com o Gemini. Atualiza à meia-noite, ao meio-dia e às 18h.
+              </small>
+            </span>
+          </label>
+          <label class="opcao">
+            <input type="checkbox" id="geral" name="geral" value="1" />
+            <span class="textoOpcao">
+              <strong>Contexto geral</strong>
+              <small>
+                Lembra do que você falou em todas as conversas, com qualquer IA. É o que mais gasta da sua chave, por
+                isso começa desligado. Atualiza nos mesmos horários.
+              </small>
+            </span>
+          </label>
+        </section>
+
+        <section class="cartao">
+          <h3>Tamanho dos resumos</h3>
+          <p class="descricao">
+            Quanto mais palavras, mais detalhes a IA lembra. Mas o resumo vai junto em toda pergunta, então um resumo
+            maior gasta mais da sua chave.
+          </p>
+
+          <div class="linhaNumero">
+            <label for="palavrasConversa">Resumo da conversa</label>
+            <span class="numeroComUnidade">
+              <input type="number" id="palavrasConversa" name="numero" min="50" max="2000" step="50" required />
+              <span>palavras</span>
+            </span>
+          </div>
+          <div class="linhaNumero">
+            <label for="palavrasPasta">Resumo do provedor</label>
+            <span class="numeroComUnidade">
+              <input type="number" id="palavrasPasta" name="numero" min="50" max="2000" step="50" required />
+              <span>palavras</span>
+            </span>
+          </div>
+          <div class="linhaNumero">
+            <label for="palavrasGeral">Resumo geral</label>
+            <span class="numeroComUnidade">
+              <input type="number" id="palavrasGeral" name="numero" min="50" max="2000" step="50" required />
+              <span>palavras</span>
+            </span>
+          </div>
+        </section>
+
+        <section class="cartao">
+          <h3>Mensagens recentes</h3>
+          <p class="descricao">
+            Quantas das suas últimas mensagens vão inteiras junto com cada pergunta. As mais antigas entram no resumo da
+            conversa. Mais mensagens deixam a resposta mais certeira, mas também gastam mais da chave.
+          </p>
+
+          <div class="linhaNumero">
+            <label for="mensagensEnviadas">Mensagens enviadas inteiras</label>
+            <span class="numeroComUnidade">
+              <input type="number" id="mensagensEnviadas" name="numero" min="1" max="50" required />
+              <span>mensagens</span>
+            </span>
+          </div>
+        </section>
+
+        <p class="aviso">
+          <strong>Recomendado:</strong> cadastre chaves de mais de um provedor. Os resumos tentam primeiro o Gemini,
+          depois NVIDIA, Groq, OpenRouter e OpenAI. Se um falhar ou bater o limite, o próximo assume.
+        </p>
+
+        <div class="rodapeSecao">
+          <button id="salvarMemoria" type="button" class="botaoSalvar">Salvar</button>
         </div>
       </div>
+
       <div class="chavesPrincipal">
-        <!-- depois faz as chaves -->
+        <header class="cabecalhoSecao">
+          <h2>Chaves de API</h2>
+          <p>As chaves que o Hermes usa pra conversar com cada IA.</p>
+        </header>
+
+        <div class="cartao cartaoVazio">
+          <p>Por enquanto, você cadastra e vê suas chaves pela janela <strong>Chave de API</strong>, no chat.</p>
+          <a href="chat.html" class="botaoSecundario">Abrir o chat</a>
+        </div>
       </div>
     </div>
 

@@ -213,7 +213,8 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             var perfilUsuario = await usuarios.BuscarPerfil(email);
 
             var infoConfig = await config.BuscarConfig(email);
-            config.AlimentarConfig(infoConfig);
+            if (infoConfig != null)
+                config.AlimentarConfig(infoConfig);
 
             // 1. Conversa: cria uma nova ou confere se a antiga é do usuário
             int? conversaId = dados.idConversa;
@@ -492,6 +493,45 @@ app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuar
 
 
         return Results.Ok(new { provedores });
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapPost("/api/config/salvar", async (ClaimsPrincipal usuario, UsuarioServices usuarios, Config novaConfig, ConfigMemoria config) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+
+        var resposta = await config.SalvarConfig(email, novaConfig);
+        if (!resposta)
+            return Results.BadRequest("Ocorreu um erro ao salvar, tente novamente");
+
+        return Results.Ok();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+
+app.MapPost("/api/config/buscar", async (ClaimsPrincipal usuario, UsuarioServices usuarios, ConfigMemoria config) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+        var infoConfig = await config.BuscarConfig(email);
+
+        if (infoConfig == null)
+            infoConfig = new ConfigMemoria.ConfiguracaoMemoria(false, true, true, 400, 500, 300, 15);
+
+        return Results.Ok(infoConfig);
     }
     catch (Exception ex)
     {

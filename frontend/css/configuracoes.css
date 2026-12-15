@@ -51,7 +51,9 @@ body {
   }
 }
 
-/* ----- Barra lateral ----- */
+/* =========================================================
+   Barra lateral
+   ========================================================= */
 .BarraLateral {
   position: sticky;
   top: 0;
@@ -167,11 +169,20 @@ body {
   background: var(--dourado);
 }
 
-/* ----- Conteúdo ----- */
+/* =========================================================
+   Conteúdo: uma coluna centralizada no espaço que sobra
+   ========================================================= */
 .Principal {
   width: 100%;
-  max-width: 760px;
-  padding: 56px clamp(20px, 5vw, 64px) 80px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 56px 32px 96px;
+}
+
+.Principal > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 /* Só aparece a seção da opção que tá com a classe "ativo" na barra do lado.
@@ -183,59 +194,220 @@ body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
   display: none;
 }
 
-/* Perfil */
-.perfilPrincipal {
-  display: flex;
-  align-items: center;
-  gap: 18px;
+/* Título e explicação de cada seção */
+.cabecalhoSecao {
+  margin-bottom: 12px;
 }
 
-.perfilPrincipal .avatar {
+.cabecalhoSecao h2 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.cabecalhoSecao p {
+  max-width: 60ch;
+  margin: 10px 0 0;
+  color: var(--texto-2);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+/* Cada bloco de opções */
+.cartao {
+  padding: 22px 24px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.cartao h3 {
+  margin: 0 0 6px;
+  color: var(--texto-forte);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.cartao .descricao {
+  margin: 0 0 14px;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* Botão de salvar no fim de cada seção, à direita */
+.rodapeSecao {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* =========================================================
+   Perfil
+   ========================================================= */
+.cartaoPerfil {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 36px 24px 30px;
+}
+
+.cartaoPerfil .avatar {
   display: grid;
-  flex-shrink: 0;
   place-items: center;
-  width: 68px;
-  height: 68px;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
   border: 1px solid var(--dourado);
   border-radius: 50%;
   background: var(--dourado-fundo);
   color: var(--dourado-texto);
   font-family: "Cinzel", serif;
-  font-size: 28px;
+  font-size: 48px;
+  box-shadow: 0 0 0 6px var(--dourado-fundo);
 }
 
-.perfilPrincipal h3 {
-  margin: 0;
-  color: var(--texto-forte);
-  font-size: 20px;
-  font-weight: 600;
+/* A foto escolhida aparece dentro do círculo, cortada certinho */
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* Memória: liga e desliga de cada contexto */
-.memoriaPrincipal > label {
-  display: flex;
+/* O input de arquivo fica escondido; quem aparece é o label "Trocar foto" */
+#escolherFoto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.botaoFoto {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 8px;
-  padding: 14px 16px;
+  gap: 7px;
+  padding: 7px 14px 7px 12px;
   border: 1px solid var(--borda);
-  border-radius: 12px;
-  background: var(--superficie);
-  color: var(--texto);
-  font-size: 14.5px;
+  border-radius: 999px;
+  color: var(--texto-2);
+  font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+/* Ícone de câmera */
+.botaoFoto::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.botaoFoto:hover {
+  border-color: var(--dourado);
+  background: var(--dourado-fundo);
+  color: var(--texto);
+}
+
+/* Quem navega pelo teclado vê o contorno no botão quando o input escondido tem foco */
+.cartaoPerfil:has(#escolherFoto:focus-visible) .botaoFoto {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+/* Campo com nome em cima */
+.campoNome {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 10px;
+}
+
+.campoNome label {
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.campoNome input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--campo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 0.2s ease;
+}
+
+.campoNome input:hover {
+  border-color: color-mix(in srgb, var(--dourado) 40%, var(--borda));
+}
+
+.campoNome input:focus {
+  outline: none;
+  border-color: var(--dourado);
+}
+
+/* =========================================================
+   Memória
+   ========================================================= */
+
+/* Liga e desliga de cada contexto: texto à esquerda, interruptor à direita */
+.opcao {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
   cursor: pointer;
 }
 
+.opcao + .opcao {
+  border-top: 1px solid var(--borda);
+}
+
+.opcao:last-child {
+  padding-bottom: 2px;
+}
+
+.textoOpcao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.textoOpcao strong {
+  color: var(--texto);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.textoOpcao small {
+  color: var(--texto-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 /* O checkbox vira um interruptor: bolinha à esquerda desligado, dourado à direita ligado */
-.memoriaPrincipal > label input[type="checkbox"] {
+.opcao input[type="checkbox"] {
   order: 2;
   position: relative;
   flex-shrink: 0;
   width: 40px;
   height: 22px;
-  margin: 0;
+  margin: 2px 0 0;
   border: 1px solid var(--borda);
   border-radius: 999px;
   background: var(--campo);
@@ -244,7 +416,7 @@ body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.memoriaPrincipal > label input[type="checkbox"]::before {
+.opcao input[type="checkbox"]::before {
   content: "";
   position: absolute;
   top: 2px;
@@ -256,56 +428,62 @@ body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
   transition: translate 0.2s ease, background-color 0.2s ease;
 }
 
-.memoriaPrincipal > label input[type="checkbox"]:checked {
+.opcao input[type="checkbox"]:checked {
   border-color: var(--dourado);
   background: var(--dourado);
 }
 
-.memoriaPrincipal > label input[type="checkbox"]:checked::before {
+.opcao input[type="checkbox"]:checked::before {
   translate: 18px 0;
   background: #17140f;
 }
 
-.memoriaPrincipal > label input[type="checkbox"]:focus-visible {
+.opcao input[type="checkbox"]:focus-visible {
   outline: 2px solid var(--dourado);
   outline-offset: 2px;
 }
 
-/* Memória: quantidade de palavras e de mensagens (texto à esquerda, número à direita) */
-.palavrasPorContexto,
-.quantidadeMensagensEnvio {
-  display: grid;
-  grid-template-columns: 1fr 110px;
+/* Quantidade de palavras e de mensagens: nome à esquerda, número e unidade à direita */
+.linhaNumero {
+  display: flex;
   align-items: center;
-  gap: 10px 20px;
-  margin-top: 28px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
 }
 
-.palavrasPorContexto p,
-.quantidadeMensagensEnvio p {
-  grid-column: 1 / -1;
-  margin: 0 0 6px;
-  color: var(--texto-2);
-  font-size: 13.5px;
-  line-height: 1.55;
+.linhaNumero + .linhaNumero {
+  border-top: 1px solid var(--borda);
 }
 
-.palavrasPorContexto label,
-.quantidadeMensagensEnvio label {
+.linhaNumero label {
   color: var(--texto);
   font-size: 14px;
 }
 
+.numeroComUnidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texto-2);
+  font-size: 13px;
+}
+
+.numeroComUnidade span {
+  min-width: 70px;
+}
+
 .Principal input[type="number"] {
-  width: 100%;
+  width: 96px;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--borda);
   border-radius: 10px;
   background: var(--campo);
   color: var(--texto);
   font: inherit;
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   transition: border-color 0.2s ease;
 }
@@ -319,7 +497,103 @@ body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
   border-color: var(--dourado);
 }
 
-/* ----- Celular: as opções viram uma faixa em cima ----- */
+/* Número fora do limite (min e max do HTML) ganha borda vermelha */
+.Principal input[type="number"]:user-invalid {
+  border-color: #c4554d;
+}
+
+/* Recomendação das chaves: faixa dourada do lado */
+.aviso {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid var(--dourado);
+  border-radius: 4px 12px 12px 4px;
+  background: var(--dourado-fundo);
+  color: var(--texto);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.aviso strong {
+  color: var(--dourado-texto);
+}
+
+/* =========================================================
+   Chaves (por enquanto, só o aviso de onde ficam)
+   ========================================================= */
+.cartaoVazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cartaoVazio p {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.cartaoVazio strong {
+  color: var(--texto);
+}
+
+.botaoSecundario {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  color: var(--texto);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.botaoSecundario:hover {
+  border-color: var(--dourado);
+  background: var(--dourado-fundo);
+}
+
+/* =========================================================
+   Botão de salvar (dourado)
+   ========================================================= */
+.botaoSalvar {
+  height: 42px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dourado);
+  color: #17140f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.botaoSalvar:hover {
+  filter: brightness(1.08);
+}
+
+.botaoSalvar:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+/* Se o JS colocar disabled (ex.: nada mudou ainda), ele fica apagadinho */
+.botaoSalvar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* =========================================================
+   Celular: as opções viram uma faixa em cima
+   ========================================================= */
 @media (max-width: 760px) {
   body {
     grid-template-columns: 1fr;
@@ -365,154 +639,30 @@ body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
   }
 
   .Principal {
-    padding: 32px 20px 64px;
+    padding: 28px 16px 64px;
   }
 
-  .palavrasPorContexto,
-  .quantidadeMensagensEnvio {
-    grid-template-columns: 1fr 90px;
-  }
-}
-
-/* ----- Botão de salvar (dourado) ----- */
-.botaoSalvar {
-  height: 40px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--dourado);
-  color: #17140f;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: filter 0.2s ease, opacity 0.2s ease;
-}
-
-.botaoSalvar:hover {
-  filter: brightness(1.08);
-}
-
-.botaoSalvar:focus-visible {
-  outline: 2px solid var(--dourado);
-  outline-offset: 3px;
-}
-
-/* Se o JS colocar disabled (ex.: nada mudou ainda), ele fica apagadinho */
-.botaoSalvar:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  filter: none;
-}
-
-/* No perfil, o botão fica na ponta direita */
-.perfilPrincipal .botaoSalvar {
-  margin-left: auto;
-}
-
-/* ----- Perfil: avatar à esquerda, nome e "Trocar foto" no meio, Salvar à direita -----
-   [avatar] [nome       ] [Salvar]
-   [avatar] [Trocar foto]          */
-.perfilPrincipal {
-  position: relative;
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  column-gap: 18px;
-  row-gap: 8px;
-  align-items: center;
-}
-
-.perfilPrincipal .avatar {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  overflow: hidden;
-}
-
-/* A foto escolhida aparece dentro do círculo, cortada certinho */
-.avatar img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.perfilPrincipal h3 {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: end;
-}
-
-.perfilPrincipal .botaoSalvar {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  margin-left: 0;
-}
-
-/* O input de arquivo fica escondido; quem aparece é o label "Trocar foto" */
-#escolherFoto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.botaoFoto {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: start;
-  align-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px 6px 10px;
-  border: 1px solid var(--borda);
-  border-radius: 999px;
-  color: var(--texto-2);
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
-}
-
-/* Ícone de câmera */
-.botaoFoto::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-.botaoFoto:hover {
-  border-color: var(--dourado);
-  background: var(--dourado-fundo);
-  color: var(--texto);
-}
-
-/* Quem navega pelo teclado vê o contorno no botão quando o input escondido tem foco */
-.perfilPrincipal:has(#escolherFoto:focus-visible) .botaoFoto {
-  outline: 2px solid var(--dourado);
-  outline-offset: 2px;
-}
-
-@media (max-width: 760px) {
-  .perfilPrincipal {
-    grid-template-columns: 60px minmax(0, 1fr);
+  .cabecalhoSecao h2 {
+    font-size: 24px;
   }
 
-  .perfilPrincipal .avatar {
-    width: 60px;
-    height: 60px;
+  .cartao {
+    padding: 18px;
   }
 
-  .perfilPrincipal .botaoSalvar {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    justify-self: stretch;
-    margin-top: 12px;
+  .linhaNumero label {
+    flex: 1;
+  }
+
+  .Principal input[type="number"] {
+    width: 76px;
+  }
+
+  .numeroComUnidade span {
+    min-width: 0;
+  }
+
+  .rodapeSecao .botaoSalvar {
+    width: 100%;
   }
 }
