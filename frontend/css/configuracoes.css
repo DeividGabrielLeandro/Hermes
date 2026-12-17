@@ -190,6 +190,7 @@ body {
 body:has(#perfil.ativo) .Principal > div:not(.perfilPrincipal),
 body:has(#memoria.ativo) .Principal > div:not(.memoriaPrincipal),
 body:has(#chaves.ativo) .Principal > div:not(.chavesPrincipal),
+body:has(#chavesAceitas.ativo) .Principal > div:not(.chavesAceitasPrincipal),
 body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
   display: none;
 }
@@ -815,6 +816,95 @@ label[for="novaChave"] {
   border-color: var(--dourado);
 }
 
+.selecionarModelo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.selecionarModelo label {
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ajudaProvedor {
+  margin: 0 0 2px;
+  color: var(--texto-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+#selecionarProvedor {
+  height: 44px;
+  padding: 0 42px 0 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background-color: var(--campo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a3967d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 12px 8px;
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+#selecionarProvedor:hover {
+  border-color: color-mix(in srgb, var(--dourado) 40%, var(--borda));
+}
+
+#selecionarProvedor:focus-visible {
+  outline: none;
+  border-color: var(--dourado);
+}
+
+#selecionarProvedor option {
+  background: var(--campo);
+  color: var(--texto);
+}
+
+#selecionarProvedor:disabled {
+  border-color: color-mix(in srgb, var(--dourado) 45%, var(--borda));
+  background-color: var(--dourado-fundo);
+  background-image: none;
+  color: var(--texto-forte);
+  font-weight: 600;
+  opacity: 1;
+  cursor: default;
+}
+
+#selecionarProvedor:empty {
+  display: none;
+}
+
+.selecionarModelo::after {
+  color: var(--texto-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.selecionarModelo:has(#selecionarProvedor:empty)::after {
+  content: "Cole a chave acima e o provedor aparece aqui.";
+  padding: 12px 14px;
+  border: 1px dashed var(--borda);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.selecionarModelo:has(#selecionarProvedor:disabled:not(:empty))::after {
+  content: "✓ Reconhecido pelo começo da chave.";
+  color: var(--dourado-texto);
+}
+
+.selecionarModelo:has(#selecionarProvedor:enabled:not(:empty))::after {
+  content: "Essa chave não tem um começo conhecido. Escolha o provedor na lista.";
+}
+
 #mensagemApiSalva {
   margin-top: 8px;
   color: var(--dourado-texto);
@@ -880,5 +970,213 @@ label[for="novaChave"] {
 
   #salvarChave {
     grid-column: 2;
+  }
+}
+
+/* =========================================================
+   Chaves aceitas
+   ========================================================= */
+.explicacaoChave p {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.fluxoChave {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.fluxoChave li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--campo);
+  color: var(--texto);
+  font-size: 12.5px;
+  line-height: 1.45;
+  counter-increment: passo;
+}
+
+.fluxoChave li::before {
+  content: counter(passo);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--dourado-fundo);
+  color: var(--dourado-texto);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.fluxoChave li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -11px;
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid var(--dourado-texto);
+  border-right: 1.5px solid var(--dourado-texto);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.tituloLista {
+  margin: 14px 0 0;
+  color: var(--texto-forte);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.legendaLista {
+  margin: -8px 0 0;
+  color: var(--texto-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cartaoProvedor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.topoProvedor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cartao.cartaoProvedor h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.selo {
+  --cor-selo: var(--texto-2);
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--cor-selo) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-selo) 12%, transparent);
+  color: var(--cor-selo);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.seloGratis {
+  --cor-selo: #5fd38d;
+}
+
+.seloTeste {
+  --cor-selo: var(--dourado-texto);
+}
+
+:root[data-tema="claro"] .seloGratis {
+  --cor-selo: #1f7a45;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) .seloGratis {
+    --cor-selo: #1f7a45;
+  }
+}
+
+.resumoProvedor {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.passos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--texto);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.passos li::marker {
+  color: var(--dourado-texto);
+  font-weight: 600;
+}
+
+.passos strong {
+  color: var(--texto-forte);
+  font-weight: 600;
+}
+
+.chavesAceitasPrincipal code {
+  padding: 1px 6px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--campo);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.linkChave {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  margin-top: 2px;
+  padding: 0 16px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  color: var(--dourado-texto);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.linkChave::after {
+  content: "↗";
+  font-size: 13px;
+}
+
+.linkChave:hover {
+  border-color: var(--dourado);
+  background: var(--dourado-fundo);
+}
+
+.linkChave:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+.notaProvedores {
+  margin: 4px 0 0;
+  color: var(--texto-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .fluxoChave {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .fluxoChave li:not(:last-child)::after {
+    display: none;
   }
 }

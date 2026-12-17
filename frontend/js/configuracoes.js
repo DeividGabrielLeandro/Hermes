@@ -1,6 +1,7 @@
 const memoria = document.getElementById("memoria");
 const perfil = document.getElementById("perfil");
 const chaves = document.getElementById("chaves");
+const chavesAceitas = document.getElementById("chavesAceitas");
 const email = sessionStorage.getItem("email");
 const token = sessionStorage.getItem("token");
 let escolherFoto = document.getElementById("escolherFoto");
@@ -18,9 +19,16 @@ const campoChave = document.getElementById("novaChave");
 const listaChaves = document.getElementById("listaChaves");
 const mensagemApi = document.getElementById("mensagemApiSalva");
 const cancelarChave = document.getElementById("cancelarChave");
+const selecionarProvedor = document.getElementById("selecionarProvedor");
+const novaChave = document.getElementById("novaChave");
 
 let nomeUsuario;
 let fotoEscolhida = null;
+
+function sessaoExpirou() {
+  sessionStorage.clear();
+  window.location.href = "login.html";
+}
 
 function prepararFoto(arquivo) {
   return new Promise((resolve, reject) => {
@@ -166,10 +174,11 @@ async function configuracaoBuscar(email) {
 }
 configuracaoBuscar(email);
 
-async function enviarChave(chaveAPI, email) {
+async function enviarChave(chaveAPI, email, provedor) {
   const usuario = {
     email: email,
     apiKey: chaveAPI,
+    provedor : provedor,
   };
 
   const jsonString = JSON.stringify(usuario, null, 2);
@@ -186,6 +195,41 @@ async function enviarChave(chaveAPI, email) {
     carregarChaves();
   } else if (resposta.status === 400) {
     ((mensagemApi.textContent = await resposta.json()), "mensagemAPI");
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+}
+
+async function VerificaProvedor(chaveAPI) {
+  const usuario = {
+    apiKey: chaveAPI,
+  };
+
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  const resposta = await fetch(API_URL + "/api/chaves/provedores", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: jsonString,
+  });
+  if (resposta.status === 200) {
+    const dados = await resposta.json();
+    selecionarProvedor.innerHTML = "";
+
+    if (Array.isArray(dados)) {
+      for (const provedor of dados) {
+        const opcao = document.createElement("option");
+        opcao.value = provedor;
+        opcao.textContent = provedor;
+        selecionarProvedor.appendChild(opcao);
+        selecionarProvedor.disabled = false;
+      }
+    } else {
+      const opcao = document.createElement("option");
+      opcao.value = dados;
+      opcao.textContent = dados;
+      selecionarProvedor.appendChild(opcao);
+      selecionarProvedor.disabled = true;
+    }
   }
   if (resposta.status === 401) return sessaoExpirou();
 }
@@ -219,7 +263,6 @@ async function carregarChaves() {
 
 carregarChaves();
 
-
 perfil.addEventListener("click", (evento) => {
   const anterior = document.querySelector(".ativo");
   if (anterior) {
@@ -242,6 +285,14 @@ chaves.addEventListener("click", (evento) => {
     anterior.classList.remove("ativo");
   }
   chaves.classList.add("ativo");
+});
+
+chavesAceitas.addEventListener("click", (evento) => {
+  const anterior = document.querySelector(".ativo");
+  if (anterior) {
+    anterior.classList.remove("ativo");
+  }
+  chavesAceitas.classList.add("ativo");
 });
 
 escolherFoto.addEventListener("change", async (evento) => {
@@ -274,10 +325,14 @@ salvarChave.addEventListener("click", () => {
   }
 
   mensagemApi.textContent = "Chave salva com sucesso.";
-  enviarChave(chave, email);
+  enviarChave(chave, email, selecionarProvedor.value);
 });
 
 cancelarChave.addEventListener("click", () => {
   campoChave.value = "";
   mensagemApi.textContent = "";
+});
+campoChave.addEventListener("input", () => {
+  const chave = campoChave.value.trim();
+  VerificaProvedor(chave);
 });

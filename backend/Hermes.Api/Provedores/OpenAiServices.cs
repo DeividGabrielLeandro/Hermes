@@ -6,6 +6,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Hermes.Api.Services;
+using MailKit;
 
 namespace Hermes.Api.Provedores
 {
@@ -37,6 +38,27 @@ namespace Hermes.Api.Provedores
                 .GetProperty("message")
                 .GetProperty("content")
                 .GetString()!;
+        }
+        public async Task<List<string>?> ListarModelos(string endpoint, string chave)
+        {
+            var requisicao = new HttpRequestMessage(HttpMethod.Get, endpoint.TrimEnd('/') + "/models");
+            requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
+
+            var resposta = await http.SendAsync(requisicao);
+            string json = await resposta.Content.ReadAsStringAsync();
+
+            if (!resposta.IsSuccessStatusCode)
+                return null!;
+
+            using var doc = JsonDocument.Parse(json);
+            var modelos = new List<string>();
+
+            foreach (var item in doc.RootElement.GetProperty("data").EnumerateArray())
+            {
+                modelos.Add(item.GetProperty("id").GetString()!);
+            }
+
+            return modelos;
         }
     }
 }

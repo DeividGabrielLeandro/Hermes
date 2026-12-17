@@ -9,6 +9,7 @@ using System.Security.Claims;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Hermes.Api.Contexto;
+using Microsoft.Extensions.Caching.Memory;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -36,6 +37,7 @@ builder.Services.AddScoped<ContextoServices>();
 builder.Services.AddScoped<ConfigMemoria>();
 builder.Services.AddScoped<MemoriaServices>();
 builder.Services.AddScoped<RegrasResumo>();
+builder.Services.AddMemoryCache();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opcoes =>
@@ -241,7 +243,7 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             string apiKey = chaveCerta.Chave;
 
             // 4. O endereço do provedor
-            var provedor = ListaProvedores.Encontrar(apiKey);
+            var provedor = ListaProvedores.VerificarNome(chaveCerta.Provedor);
             if (provedor == null)
                 return Results.BadRequest("Chave não reconhecida.");
 
@@ -285,10 +287,11 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                     resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
 
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     tentativas++;
                     await Task.Delay(2000);
+                    Console.WriteLine(ex.Message);
                 }
 
             } while (tentativas <= 2 && resposta == "");
@@ -328,9 +331,6 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 return Results.BadRequest("A API deu problema ao retornar a mensagem, tente novamente mais tarde.");
 
             }
-
-
-
 
         }
         catch (Exception ex)
@@ -415,16 +415,31 @@ app.MapPost("/api/conversas/abrir", async (ClaimsPrincipal usuario, EnviarMensag
 
 }).RequireAuthorization();
 
-app.MapPost("/api/chaves", async (ClaimsPrincipal usuario, ApiKey dados, ChaveServices chave) =>
+app.MapPost("/api/chaves", async (ClaimsPrincipal usuario, ApiKey dados, ChaveServices chave, IMemoryCache cache) =>
 {
     try
     {
+        string finalChave = "";
         string email = usuario.FindFirst("email")!.Value;
         var provedor = ListaProvedores.Encontrar(dados.apiKey);
-        if (string.IsNullOrWhiteSpace(dados.apiKey) || dados.apiKey.Length < 20 || provedor == null)
+        if (string.IsNullOrWhiteSpace(dados.apiKey) || dados.apiKey.Length < 20)
             return Results.BadRequest("Chave inválida.");
 
-        string finalChave = await chave.SalvarChave(dados.apiKey, email, provedor.Nome);
+        cache.Remove("modelos:" + email);
+        if (provedor == null)
+        {
+            var provedores = ListaProvedores.EncontrarProvedorSemPrefixo();
+            bool resposta = provedores.Contains(dados.provedor!);
+
+            if (resposta == false)
+                return Results.BadRequest("Chave inválida.");
+            else
+                finalChave = await chave.SalvarChave(dados.apiKey, email, dados.provedor!);
+            return Results.Ok(new { finalChave });
+
+        }
+
+        finalChave = await chave.SalvarChave(dados.apiKey, email, provedor.Nome);
         return Results.Ok(new { finalChave });
     }
     catch (Exception ex)
@@ -434,6 +449,27 @@ app.MapPost("/api/chaves", async (ClaimsPrincipal usuario, ApiKey dados, ChaveSe
     }
 
 }).RequireAuthorization();
+
+app.MapPost("/api/chaves/provedores", (ApiKey dados) =>
+{
+    try
+    {
+        var provedor = ListaProvedores.Encontrar(dados.apiKey);
+        if (provedor == null)
+        {
+            return Results.Ok(ListaProvedores.EncontrarProvedorSemPrefixo());
+        }
+
+        return Results.Ok(provedor.Nome);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+
 app.MapPost("/api/usuario/perfil/buscar", async (ClaimsPrincipal usuario, UsuarioServices usuarios) =>
 {
     try
@@ -474,24 +510,44 @@ app.MapPost("/api/usuario/perfil/salvar", async (ClaimsPrincipal usuario, Usuari
     }
 
 }).RequireAuthorization();
-app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuarios, ChaveServices chave) =>
+app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuarios, ChaveServices chave, OpenAiServices openAi, IMemoryCache cache) =>
 {
     try
     {
         List<Provedor> provedores = new List<Provedor>();
         string email = usuario.FindFirst("email")!.Value;
+
+
+        if (cache.TryGetValue("modelos:" + email, out List<Provedor>? guardado))
+        {
+            return Results.Ok(new { provedores = guardado });
+        }
+
         var chaves = await chave.ObterChave(email);
 
         foreach (var item in chaves)
         {
-            var provedor = ListaProvedores.Encontrar(item.Chave);
-            if (provedor == null)
+            var Provedores = ListaProvedores.VerificarNome(item.Provedor);
+            if (Provedores == null)
+                continue;
+            var modelos = await openAi.ListarModelos(Provedores.Endpoint, item.Chave);
+            if (modelos == null)
                 continue;
 
-            provedores.Add(provedor);
+            List<string> modelosAceitos = new List<string>();
+            foreach (var modelo in modelos)
+            {
+                var testeModelos = ListaProvedores.ModelosDescartados(modelo);
+                if (testeModelos == false)
+                {
+                    modelosAceitos.Add(modelo);
+                }
+            }
+            ;
+            var modelosProvedores = Provedores with { Modelos = modelosAceitos };
+            provedores.Add(modelosProvedores);
         }
-
-
+        cache.Set("modelos:" + email, provedores, TimeSpan.FromHours(6));
         return Results.Ok(new { provedores });
     }
     catch (Exception ex)

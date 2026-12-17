@@ -23,6 +23,10 @@
         <button id="chaves">Chaves</button>
         <p>Suas chaves cadastradas</p>
       </div>
+      <div class="chavesAceitas">
+        <button id="chavesAceitas">Chaves aceitas</button>
+        <p>Como conseguir suas chaves</p>
+      </div>
     </div>
 
     <div class="Principal">
@@ -161,15 +165,13 @@
             <p class="titulo-chaves">Suas chaves</p>
             <ul id="listaChaves"></ul>
             <p class="dica-chaves">
-              <span></span>
-                <strong>Dica:</strong>
-                cadastre chaves de mais de um provedor. A memória do Hermes, que resume as suas conversas, também usa as
-                suas chaves. Se um provedor falhar ou bater o limite grátis, o Hermes passa para o próximo, e as suas
-                conversas continuam sendo lembradas.
-                <br />
-                <strong>Provedores aceitos:</strong>
-                NVIDIA, Groq, Gemini, OpenRouter e OpenAI.
-              </span>
+              <strong>Dica:</strong>
+              cadastre chaves de mais de um provedor. A memória do Hermes, que resume as suas conversas, também usa as
+              suas chaves. Se um provedor falhar ou bater o limite grátis, o Hermes passa para o próximo, e as suas
+              conversas continuam sendo lembradas.
+              <br />
+              <strong>Provedores aceitos:</strong>
+              NVIDIA, Groq, Gemini, OpenRouter, OpenAI, Cerebras e Mistral.
             </p>
           </div>
           <label for="novaChave">Nova chave</label>
@@ -182,10 +184,186 @@
             data-lpignore="true"
             data-1p-ignore
           />
+          <div class="selecionarModelo">
+            <label for="selecionarProvedor">Provedor</label>
+            <p class="ajudaProvedor">
+              NVIDIA, Groq, Gemini, OpenRouter, OpenAI e Cerebras são reconhecidos sozinhos pelo começo da chave. A Mistral não
+              tem um começo fixo, então você escolhe ela na lista.
+            </p>
+            <select id="selecionarProvedor" name="provedor"></select>
+          </div>
           <label id="mensagemApiSalva"></label>
           <button type="button" id="cancelarChave">Cancelar</button>
           <button type="button" id="salvarChave">Salvar chave</button>
         </div>
+      </div>
+      <div class="chavesAceitasPrincipal">
+        <header class="cabecalhoSecao">
+          <h2>Chaves aceitas</h2>
+          <p>Como conseguir suas chaves de API e quais provedores o Hermes aceita.</p>
+        </header>
+
+        <section class="cartao explicacaoChave">
+          <h3>Como funciona uma chave de API</h3>
+          <p>
+            O Hermes não tem uma IA própria. Ele é o mensageiro: pega a sua mensagem, manda pela internet para o
+            servidor da empresa dona da IA e traz a resposta de volta.
+          </p>
+          <ol class="fluxoChave">
+            <li>Você escreve a mensagem</li>
+            <li>O Hermes envia para o provedor, junto com a sua chave</li>
+            <li>O provedor gera a resposta no servidor dele</li>
+            <li>O Hermes mostra a resposta pra você</li>
+          </ol>
+          <p>
+            A chave de API é como uma senha da sua conta no provedor. É ela que mostra para a empresa que o pedido é
+            seu. Por isso cada provedor tem a sua chave, e os limites e custos são da sua conta, não do Hermes.
+          </p>
+        </section>
+
+        <p class="aviso">
+          Trate a chave como uma senha e não mande para ninguém. No Hermes, ela fica guardada criptografada e só é
+          usada para enviar as suas mensagens.
+        </p>
+
+        <h3 class="tituloLista">Provedores grátis</h3>
+        <p class="legendaLista">
+          Funcionam sem cartão, mas têm limite de pedidos por minuto e por dia. Cadastrar mais de um ajuda: se um bater
+          o limite, você continua conversando com outro.
+        </p>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Gemini</h3>
+            <span class="selo seloGratis">Grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            As IAs do Google. Os modelos Flash são grátis, sem cartão, com limite de pedidos por dia.
+          </p>
+          <ol class="passos">
+            <li>Entre no Google AI Studio com a sua conta Google.</li>
+            <li>Clique em <strong>Get API key</strong> e depois em <strong>Create API key</strong>.</li>
+            <li>Copie a chave e cole na aba Chaves.</li>
+          </ol>
+          <a class="linkChave" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+            Abrir o Google AI Studio
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Groq</h3>
+            <span class="selo seloGratis">Grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Responde muito rápido. O plano grátis não pede cartão. Quando passa do limite, ele só para de responder
+            até liberar de novo, sem cobrar nada.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no GroqCloud. Dá para entrar com a conta Google ou do GitHub.</li>
+            <li>No menu, vá em <strong>API Keys</strong> e clique em <strong>Create API Key</strong>.</li>
+            <li>Copie na hora, porque a chave só aparece uma vez.</li>
+          </ol>
+          <a class="linkChave" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">
+            Abrir o GroqCloud
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>OpenRouter</h3>
+            <span class="selo seloGratis">Modelos grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Junta modelos de várias empresas numa chave só. Os modelos com <code>:free</code> no nome são grátis e não
+            pedem cartão, mas têm poucos pedidos por dia.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no OpenRouter.</li>
+            <li>Vá em <strong>Settings</strong>, depois em <strong>Keys</strong>, e clique em <strong>Create Key</strong>.</li>
+            <li>No Hermes, escolha os modelos que terminam em <code>:free</code>. Os outros cobram.</li>
+          </ol>
+          <a class="linkChave" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">
+            Abrir o OpenRouter
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>NVIDIA</h3>
+            <span class="selo seloTeste">Créditos de teste</span>
+          </div>
+          <p class="resumoProvedor">
+            Muitos modelos diferentes numa chave só. A conta é grátis e não pede cartão, mas vem com uma quantidade de
+            créditos para testar. Quando eles acabam, a chave para de funcionar.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no NVIDIA Build.</li>
+            <li>Nas configurações da conta, gere uma chave em <strong>Generate API Key</strong>.</li>
+            <li>Copie a chave, que começa com <code>nvapi-</code>.</li>
+          </ol>
+          <a class="linkChave" href="https://build.nvidia.com/settings" target="_blank" rel="noopener noreferrer">
+            Abrir o NVIDIA Build
+          </a>
+        </article>
+
+        <h3 class="tituloLista">Provedores pagos</h3>
+        <p class="legendaLista">Criar a chave é grátis, mas ela só responde se a conta tiver crédito ou cartão.</p>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>OpenAI</h3>
+            <span class="selo seloPago">Pago</span>
+          </div>
+          <p class="resumoProvedor">Os modelos do ChatGPT. Para a API funcionar, precisa comprar créditos antes.</p>
+          <ol class="passos">
+            <li>Entre no painel da OpenAI, em platform.openai.com.</li>
+            <li>Vá em <strong>API keys</strong> e clique em <strong>Create new secret key</strong>.</li>
+            <li>Em <strong>Billing</strong>, adicione créditos. Sem crédito, a chave não responde.</li>
+          </ol>
+          <a class="linkChave" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
+            Abrir o painel da OpenAI
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Mistral</h3>
+            <span class="selo seloPago">Pago</span>
+          </div>
+          <p class="resumoProvedor">IA francesa. Criar a chave é grátis, mas usar a API precisa de créditos.</p>
+          <ol class="passos">
+            <li>Entre no console da Mistral.</li>
+            <li>Vá em <strong>API Keys</strong> e clique em <strong>New key</strong>.</li>
+            <li>
+              A chave da Mistral não tem um começo fixo. Quando colar na aba Chaves, escolha <strong>Mistral</strong>
+              na lista.
+            </li>
+          </ol>
+          <a class="linkChave" href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener noreferrer">
+            Abrir o console da Mistral
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Cerebras</h3>
+            <span class="selo seloPago">Pede cartão</span>
+          </div>
+          <p class="resumoProvedor">Responde muito rápido. Para usar, a conta pede um cartão.</p>
+          <ol class="passos">
+            <li>Crie uma conta no Cerebras Cloud.</li>
+            <li>Vá em <strong>API Keys</strong> e gere uma chave.</li>
+            <li>Copie a chave, que começa com <code>csk-</code>.</li>
+          </ol>
+          <a class="linkChave" href="https://cloud.cerebras.ai" target="_blank" rel="noopener noreferrer">
+            Abrir o Cerebras Cloud
+          </a>
+        </article>
+
+        <p class="notaProvedores">
+          Os planos dos provedores mudam com o tempo. Confira os limites e preços no site de cada um.
+        </p>
       </div>
     </div>
 
