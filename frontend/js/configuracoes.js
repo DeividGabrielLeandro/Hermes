@@ -21,6 +21,8 @@ const mensagemApi = document.getElementById("mensagemApiSalva");
 const cancelarChave = document.getElementById("cancelarChave");
 const selecionarProvedor = document.getElementById("selecionarProvedor");
 const novaChave = document.getElementById("novaChave");
+const mascote = document.getElementById("mascote");
+const mostrarMascote = document.getElementById("mostrarMascote");
 
 let nomeUsuario;
 let fotoEscolhida = null;
@@ -178,7 +180,7 @@ async function enviarChave(chaveAPI, email, provedor) {
   const usuario = {
     email: email,
     apiKey: chaveAPI,
-    provedor : provedor,
+    provedor: provedor,
   };
 
   const jsonString = JSON.stringify(usuario, null, 2);
@@ -335,4 +337,16 @@ cancelarChave.addEventListener("click", () => {
 campoChave.addEventListener("input", () => {
   const chave = campoChave.value.trim();
   VerificaProvedor(chave);
+});
+
+function mascoteMarcado() {
+  if (localStorage.getItem("mascote") === "false") {
+    mostrarMascote.checked = false;
+  }
+}
+
+mascoteMarcado();
+
+mostrarMascote.addEventListener("change", () => {
+    localStorage.setItem("mascote", mostrarMascote.checked)
 });

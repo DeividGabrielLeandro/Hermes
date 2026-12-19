@@ -2485,3 +2485,26 @@
 .perfil #nomeUsuario {
   font-size: 15px;
 }
+
+
+/* ===== Mascote ===== */
+#mascote {
+  position: fixed;
+  left: calc(100% - 85px);
+  top: calc(100% - 58px);
+  z-index: 20;
+  width: 61px;
+  height: 58px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
+}
+
+#mascote.esquerda {
+  transform: scaleX(-1);
+}
+
+#mascote.segurado {
+  cursor: grabbing;
+}
