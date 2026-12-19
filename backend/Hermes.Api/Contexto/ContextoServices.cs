@@ -76,8 +76,8 @@ namespace Hermes.Api.Contexto
             string transcricao = "RESUMO ANTERIOR:\n" + resumoAntigo + "\n\nMENSAGENS NOVAS:\n";
 
             List<MensagemResumo> resumo = new List<MensagemResumo>();
-            resumo.Add(new MensagemResumo("system", prompt));
-            resumo.Add(new MensagemResumo("user", transcricao));
+            resumo.Add(new MensagemResumo("system", prompt, null));
+            resumo.Add(new MensagemResumo("user", transcricao, null));
 
             foreach (var nome in regras.PrioridadeResumo)
             {

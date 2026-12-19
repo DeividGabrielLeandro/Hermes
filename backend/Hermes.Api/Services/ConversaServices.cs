@@ -9,7 +9,7 @@ using Hermes.Api.Contexto;
 namespace Hermes.Api.Services
 {
     public record ConversaResumo(int Id, string Titulo, string Provedor, string Modelo);
-    public record MensagemResumo(string Papel, string Conteudo);
+    public record MensagemResumo(string Papel, string Conteudo, long? Id);
     public record ModeloConversa(string Provedor, string Modelo);
     public class ConversaServices
     {
@@ -57,7 +57,7 @@ namespace Hermes.Api.Services
             comando.Parameters.AddWithValue("titulo", cripto.CriptografarChave(titulo));
 
             int linhas = await comando.ExecuteNonQueryAsync();
-            return linhas > 1;
+            return linhas > 0;
         }
         public async Task<bool> DeletarConversa(int idConversa, string email)
         {
@@ -136,7 +136,7 @@ namespace Hermes.Api.Services
                 var papel = leitor.GetString(0);
                 var conteudo = leitor.GetString(1);
                 var conteudoDescriptografado = cripto.DescriptografarChave(conteudo);
-                lista.Add(new MensagemResumo(papel, conteudoDescriptografado));
+                lista.Add(new MensagemResumo(papel, conteudoDescriptografado, null));
             }
 
             return lista;
@@ -144,7 +144,7 @@ namespace Hermes.Api.Services
         public async Task<List<MensagemResumo>> TodasMensagens(int id, string email)
         {
             await using var conn = await banco.OpenConnectionAsync();
-            var sql = @"SELECT m.papel, m.conteudo
+            var sql = @"SELECT m.papel, m.conteudo, m.id
                         FROM mensagens m
                         JOIN conversas c ON c.id = m.conversa_id
                         JOIN usuarios u ON u.id = c.usuario_id
@@ -163,8 +163,9 @@ namespace Hermes.Api.Services
             {
                 var papel = leitor.GetString(0);
                 var conteudo = leitor.GetString(1);
+                var idMensagem = leitor.GetInt64(2);
                 var conteudoDescriptografado = cripto.DescriptografarChave(conteudo);
-                lista.Add(new MensagemResumo(papel, conteudoDescriptografado));
+                lista.Add(new MensagemResumo(papel, conteudoDescriptografado, idMensagem));
             }
 
             return lista;
@@ -209,6 +210,32 @@ namespace Hermes.Api.Services
             await using var comando = new NpgsqlCommand(sql, conn);
 
             comando.Parameters.AddWithValue("@id", idConversa);
+            comando.Parameters.AddWithValue("@email", email);
+
+            var resultado = await comando.ExecuteNonQueryAsync();
+            return resultado > 0;
+        }
+        public async Task<bool> ApagarMensagem(long idMensagem, string email)
+        {
+            await using var conn = await banco.OpenConnectionAsync();
+            var sql = @"WITH dona AS (
+                SELECT c.id
+                FROM mensagens m
+                JOIN conversas c ON c.id = m.conversa_id
+                JOIN usuarios u ON u.id = c.usuario_id
+                WHERE m.id = @idMensagem AND u.email = @email
+            ),
+            apaga_memoria AS (
+                DELETE FROM memorias
+                WHERE conversa_id IN (SELECT id FROM dona)
+            )
+            DELETE FROM mensagens
+            WHERE conversa_id IN (SELECT id FROM dona)
+            AND id >= @idMensagem;";
+
+            await using var comando = new NpgsqlCommand(sql, conn);
+
+            comando.Parameters.AddWithValue("@idMensagem", idMensagem);
             comando.Parameters.AddWithValue("@email", email);
 
             var resultado = await comando.ExecuteNonQueryAsync();

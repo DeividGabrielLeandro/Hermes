@@ -21,7 +21,8 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
         policy.WithOrigins("http://127.0.0.1:5500", "https://hermes-ia-chat.netlify.app", "https://hermes-b1r.pages.dev")
               .AllowAnyHeader()
-              .AllowAnyMethod());
+              .AllowAnyMethod()
+              .WithExposedHeaders("X-Conversa-Id"));
 });
 var connectionString = builder.Configuration.GetConnectionString("Hermes")
     ?? throw new InvalidOperationException("Connection string 'Hermes' não encontrada.");
@@ -199,7 +200,7 @@ app.MapPost("/api/auth/redefinir-senha", async (RedefinirSenha dados, UsuarioSer
     });
 app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem dados, UsuarioServices usuarios,
 ConversaServices conversa, ChaveServices chave, OpenAiServices openIA, ContextoServices Contexto, ConfigMemoria config,
-MemoriaServices memoria, RegrasResumo resumo) =>
+MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
     {
         try
         {
@@ -210,6 +211,7 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             string resumoGeral = "";
             string resumoParaIA = "";
             bool conversaNova = false;
+            bool mensagemEnviando = false;
 
             string email = usuario.FindFirst("email")!.Value;
             var perfilUsuario = await usuarios.BuscarPerfil(email);
@@ -223,7 +225,7 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             if (conversaId == null)
             {
                 conversaNova = true;
-                conversaId = await conversa.CriarConversa("", email, dados.Modelo, dados.Provedor);
+                conversaId = await conversa.CriarConversa("Nova conversa", email, dados.Modelo, dados.Provedor);
             }
             else if (!await conversa.ConversaPertence(conversaId.Value, email))
             {
@@ -275,16 +277,23 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 resumoParaIA += $"[Resumo geral de todas as conversas, com todas as IAs]\n {resumoGeral} \n";
             if (resumoParaIA != "")
                 instrucao += "\n\nMEMÓRIA (resumos que o próprio Hermes fez das conversas do usuário):\n" + resumoParaIA;
+            httpContext.Response.Headers["X-Conversa-Id"] = conversaId.ToString();
             do
             {
                 try
                 {
                     var contexto = await conversa.ListarMensagens(conversaId.Value);
-                    contexto.Add(new MensagemResumo("user", dados.Mensagem));
-                    contexto.Insert(0, new MensagemResumo("system", instrucao));
+                    contexto.Add(new MensagemResumo("user", dados.Mensagem, null));
+                    contexto.Insert(0, new MensagemResumo("system", instrucao, null));
 
+                    await foreach (var pedaco in openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto))
+                    {
+                        mensagemEnviando = true;
+                        resposta += pedaco;
+                        await httpContext.Response.WriteAsync(pedaco);
+                        await httpContext.Response.Body.FlushAsync();
 
-                    resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
+                    }
 
                 }
                 catch (Exception ex)
@@ -301,9 +310,27 @@ MemoriaServices memoria, RegrasResumo resumo) =>
 
                 await conversa.SalvarMensagem(conversaId.Value, "model", resposta);
 
-                if (conversaNova)
+                foreach (var nome in resumo.PrioridadeResumo)
                 {
-                    var Titulo = await Contexto.GerarTitulo(provedor.Endpoint, apiKey, infoModelo.Modelo, dados.Mensagem, resposta, email, conversaId.Value);
+                    try
+                    {
+                        var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == nome);
+                        if (chaves == null) continue;
+
+                        var modelo = ListaProvedores.EncontrarContexto(chaves.Chave);
+                        if (modelo == null) continue;
+                        if (conversaNova)
+                        {
+                            var Titulo = await Contexto.GerarTitulo(modelo.Endpoint, chaves.Chave, modelo.Modelo, dados.Mensagem, resposta, email, conversaId.Value);
+                            if (Titulo)
+                                break;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(ex);
+                        
+                    }
                 }
 
                 try
@@ -319,8 +346,8 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 {
                     Console.WriteLine($"[resumo falhou: {ex.Message}]");
                 }
-
-                return Results.Ok(new { resposta, conversaId });
+                mensagemEnviando = false;
+                return Results.Empty;
             }
             else
             {
@@ -335,6 +362,9 @@ MemoriaServices memoria, RegrasResumo resumo) =>
         }
         catch (Exception ex)
         {
+            Console.WriteLine(ex);
+            if (httpContext.Response.HasStarted)
+                return Results.Empty;
             return Results.Problem(ex.Message);
         }
 
@@ -357,7 +387,7 @@ app.MapPost("/api/conversas", async (ClaimsPrincipal usuario, EnviarMensagem dad
         }
 
     }).RequireAuthorization();
-app.MapPost("/api/conversas/opcoes", async (ClaimsPrincipal usuario, AcaoConversa dados, ConversaServices conversa) =>
+app.MapPost("/api/conversas/opcoes/conversa", async (ClaimsPrincipal usuario, AcaoConversa dados, ConversaServices conversa) =>
 {
     try
     {
@@ -377,6 +407,32 @@ app.MapPost("/api/conversas/opcoes", async (ClaimsPrincipal usuario, AcaoConvers
         {
             resposta = await conversa.RenomearConversa(conversaId.Value, email, dados.novoTitulo!);
         }
+
+        if (resposta != false)
+            return Results.Ok();
+
+        return Results.BadRequest("Ocorreu um erro, tente novamente.");
+
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapPost("/api/conversas/opcoes/mensagem", async (ClaimsPrincipal usuario, AcaoMensagem dados, ConversaServices conversa) =>
+{
+    try
+    {
+        bool resposta = false;
+        string email = usuario.FindFirst("email")!.Value;
+
+        long? mensagemId = dados.idMensagem;
+        if (mensagemId == null)
+            return Results.BadRequest();
+
+        resposta = await conversa.ApagarMensagem(mensagemId.Value, email);
 
         if (resposta != false)
             return Results.Ok();

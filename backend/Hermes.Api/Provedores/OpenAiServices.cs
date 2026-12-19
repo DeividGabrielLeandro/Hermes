@@ -15,7 +15,7 @@ namespace Hermes.Api.Provedores
     {
         private static readonly HttpClient http = new();
 
-        public async Task<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens)
+        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens)
         {
             var requisicao = new HttpRequestMessage(HttpMethod.Post, endpoint.TrimEnd('/') + "/chat/completions");
             requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
@@ -23,21 +23,53 @@ namespace Hermes.Api.Provedores
             {
                 model = modelo,
                 max_tokens = 4000,
-                messages = mensagens.Select(m => new { role = m.Papel == "model" ? "assistant" : m.Papel, content = m.Conteudo })
+                messages = mensagens.Select(m => new { role = m.Papel == "model" ? "assistant" : m.Papel, content = m.Conteudo }),
+                stream = true
             });
 
-            var resposta = await http.SendAsync(requisicao);
-            string json = await resposta.Content.ReadAsStringAsync();
+            var resposta = await http.SendAsync(requisicao, HttpCompletionOption.ResponseHeadersRead);
+
 
             if (!resposta.IsSuccessStatusCode)
+            {
+                string json = await resposta.Content.ReadAsStringAsync();
                 throw new Exception($"O provedor recusou ({(int)resposta.StatusCode}): {json}");
 
-            using var doc = JsonDocument.Parse(json);
-            return doc.RootElement
-                .GetProperty("choices")[0]
-                .GetProperty("message")
-                .GetProperty("content")
-                .GetString()!;
+            }
+
+            using var Stream = await resposta.Content.ReadAsStreamAsync();
+            using var leitor = new StreamReader(Stream);
+            string? linha = await leitor.ReadLineAsync();
+
+            while (linha != null)
+            {
+                if (linha.StartsWith("data:"))
+                {
+                    var dados = linha.Substring(5).Trim();
+
+                    if (dados.StartsWith("[DONE]"))
+                    {
+                        break;
+                    }
+
+                    using var documento = JsonDocument.Parse(dados);
+                    var choices = documento.RootElement.GetProperty("choices");
+
+                    if (choices.GetArrayLength() > 0)
+                    {
+                        if (choices[0].TryGetProperty("delta", out var delta) &&
+                            delta.TryGetProperty("content", out var content))
+                        {
+                            var pedaco = content.GetString();
+
+                            if (!string.IsNullOrEmpty(pedaco))
+                                yield return pedaco;
+                        }
+                    }
+                }
+
+                linha = await leitor.ReadLineAsync();
+            }
         }
         public async Task<List<string>?> ListarModelos(string endpoint, string chave)
         {
