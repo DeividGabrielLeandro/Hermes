@@ -205,7 +205,7 @@ async function carregarConversa(id, email) {
   if (resposta.status === 401) return sessaoExpirou();
 }
 
-async function enviarJSON(textoMensagem, email, modelo) {
+async function enviarJSON(textoMensagem, email, modelo, imagem) {
   if (enviar.disabled) return;
   enviar.disabled = true;
   const conversaDeOrigem = idConversa;
@@ -215,7 +215,8 @@ async function enviarJSON(textoMensagem, email, modelo) {
     email: email,
     idConversa: idConversa,
     modelo: modelo,
-    provedor: listaModelos.selectedOptions[0].parentElement.label,
+    provedor: listaModelos.selectedOptions[0].dataset.provedor,
+    imagem: imagem,
   };
 
   const jsonString = JSON.stringify(usuario, null, 2);
@@ -283,6 +284,14 @@ async function verModelos() {
   if (resposta.status === 200) {
     const dados = await resposta.json();
     listaModelos.innerHTML = "";
+    if (favoritos.length === 0) {
+      mostrarFavoritos = false;
+      filtrarFavoritos.classList.remove("ativo");
+    }
+
+    const grupoFavoritos = document.createElement("optgroup");
+    grupoFavoritos.label = "Favoritos";
+    listaModelos.appendChild(grupoFavoritos);
 
     for (const provedor of dados.provedores) {
       const grupo = document.createElement("optgroup");
@@ -293,10 +302,35 @@ async function verModelos() {
         const opcao = document.createElement("option");
         opcao.value = modelo;
         opcao.textContent = modelo;
+        opcao.dataset.provedor = provedor.nome;
         grupo.appendChild(opcao);
+
+        if (favoritos.includes(modelo)) {
+          const opcaoFavorita = document.createElement("option");
+          opcaoFavorita.value = modelo;
+          opcaoFavorita.textContent = modelo;
+          opcaoFavorita.dataset.provedor = provedor.nome;
+          grupoFavoritos.appendChild(opcaoFavorita);
+        }
       }
-      listaModelos.appendChild(grupo);
+      if (!mostrarFavoritos) {
+        listaModelos.appendChild(grupo);
+      }
     }
+    if (grupoFavoritos.children.length === 0) {
+      grupoFavoritos.remove();
+
+      // nenhum favorito apareceu na lista: com o filtro ligado o seletor ficaria vazio,
+      // então desliga o filtro e monta de novo com todos os modelos
+      if (mostrarFavoritos) {
+        mostrarFavoritos = false;
+        filtrarFavoritos.classList.remove("ativo");
+        return verModelos();
+      }
+    }
+    // o filtro só aparece se algum favorito apareceu de verdade na lista
+    filtrarFavoritos.hidden = grupoFavoritos.children.length === 0;
+    atualizarEstrela();
   }
   if (resposta.status === 401) return sessaoExpirou();
 }
@@ -397,7 +431,7 @@ enviar.addEventListener("click", async (evento) => {
   if (modoImagem === true) {
     const texto = mensagem.value.trim();
     if (!texto) return;
-    mensagem.value = ""; 
+    mensagem.value = "";
     mostrarMensagem(texto, "mensagemUsuario");
     await criarImagem(texto);
     return;
@@ -407,7 +441,11 @@ enviar.addEventListener("click", async (evento) => {
   if (!texto) return;
   mensagem.value = "";
   mostrarMensagem(texto, "mensagemUsuario");
-  enviarJSON(texto, email, listaModelos.value);
+  enviarJSON(texto, email, listaModelos.value, fotoEscolhida);
+
+  fotoEscolhida = null;
+  escolherFoto.value = ""; // deixa escolher a mesma imagem de novo
+  anexarImagem.classList.remove("anexado");
 
   mensagemEditando = null;
 });
@@ -641,6 +679,7 @@ gravador.addEventListener("click", async (evento) => {
 });
 
 // Parte referente ao gerador de imagem
+
 const geradorImagem = document.getElementById("geradorImagem");
 let modoImagem = false;
 
@@ -692,3 +731,90 @@ geradorImagem.addEventListener("click", (evento) => {
 
   modoImagem = true;
 });
+
+//Favoritar os modelos
+const filtrarFavoritos = document.getElementById("filtrarFavoritos");
+const favoritarModelo = document.getElementById("favoritarModelo");
+let favoritos = [];
+let mostrarFavoritos = false;
+
+function verModelosFav() {
+  const textoFavoritos = localStorage.getItem("favoritos");
+
+  if (textoFavoritos !== null) {
+    favoritos = JSON.parse(textoFavoritos);
+    atualizarEstrela();
+  }
+}
+verModelosFav();
+
+favoritarModelo.addEventListener("click", async (evento) => {
+  const modelo = listaModelos.value;
+  if (favoritos.includes(modelo)) {
+    favoritos = favoritos.filter((m) => m !== modelo);
+  } else {
+    favoritos.push(modelo);
+  }
+  localStorage.setItem("favoritos", JSON.stringify(favoritos));
+
+  await verModelos();
+  listaModelos.value = modelo;
+  atualizarEstrela();
+});
+filtrarFavoritos.addEventListener("click", (evento) => {
+  mostrarFavoritos = !mostrarFavoritos;
+
+  if (mostrarFavoritos) {
+    filtrarFavoritos.classList.add("ativo");
+  } else {
+    filtrarFavoritos.classList.remove("ativo");
+  }
+
+  verModelos();
+});
+
+function atualizarEstrela() {
+  if (favoritos.includes(listaModelos.value)) {
+    favoritarModelo.classList.add("favorito");
+  } else {
+    favoritarModelo.classList.remove("favorito");
+  }
+}
+
+listaModelos.addEventListener("change", atualizarEstrela);
+
+//enviar fotos
+
+let fotoEscolhida = null;
+let escolherFoto = document.getElementById("arquivoImagem");
+const anexarImagem = document.getElementById("anexarImagem");
+anexarImagem.addEventListener("click", () => {
+  escolherFoto.click();
+});
+
+escolherFoto.addEventListener("change", async (evento) => {
+  const arquivo = escolherFoto.files[0];
+  fotoEscolhida = await prepararFoto(arquivo);
+  anexarImagem.classList.add("anexado");
+});
+
+function prepararFoto(arquivo) {
+  return new Promise((resolve, reject) => {
+    const imagem = new Image();
+
+    imagem.onload = () => {
+      const canvas = document.createElement("canvas"); // primeiro cria o canvas
+
+      const escala = Math.min(1, 1024 / Math.max(imagem.width, imagem.height));
+      canvas.width = imagem.width * escala;
+      canvas.height = imagem.height * escala;
+      canvas.getContext("2d").drawImage(imagem, 0, 0, canvas.width, canvas.height);
+
+      URL.revokeObjectURL(imagem.src);
+      const foto = canvas.toDataURL("image/jpeg", 0.85);
+      resolve(foto);
+    };
+    imagem.onerror = () => reject(new Error("Não deu pra abrir essa imagem."));
+    imagem.src = URL.createObjectURL(arquivo);
+  });
+}

@@ -15,15 +15,36 @@ namespace Hermes.Api.Provedores
     {
         private static readonly HttpClient http = new();
 
-        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens)
+        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string? imagem = null)
         {
+            // cada mensagem vira { role, content }; a lista é de object porque a mensagem com imagem tem outro formato
+            List<object> mensagensApi = mensagens
+                .Select(m => (object)new { role = m.Papel == "model" ? "assistant" : m.Papel, content = m.Conteudo })
+                .ToList();
+
+            // se veio imagem, a última mensagem (a do usuário) vai com o texto e a imagem juntos,
+            // no formato da OpenAI: o content vira uma lista com uma parte de texto e uma de imagem
+            if (imagem != null)
+            {
+                var ultima = mensagens[^1];
+                mensagensApi[^1] = new
+                {
+                    role = "user",
+                    content = new object[]
+                    {
+                        new { type = "text", text = ultima.Conteudo },
+                        new { type = "image_url", image_url = new { url = imagem } }
+                    }
+                };
+            }
+
             var requisicao = new HttpRequestMessage(HttpMethod.Post, endpoint.TrimEnd('/') + "/chat/completions");
             requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
             requisicao.Content = JsonContent.Create(new
             {
                 model = modelo,
                 max_tokens = 4000,
-                messages = mensagens.Select(m => new { role = m.Papel == "model" ? "assistant" : m.Papel, content = m.Conteudo }),
+                messages = mensagensApi,
                 stream = true
             });
 

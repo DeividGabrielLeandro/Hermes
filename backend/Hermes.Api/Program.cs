@@ -281,11 +281,32 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
             {
                 try
                 {
+
+                    // Leitor de imagem
+                    string endpoint = provedor.Endpoint;
+                    string modelo = infoModelo.Modelo;
+                    if (dados.Imagem != null)
+                    {
+
+                        foreach (var item in ListaProvedores.ModelosLeitor)
+                        {
+                            var chaveLeitor = chaveUsuario.FirstOrDefault(c => c.Provedor == item.Nome);
+                            if (chaveLeitor == null) continue;
+
+                            endpoint = item.Endpoint;
+                            modelo = item.Modelo;
+                            apiKey = chaveLeitor.Chave;
+                            break;
+                        }
+
+                    }
+
+
                     var contexto = await conversa.ListarMensagens(conversaId.Value);
                     contexto.Add(new MensagemResumo("user", dados.Mensagem, null));
                     contexto.Insert(0, new MensagemResumo("system", instrucao, null));
 
-                    await foreach (var pedaco in openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto))
+                    await foreach (var pedaco in openIA.Enviar(endpoint, apiKey, modelo, contexto, dados.Imagem))
                     {
                         resposta += pedaco;
                         await httpContext.Response.WriteAsync(pedaco);
@@ -304,7 +325,8 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
             } while (tentativas <= 2 && resposta == "");
             if (resposta != "")
             {
-                await conversa.SalvarMensagem(conversaId.Value, "user", dados.Mensagem);
+                string textoSalvo = dados.Imagem != null ? "🖼️ Imagem enviada\n\n" + dados.Mensagem : dados.Mensagem;
+                await conversa.SalvarMensagem(conversaId.Value, "user", textoSalvo);
 
                 await conversa.SalvarMensagem(conversaId.Value, "model", resposta);
 
@@ -678,7 +700,7 @@ app.MapPost("/api/imagem", async (ClaimsPrincipal usuario, ChaveServices chave, 
 
         var chaveUsuario = await chave.ObterChave(email);
         var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Pollinations");
-        if (chaves == null) return Results.BadRequest("Você precisa cadastrar uma chave do OpenRouter.");
+        if (chaves == null) return Results.BadRequest("Você precisa cadastrar uma chave do Pollinations.");
 
         var provedor = ListaProvedores.VerificarNome(chaves.Provedor);
         if (provedor == null) return Results.BadRequest("Chave não reconhecida.");

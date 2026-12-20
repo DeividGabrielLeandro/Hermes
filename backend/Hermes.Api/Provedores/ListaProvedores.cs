@@ -48,6 +48,12 @@ namespace Hermes.Api.Provedores
     "gptimage-large",
     "kontext",
 };
+        public static readonly List<ProvedorContexto> ModelosLeitor = new()
+{
+    new("Gemini",       "gemini-3.5-flash-lite",                     "AQ.",  "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("Groq",         "meta-llama/llama-4-scout-17b-16e-instruct", "gsk_", "https://api.groq.com/openai/v1"),
+    new("Pollinations", "openai",                                    "sk_",  "https://gen.pollinations.ai/v1"),
+};
 
         public static readonly List<string> ModelosFora = new()
         {

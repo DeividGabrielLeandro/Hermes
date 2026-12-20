@@ -24,9 +24,8 @@
         />
         <ul id="historico"></ul>
         <div class="informacoesExtra">
-
           <div class="perfil">
-          <span class="avatar">M</span>
+            <span class="avatar">M</span>
             <h3 id="nomeUsuario">Seu nome</h3>
             <a href="configuracoes.html" id="configuracoes">Configurações</a>
             <button id="sair" type="button">Sair</button>
@@ -46,6 +45,8 @@
         <div id="escolherModelo">
           <label for="selecionarModelo">Com qual IA você quer conversar?</label>
           <select id="selecionarModelo" name="modelo"></select>
+          <button type="button" id="favoritarModelo" aria-label="Favoritar modelo"></button>
+          <button type="button" id="filtrarFavoritos">Só favoritos</button>
         </div>
         <div id="barraEditando" hidden>
           <span>Editando mensagem</span>
@@ -53,6 +54,8 @@
         </div>
         <div class="enviarMensagem">
           <textarea name="digitarMensagem" id="mensagem" placeholder="Escreva uma mensagem para o Hermes..."></textarea>
+          <button type="button" id="anexarImagem" aria-label="Anexar imagem"></button>
+          <input type="file" id="arquivoImagem" accept="image/*" hidden />
           <button id="gravador" class="gravador">🎙️</button>
           <button type="button" id="enviar" aria-label="Enviar"></button>
         </div>
@@ -90,7 +93,6 @@
         <button id="editarMensagem" class="editarMensagem">Editar mensagem</button>
       </div>
 
-
       <dialog id="janelaEditar" class="janelaMensagem">
         <h2>Renomear conversa</h2>
         <label for="mensagemEditada">Novo nome</label>
@@ -102,12 +104,11 @@
         <h1 id="feedbackEditar"></h1>
       </dialog>
 
-
       <dialog id="janelaApagarMensagem" class="janelaConversa perigo">
         <h2>Apagar mensagem?</h2>
         <p>
           <strong id="trechoApagar"></strong>
-           Todas as mensagens enviadas após, serão deletadas
+          Todas as mensagens enviadas após, serão deletadas
         </p>
         <div class="acoesJanela">
           <button type="button" id="cancelarApagarMensagem" class="botaoCancelar">Cancelar</button>
@@ -115,10 +116,8 @@
         </div>
         <p id="feedbackApagarMensagem"></p>
       </dialog>
-
-
     </div>
-    <img id="mascote" src="../images/hermesMascote/parado-1.png" alt="" aria-hidden="true" draggable="false">
+    <img id="mascote" src="../images/hermesMascote/parado-1.png" alt="" aria-hidden="true" draggable="false" />
 
     <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>

@@ -2915,3 +2915,191 @@
   outline: 2px solid var(--dourado);
   outline-offset: 2px;
 }
+
+/* ===== Favoritar modelo: estrela do lado do seletor =====
+   <button type="button" id="favoritarModelo" aria-label="Favoritar modelo"></button> logo depois do <select>.
+   O JS coloca a classe "favorito" no botão quando o modelo escolhido é favorito. */
+#escolherModelo:has(#favoritarModelo) {
+  grid-template-columns: 1fr auto;
+  column-gap: 10px;
+  width: min(400px, calc(100% - 48px));
+}
+
+#escolherModelo:has(#favoritarModelo) label,
+#escolherModelo:has(#favoritarModelo)::after {
+  grid-column: 1 / -1;
+}
+
+#favoritarModelo {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--superficie);
+  box-shadow: 0 4px 18px rgba(28, 26, 23, 0.06);
+  color: var(--texto-2);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+/* Estrela vazia */
+#favoritarModelo::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#favoritarModelo:hover {
+  border-color: var(--dourado);
+  color: var(--dourado-texto);
+}
+
+#favoritarModelo:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+/* Favorito: estrela cheia e dourada */
+#favoritarModelo.favorito {
+  border-color: var(--dourado);
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--dourado-texto);
+}
+
+#favoritarModelo.favorito::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Sem chave, o seletor some e a estrela some junto */
+#escolherModelo:has(#selecionarModelo:empty) #favoritarModelo {
+  display: none;
+}
+
+/* Filtro "Só favoritos": pílula embaixo do seletor.
+   <button type="button" id="filtrarFavoritos">Só favoritos</button> depois da estrela.
+   O JS coloca a classe "ativo" quando o filtro tá ligado, e o atributo hidden quando não tem favorito. */
+#filtrarFavoritos {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+#filtrarFavoritos::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#filtrarFavoritos:hover {
+  border-color: var(--dourado);
+  color: var(--texto);
+}
+
+#filtrarFavoritos:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+/* Ligado: pílula dourada com a estrela cheia */
+#filtrarFavoritos.ativo {
+  border-color: var(--dourado);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--dourado-texto);
+}
+
+#filtrarFavoritos.ativo::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3.3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.7l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Sem favorito (hidden) ou sem chave: o filtro some */
+#filtrarFavoritos[hidden],
+#escolherModelo:has(#selecionarModelo:empty) #filtrarFavoritos {
+  display: none;
+}
+
+/* ===== Anexar imagem (#anexarImagem), do lado do microfone =====
+   O JS coloca a classe "anexado" quando tem imagem escolhida e tira depois de enviar. */
+#anexarImagem {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 3px -6px 3px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto-2);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Ícone: moldura de imagem com um + no canto */
+#anexarImagem::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='M20 16.5l-4.2-4.2a1.5 1.5 0 0 0-2.1 0L5.5 20.5'/%3E%3Cpath d='M19 2.5v6M16 5.5h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='M20 16.5l-4.2-4.2a1.5 1.5 0 0 0-2.1 0L5.5 20.5'/%3E%3Cpath d='M19 2.5v6M16 5.5h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#anexarImagem:hover {
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--texto);
+}
+
+#anexarImagem:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+/* Com imagem escolhida: fica dourado e ganha uma bolinha no canto */
+#anexarImagem.anexado {
+  background: rgba(212, 175, 55, 0.16);
+  color: var(--dourado-texto);
+}
+
+#anexarImagem.anexado::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--superficie);
+  border-radius: 50%;
+  background: var(--dourado);
+}
+
+/* Gravando áudio ou no gerador de imagens, o anexar some */
+.enviarMensagem.gravando #anexarImagem,
+.Principal.modoImagem #anexarImagem {
+  display: none;
+}
