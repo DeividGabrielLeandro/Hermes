@@ -1,85 +1,56 @@
-const enviar = document.getElementById("enviar");
-const barraLateral = document.getElementById("ocultarBarraLateral");
-const novaConversa = document.getElementById("novaConversa");
+// Partes deste arquivo, nessa ordem:
+// geral, barra lateral, histórico, menu da conversa, perfil, mensagens, menu da mensagem,
+// escolha do modelo, favoritos, áudio, gerador de imagem e leitor de imagem.
+// Em cada parte: primeiro as variáveis, depois as funções (com o que roda quando a página abre)
+// e por último os cliques.
+
+// ============================================================
+// Parte geral: o que várias partes do chat usam
+// ============================================================
 const mensagem = document.getElementById("mensagem");
 const painel = document.getElementById("mensagens");
-const busca = document.getElementById("buscarConversas");
 const principal = document.querySelector(".Principal");
 const titulo = document.getElementById("tituloConversa");
-const listaModelos = document.getElementById("selecionarModelo");
-const provedorPilula = document.getElementById("provedorApi");
-const menuConversa = document.getElementById("menuConversa");
-const menuMensagem = document.getElementById("menuMensagem");
-const renomearConversa = document.getElementById("renomearConversa");
-const apagarConversa = document.getElementById("apagarConversa");
-const apagarMensagem = document.getElementById("apagarMensagem");
-const editarMensagem = document.getElementById("editarMensagem");
-const cancelarEdicao = document.getElementById("cancelarEdicao");
-const cancelarApagarMensagem = document.getElementById("cancelarApagarMensagem");
-const confirmarApagarMensagem = document.getElementById("confirmarApagarMensagem");
 const email = sessionStorage.getItem("email");
 const token = sessionStorage.getItem("token");
 let idConversa = null;
-let nomeUsuario = null;
-let conversaDoMenu = null;
-let mensagemDoMenu = null;
-let textoDoMenu = null;
-let mensagemEditando = null;
-let permissaoMicrofone = null;
-const listaProvedores = [];
 
 function sessaoExpirou() {
   sessionStorage.clear();
   window.location.href = "login.html";
 }
 
-function mostrarMensagem(texto, classe, mensagemID) {
-  const Mensagem = document.createElement("p");
-  Mensagem.innerHTML = DOMPurify.sanitize(marked.parse(texto));
-  for (const bloco of Mensagem.querySelectorAll("pre code")) {
-    hljs.highlightElement(bloco);
+// ============================================================
+// Parte referente à barra lateral (abrir, fechar e buscar conversa)
+// ============================================================
+const barraLateral = document.getElementById("ocultarBarraLateral");
+const busca = document.getElementById("buscarConversas");
+
+busca.addEventListener("input", () => {
+  const termo = busca.value.toLowerCase();
+  const itens = document.querySelectorAll("#historico li");
+
+  for (const li of itens) {
+    const titulo = li.textContent.toLowerCase();
+    li.hidden = !titulo.includes(termo);
   }
-  Mensagem.className = classe;
-  painel.appendChild(Mensagem);
-  painel.scrollTop = painel.scrollHeight;
+});
 
-  if (classe === "mensagemUsuario") {
-    const opcoes = document.createElement("button");
-    opcoes.textContent = "...";
-    opcoes.className = "botaoOpcoes";
+barraLateral.addEventListener("click", () => {
+  principal.classList.toggle("lateral-fechada");
+});
 
-    Mensagem.appendChild(opcoes);
-
-    opcoes.addEventListener("click", (evento) => {
-      evento.stopPropagation();
-      const menu = document.getElementById("menuMensagem");
-      mensagemDoMenu = mensagemID;
-      textoDoMenu = texto;
-      const posicao = opcoes.getBoundingClientRect();
-
-      menu.style.top = posicao.bottom + 4 + "px";
-      menu.style.left = posicao.left + "px";
-      menu.hidden = false;
-    });
+principal.addEventListener("click", (evento) => {
+  const celular = window.matchMedia("(max-width: 800px)").matches;
+  if (celular && evento.target === principal && principal.classList.contains("lateral-fechada")) {
+    principal.classList.remove("lateral-fechada");
   }
-  const copiar = document.createElement("button");
-  copiar.textContent = "copiar";
-  copiar.className = "botaoCopiar";
+});
 
-  Mensagem.appendChild(copiar);
-
-  copiar.addEventListener("click", (evento) => {
-    const ultimoCopiado = document.querySelector(".copiado");
-    if (ultimoCopiado) {
-      ultimoCopiado.classList.remove("copiado");
-      ultimoCopiado.textContent = "copiar";
-    }
-
-    navigator.clipboard.writeText(texto);
-    copiar.textContent = "copiado";
-    copiar.classList.add("copiado");
-  });
-}
+// ============================================================
+// Parte referente ao histórico (lista de conversas, abrir conversa e nova conversa)
+// ============================================================
+const novaConversa = document.getElementById("novaConversa");
 
 async function carregarHistorico(email) {
   const usuario = {
@@ -205,6 +176,190 @@ async function carregarConversa(id, email) {
   if (resposta.status === 401) return sessaoExpirou();
 }
 
+function tirarDestaque() {
+  for (const botao of document.querySelectorAll("#historico .conversa")) {
+    botao.classList.remove("ativa");
+  }
+}
+
+novaConversa.addEventListener("click", (evento) => {
+  evento.preventDefault();
+  principal.classList.remove("modoImagem");
+  modoImagem = false;
+  mensagem.placeholder = "Escreva uma mensagem para o Hermes...";
+
+  idConversa = null;
+  painel.innerHTML = "";
+  titulo.textContent = "";
+  provedorPilula.textContent = "Sem modelo escolhido";
+  tirarDestaque();
+});
+
+// ============================================================
+// Parte referente ao menu da conversa (renomear e apagar)
+// ============================================================
+const menuConversa = document.getElementById("menuConversa");
+const renomearConversa = document.getElementById("renomearConversa");
+const apagarConversa = document.getElementById("apagarConversa");
+let conversaDoMenu = null;
+const janelaRenomear = document.getElementById("janelaRenomear");
+const janelaApagar = document.getElementById("janelaApagar");
+const novoTitulo = document.getElementById("novoTitulo");
+
+async function acaoConversa(acao, email, idConversa, novoTitulo) {
+  const usuario = {
+    email: email,
+    idConversa: idConversa,
+    novoTitulo: novoTitulo,
+    acao: acao,
+  };
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  const resposta = await fetch(API_URL + "/api/conversas/opcoes/conversa", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+    },
+    body: jsonString,
+  });
+  if (resposta.status === 200) {
+    carregarHistorico(email);
+    return true;
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+  return false; // 400 ou 500: quem chamou decide como avisar
+}
+
+renomearConversa.addEventListener("click", (evento) => {
+  evento.preventDefault();
+  menuConversa.hidden = true;
+  novoTitulo.value = "";
+  document.getElementById("feedback").textContent = "";
+  janelaRenomear.showModal();
+});
+
+apagarConversa.addEventListener("click", (evento) => {
+  evento.preventDefault();
+  menuConversa.hidden = true;
+  janelaApagar.showModal();
+});
+
+document.getElementById("cancelarRenomear").addEventListener("click", () => {
+  janelaRenomear.close();
+});
+
+document.getElementById("salvarRenomear").addEventListener("click", async () => {
+  const deuCerto = await acaoConversa("renomear", email, conversaDoMenu, novoTitulo.value);
+  if (!deuCerto) {
+    document.getElementById("feedback").textContent = "Não foi possível renomear. Confira o nome e tente de novo.";
+    return;
+  }
+  janelaRenomear.close();
+  if (conversaDoMenu === idConversa) titulo.textContent = novoTitulo.value;
+});
+
+document.getElementById("cancelarApagar").addEventListener("click", () => {
+  janelaApagar.close();
+});
+
+document.getElementById("confirmarApagar").addEventListener("click", async () => {
+  janelaApagar.close();
+  const deuCerto = await acaoConversa("apagar", email, conversaDoMenu, null);
+  if (!deuCerto) return alert("Não foi possível apagar a conversa. Tente de novo.");
+  if (conversaDoMenu === idConversa) novaConversa.click();
+});
+
+// ============================================================
+// Parte referente ao perfil (nome, foto e sair)
+// ============================================================
+let nomeUsuario = null;
+
+async function buscarNome(email) {
+  const usuario = {
+    email: email,
+  };
+
+  const resposta = await fetch(API_URL + "/api/usuario/perfil/buscar", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+    },
+  });
+  if (resposta.status === 200) {
+    const dados = await resposta.json();
+    nomeUsuario = dados.nome;
+    document.getElementById("nomeUsuario").textContent = nomeUsuario;
+    document.querySelector(".perfil .avatar").textContent = nomeUsuario[0].toUpperCase();
+
+    if (dados.fotoURL != null) {
+      document.querySelector(".perfil .avatar").innerHTML = `<img src="${dados.fotoURL}" alt="Sua foto">`;
+    }
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+}
+
+buscarNome(email);
+
+document.getElementById("sair").addEventListener("click", () => {
+  sessionStorage.clear();
+  window.location.href = "login.html";
+});
+
+// ============================================================
+// Parte referente às mensagens (mostrar e enviar)
+// ============================================================
+const enviar = document.getElementById("enviar");
+
+function mostrarMensagem(texto, classe, mensagemID) {
+  const Mensagem = document.createElement("p");
+  Mensagem.innerHTML = DOMPurify.sanitize(marked.parse(texto));
+  for (const bloco of Mensagem.querySelectorAll("pre code")) {
+    hljs.highlightElement(bloco);
+  }
+  Mensagem.className = classe;
+  painel.appendChild(Mensagem);
+  painel.scrollTop = painel.scrollHeight;
+
+  if (classe === "mensagemUsuario") {
+    const opcoes = document.createElement("button");
+    opcoes.textContent = "...";
+    opcoes.className = "botaoOpcoes";
+
+    Mensagem.appendChild(opcoes);
+
+    opcoes.addEventListener("click", (evento) => {
+      evento.stopPropagation();
+      const menu = document.getElementById("menuMensagem");
+      mensagemDoMenu = mensagemID;
+      textoDoMenu = texto;
+      const posicao = opcoes.getBoundingClientRect();
+
+      menu.style.top = posicao.bottom + 4 + "px";
+      menu.style.left = posicao.left + "px";
+      menu.hidden = false;
+    });
+  }
+  const copiar = document.createElement("button");
+  copiar.textContent = "copiar";
+  copiar.className = "botaoCopiar";
+
+  Mensagem.appendChild(copiar);
+
+  copiar.addEventListener("click", (evento) => {
+    const ultimoCopiado = document.querySelector(".copiado");
+    if (ultimoCopiado) {
+      ultimoCopiado.classList.remove("copiado");
+      ultimoCopiado.textContent = "copiar";
+    }
+
+    navigator.clipboard.writeText(texto);
+    copiar.textContent = "copiado";
+    copiar.classList.add("copiado");
+  });
+}
+
 async function enviarJSON(textoMensagem, email, modelo, imagem) {
   if (enviar.disabled) return;
   enviar.disabled = true;
@@ -276,141 +431,6 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
   }
 }
 
-async function verModelos() {
-  const resposta = await fetch(API_URL + "/api/modelos", {
-    method: "GET",
-    headers: { Authorization: "Bearer " + token },
-  });
-  if (resposta.status === 200) {
-    const dados = await resposta.json();
-    listaModelos.innerHTML = "";
-    if (favoritos.length === 0) {
-      mostrarFavoritos = false;
-      filtrarFavoritos.classList.remove("ativo");
-    }
-
-    const grupoFavoritos = document.createElement("optgroup");
-    grupoFavoritos.label = "Favoritos";
-    listaModelos.appendChild(grupoFavoritos);
-
-    for (const provedor of dados.provedores) {
-      const grupo = document.createElement("optgroup");
-      grupo.label = provedor.nome;
-      listaProvedores.push(provedor.nome);
-
-      for (const modelo of provedor.modelos) {
-        const opcao = document.createElement("option");
-        opcao.value = modelo;
-        opcao.textContent = modelo;
-        opcao.dataset.provedor = provedor.nome;
-        grupo.appendChild(opcao);
-
-        if (favoritos.includes(modelo)) {
-          const opcaoFavorita = document.createElement("option");
-          opcaoFavorita.value = modelo;
-          opcaoFavorita.textContent = modelo;
-          opcaoFavorita.dataset.provedor = provedor.nome;
-          grupoFavoritos.appendChild(opcaoFavorita);
-        }
-      }
-      if (!mostrarFavoritos) {
-        listaModelos.appendChild(grupo);
-      }
-    }
-    if (grupoFavoritos.children.length === 0) {
-      grupoFavoritos.remove();
-
-      // nenhum favorito apareceu na lista: com o filtro ligado o seletor ficaria vazio,
-      // então desliga o filtro e monta de novo com todos os modelos
-      if (mostrarFavoritos) {
-        mostrarFavoritos = false;
-        filtrarFavoritos.classList.remove("ativo");
-        return verModelos();
-      }
-    }
-    // o filtro só aparece se algum favorito apareceu de verdade na lista
-    filtrarFavoritos.hidden = grupoFavoritos.children.length === 0;
-    atualizarEstrela();
-  }
-  if (resposta.status === 401) return sessaoExpirou();
-}
-
-verModelos();
-
-async function buscarNome(email) {
-  const usuario = {
-    email: email,
-  };
-
-  const resposta = await fetch(API_URL + "/api/usuario/perfil/buscar", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
-    },
-  });
-  if (resposta.status === 200) {
-    const dados = await resposta.json();
-    nomeUsuario = dados.nome;
-    document.getElementById("nomeUsuario").textContent = nomeUsuario;
-    document.querySelector(".perfil .avatar").textContent = nomeUsuario[0].toUpperCase();
-
-    if (dados.fotoURL != null) {
-      document.querySelector(".perfil .avatar").innerHTML = `<img src="${dados.fotoURL}" alt="Sua foto">`;
-    }
-  }
-  if (resposta.status === 401) return sessaoExpirou();
-}
-buscarNome(email);
-
-async function acaoConversa(acao, email, idConversa, novoTitulo) {
-  const usuario = {
-    email: email,
-    idConversa: idConversa,
-    novoTitulo: novoTitulo,
-    acao: acao,
-  };
-  const jsonString = JSON.stringify(usuario, null, 2);
-
-  const resposta = await fetch(API_URL + "/api/conversas/opcoes/conversa", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
-    },
-    body: jsonString,
-  });
-  if (resposta.status === 200) {
-    carregarHistorico(email);
-    return true;
-  }
-  if (resposta.status === 401) return sessaoExpirou();
-  return false; // 400 ou 500: quem chamou decide como avisar
-}
-async function acaoMensagem(email, idMensagem, mensagemEditada) {
-  const usuario = {
-    email: email,
-    idMensagem: idMensagem,
-    mensagemEditada: mensagemEditada,
-  };
-  const jsonString = JSON.stringify(usuario, null, 2);
-
-  const resposta = await fetch(API_URL + "/api/conversas/opcoes/mensagem", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
-    },
-    body: jsonString,
-  });
-  if (resposta.status === 200) {
-    await carregarConversa(idConversa, email);
-    return true;
-  }
-  if (resposta.status === 401) return sessaoExpirou();
-  return false; // 400 ou 500: quem chamou decide como avisar
-}
-
 mensagem.addEventListener("keydown", (evento) => {
   if (evento.key === "Enter" && !evento.shiftKey) {
     evento.preventDefault();
@@ -450,109 +470,44 @@ enviar.addEventListener("click", async (evento) => {
   mensagemEditando = null;
 });
 
-novaConversa.addEventListener("click", (evento) => {
-  evento.preventDefault();
-  principal.classList.remove("modoImagem");
-  modoImagem = false;
-  mensagem.placeholder = "Escreva uma mensagem para o Hermes...";
-
-  idConversa = null;
-  painel.innerHTML = "";
-  titulo.textContent = "";
-  provedorPilula.textContent = "Sem modelo escolhido";
-  tirarDestaque();
-});
-
-const janelaRenomear = document.getElementById("janelaRenomear");
-const janelaApagar = document.getElementById("janelaApagar");
-const novoTitulo = document.getElementById("novoTitulo");
-
-renomearConversa.addEventListener("click", (evento) => {
-  evento.preventDefault();
-  menuConversa.hidden = true;
-  novoTitulo.value = "";
-  document.getElementById("feedback").textContent = "";
-  janelaRenomear.showModal();
-});
-apagarConversa.addEventListener("click", (evento) => {
-  evento.preventDefault();
-  menuConversa.hidden = true;
-  janelaApagar.showModal();
-});
-
-document.getElementById("cancelarRenomear").addEventListener("click", () => {
-  janelaRenomear.close();
-});
-
-document.getElementById("salvarRenomear").addEventListener("click", async () => {
-  const deuCerto = await acaoConversa("renomear", email, conversaDoMenu, novoTitulo.value);
-  if (!deuCerto) {
-    document.getElementById("feedback").textContent = "Não foi possível renomear. Confira o nome e tente de novo.";
-    return;
-  }
-  janelaRenomear.close();
-  if (conversaDoMenu === idConversa) titulo.textContent = novoTitulo.value;
-});
-
-document.getElementById("cancelarApagar").addEventListener("click", () => {
-  janelaApagar.close();
-});
-
-document.getElementById("confirmarApagar").addEventListener("click", async () => {
-  janelaApagar.close();
-  const deuCerto = await acaoConversa("apagar", email, conversaDoMenu, null);
-  if (!deuCerto) return alert("Não foi possível apagar a conversa. Tente de novo.");
-  if (conversaDoMenu === idConversa) novaConversa.click();
-});
-
-document.addEventListener("click", (evento) => {
-  if (!menuConversa.hidden && !menuConversa.contains(evento.target)) {
-    menuConversa.hidden = true;
-  }
-  if (!menuMensagem.hidden && !menuMensagem.contains(evento.target)) {
-    menuMensagem.hidden = true;
-  }
-});
-document.addEventListener("keydown", (evento) => {
-  if (evento.key === "Escape") {
-    menuConversa.hidden = true;
-    menuMensagem.hidden = true;
-  }
-});
-
-function tirarDestaque() {
-  for (const botao of document.querySelectorAll("#historico .conversa")) {
-    botao.classList.remove("ativa");
-  }
-}
-
-document.getElementById("sair").addEventListener("click", () => {
-  sessionStorage.clear();
-  window.location.href = "login.html";
-});
-
-busca.addEventListener("input", () => {
-  const termo = busca.value.toLowerCase();
-  const itens = document.querySelectorAll("#historico li");
-
-  for (const li of itens) {
-    const titulo = li.textContent.toLowerCase();
-    li.hidden = !titulo.includes(termo);
-  }
-});
-
-barraLateral.addEventListener("click", () => {
-  principal.classList.toggle("lateral-fechada");
-});
-
-principal.addEventListener("click", (evento) => {
-  const celular = window.matchMedia("(max-width: 800px)").matches;
-  if (celular && evento.target === principal && principal.classList.contains("lateral-fechada")) {
-    principal.classList.remove("lateral-fechada");
-  }
-});
-
+// ============================================================
+// Parte referente ao menu da mensagem (apagar e editar)
+// ============================================================
+const menuMensagem = document.getElementById("menuMensagem");
+const apagarMensagem = document.getElementById("apagarMensagem");
+const editarMensagem = document.getElementById("editarMensagem");
+const cancelarEdicao = document.getElementById("cancelarEdicao");
+const cancelarApagarMensagem = document.getElementById("cancelarApagarMensagem");
+const confirmarApagarMensagem = document.getElementById("confirmarApagarMensagem");
+let mensagemDoMenu = null;
+let textoDoMenu = null;
+let mensagemEditando = null;
 const janelaApagarMensagem = document.getElementById("janelaApagarMensagem");
+const barraEditando = document.getElementById("barraEditando");
+
+async function acaoMensagem(email, idMensagem, mensagemEditada) {
+  const usuario = {
+    email: email,
+    idMensagem: idMensagem,
+    mensagemEditada: mensagemEditada,
+  };
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  const resposta = await fetch(API_URL + "/api/conversas/opcoes/mensagem", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+    },
+    body: jsonString,
+  });
+  if (resposta.status === 200) {
+    await carregarConversa(idConversa, email);
+    return true;
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+  return false; // 400 ou 500: quem chamou decide como avisar
+}
 
 apagarMensagem.addEventListener("click", (evento) => {
   menuMensagem.hidden = true;
@@ -573,8 +528,6 @@ cancelarApagarMensagem.addEventListener("click", (evento) => {
   janelaApagarMensagem.close();
 });
 
-const barraEditando = document.getElementById("barraEditando");
-
 editarMensagem.addEventListener("click", (evento) => {
   barraEditando.hidden = false;
   mensagem.value = textoDoMenu;
@@ -587,10 +540,159 @@ cancelarEdicao.addEventListener("click", (evento) => {
   mensagemEditando = null;
 });
 
-// Parte referente ao audio
+// fecha o menu da conversa e o da mensagem quando clica fora ou aperta Esc
+document.addEventListener("click", (evento) => {
+  if (!menuConversa.hidden && !menuConversa.contains(evento.target)) {
+    menuConversa.hidden = true;
+  }
+  if (!menuMensagem.hidden && !menuMensagem.contains(evento.target)) {
+    menuMensagem.hidden = true;
+  }
+});
 
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") {
+    menuConversa.hidden = true;
+    menuMensagem.hidden = true;
+  }
+});
+
+// ============================================================
+// Parte referente à escolha do modelo
+// ============================================================
+const listaModelos = document.getElementById("selecionarModelo");
+const provedorPilula = document.getElementById("provedorApi");
+const listaProvedores = [];
+
+async function verModelos() {
+  const resposta = await fetch(API_URL + "/api/modelos", {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token },
+  });
+  if (resposta.status === 200) {
+    const dados = await resposta.json();
+    listaModelos.innerHTML = "";
+    if (favoritos.length === 0) {
+      mostrarFavoritos = false;
+      filtrarFavoritos.classList.remove("ativo");
+    }
+
+    const grupoFavoritos = document.createElement("optgroup");
+    grupoFavoritos.label = "Favoritos";
+    listaModelos.appendChild(grupoFavoritos);
+
+    for (const provedor of dados.provedores) {
+      const grupo = document.createElement("optgroup");
+      grupo.label = provedor.nome;
+      listaProvedores.push(provedor.nome);
+
+      for (const modelo of provedor.modelos) {
+        const opcao = document.createElement("option");
+        opcao.value = modelo;
+        opcao.textContent = modelo;
+        opcao.dataset.provedor = provedor.nome;
+        grupo.appendChild(opcao);
+
+        if (favoritos.includes(provedor.nome + " | " + modelo)) {
+          const opcaoFavorita = document.createElement("option");
+          opcaoFavorita.value = modelo;
+          opcaoFavorita.textContent = modelo + " | " + provedor.nome;
+          opcaoFavorita.dataset.provedor = provedor.nome;
+          grupoFavoritos.appendChild(opcaoFavorita);
+        }
+      }
+      if (!mostrarFavoritos) {
+        listaModelos.appendChild(grupo);
+      }
+    }
+    if (grupoFavoritos.children.length === 0) {
+      grupoFavoritos.remove();
+
+      // nenhum favorito apareceu na lista: com o filtro ligado o seletor ficaria vazio,
+      // então desliga o filtro e monta de novo com todos os modelos
+      if (mostrarFavoritos) {
+        mostrarFavoritos = false;
+        filtrarFavoritos.classList.remove("ativo");
+        return verModelos();
+      }
+    }
+    // o filtro só aparece se algum favorito apareceu de verdade na lista
+    filtrarFavoritos.hidden = grupoFavoritos.children.length === 0;
+    atualizarEstrela();
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+}
+
+verModelos();
+
+// ============================================================
+// Parte referente aos favoritos
+// ============================================================
+const filtrarFavoritos = document.getElementById("filtrarFavoritos");
+const favoritarModelo = document.getElementById("favoritarModelo");
+let favoritos = [];
+let mostrarFavoritos = false;
+
+function verModelosFav() {
+  const textoFavoritos = localStorage.getItem("favoritos");
+
+  if (textoFavoritos !== null) {
+    favoritos = JSON.parse(textoFavoritos);
+    atualizarEstrela();
+  }
+}
+
+function atualizarEstrela() {
+  const opcao = listaModelos.selectedOptions[0];
+  if (!opcao) return; 
+  const favorito = opcao.dataset.provedor + " | " + opcao.value;
+
+  if (favoritos.includes(favorito)) {
+    favoritarModelo.classList.add("favorito");
+  } else {
+    favoritarModelo.classList.remove("favorito");
+  }
+}
+
+verModelosFav();
+
+favoritarModelo.addEventListener("click", async (evento) => {
+  const modelo = listaModelos.value;
+  const provedor = listaModelos.selectedOptions[0].dataset.provedor;
+  const favorito = provedor + " | " + modelo;
+
+  if (favoritos.includes(favorito)) {
+    favoritos = favoritos.filter((m) => m !== favorito);
+  } else {
+    favoritos.push(favorito);
+  }
+  localStorage.setItem("favoritos", JSON.stringify(favoritos));
+
+  await verModelos();
+  listaModelos.value = modelo;
+  atualizarEstrela();
+});
+
+filtrarFavoritos.addEventListener("click", (evento) => {
+  mostrarFavoritos = !mostrarFavoritos;
+
+  if (mostrarFavoritos) {
+    filtrarFavoritos.classList.add("ativo");
+  } else {
+    filtrarFavoritos.classList.remove("ativo");
+  }
+
+  verModelos();
+});
+
+listaModelos.addEventListener("change", atualizarEstrela);
+
+// ============================================================
+// Parte referente ao áudio
+// ============================================================
 const barraEnviar = document.querySelector(".enviarMensagem");
 const gravador = document.getElementById("gravador");
+let permissaoMicrofone = null;
 let mediaRecorder;
 let audioChunks = [];
 let audioBlob;
@@ -678,8 +780,9 @@ gravador.addEventListener("click", async (evento) => {
   }
 });
 
+// ============================================================
 // Parte referente ao gerador de imagem
-
+// ============================================================
 const geradorImagem = document.getElementById("geradorImagem");
 let modoImagem = false;
 
@@ -732,71 +835,12 @@ geradorImagem.addEventListener("click", (evento) => {
   modoImagem = true;
 });
 
-//Favoritar os modelos
-const filtrarFavoritos = document.getElementById("filtrarFavoritos");
-const favoritarModelo = document.getElementById("favoritarModelo");
-let favoritos = [];
-let mostrarFavoritos = false;
-
-function verModelosFav() {
-  const textoFavoritos = localStorage.getItem("favoritos");
-
-  if (textoFavoritos !== null) {
-    favoritos = JSON.parse(textoFavoritos);
-    atualizarEstrela();
-  }
-}
-verModelosFav();
-
-favoritarModelo.addEventListener("click", async (evento) => {
-  const modelo = listaModelos.value;
-  if (favoritos.includes(modelo)) {
-    favoritos = favoritos.filter((m) => m !== modelo);
-  } else {
-    favoritos.push(modelo);
-  }
-  localStorage.setItem("favoritos", JSON.stringify(favoritos));
-
-  await verModelos();
-  listaModelos.value = modelo;
-  atualizarEstrela();
-});
-filtrarFavoritos.addEventListener("click", (evento) => {
-  mostrarFavoritos = !mostrarFavoritos;
-
-  if (mostrarFavoritos) {
-    filtrarFavoritos.classList.add("ativo");
-  } else {
-    filtrarFavoritos.classList.remove("ativo");
-  }
-
-  verModelos();
-});
-
-function atualizarEstrela() {
-  if (favoritos.includes(listaModelos.value)) {
-    favoritarModelo.classList.add("favorito");
-  } else {
-    favoritarModelo.classList.remove("favorito");
-  }
-}
-
-listaModelos.addEventListener("change", atualizarEstrela);
-
-//enviar fotos
-
+// ============================================================
+// Parte referente ao leitor de imagem (anexar foto)
+// ============================================================
 let fotoEscolhida = null;
 let escolherFoto = document.getElementById("arquivoImagem");
 const anexarImagem = document.getElementById("anexarImagem");
-anexarImagem.addEventListener("click", () => {
-  escolherFoto.click();
-});
-
-escolherFoto.addEventListener("change", async (evento) => {
-  const arquivo = escolherFoto.files[0];
-  fotoEscolhida = await prepararFoto(arquivo);
-  anexarImagem.classList.add("anexado");
-});
 
 function prepararFoto(arquivo) {
   return new Promise((resolve, reject) => {
@@ -818,3 +862,13 @@ function prepararFoto(arquivo) {
     imagem.src = URL.createObjectURL(arquivo);
   });
 }
+
+anexarImagem.addEventListener("click", () => {
+  escolherFoto.click();
+});
+
+escolherFoto.addEventListener("change", async (evento) => {
+  const arquivo = escolherFoto.files[0];
+  fotoEscolhida = await prepararFoto(arquivo);
+  anexarImagem.classList.add("anexado");
+});
