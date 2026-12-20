@@ -75,6 +75,19 @@ namespace Hermes.Api.Contexto
 
             string transcricao = "RESUMO ANTERIOR:\n" + resumoAntigo + "\n\nMENSAGENS NOVAS:\n";
 
+            foreach (var item in mensagens)
+            {
+                string texto = item.Conteudo;
+
+                if (texto.Length > 500)
+                {
+                    texto = texto.Substring(0, 500) + "...";
+                }
+
+                string quem = item.Papel == "user" ? "Usuário" : "IA";
+                transcricao += quem + ": " + texto + "\n"; 
+            }
+
             List<MensagemResumo> resumo = new List<MensagemResumo>();
             resumo.Add(new MensagemResumo("system", prompt, null));
             resumo.Add(new MensagemResumo("user", transcricao, null));
