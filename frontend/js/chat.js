@@ -119,6 +119,9 @@ async function carregarHistorico(email) {
       }
 
       botao.addEventListener("click", () => {
+        principal.classList.remove("modoImagem");
+        modoImagem = false;
+        mensagem.placeholder = "Escreva uma mensagem para o Hermes...";
         titulo.textContent = item.titulo;
         document.getElementById("provedorApi").textContent = item.modelo;
         tirarDestaque();
@@ -391,6 +394,15 @@ enviar.addEventListener("click", async (evento) => {
     await carregarConversa(idConversa, email);
   }
 
+  if (modoImagem === true) {
+    const texto = mensagem.value.trim();
+    if (!texto) return;
+    mensagem.value = ""; 
+    mostrarMensagem(texto, "mensagemUsuario");
+    await criarImagem(texto);
+    return;
+  }
+
   const texto = mensagem.value.trim();
   if (!texto) return;
   mensagem.value = "";
@@ -402,6 +414,10 @@ enviar.addEventListener("click", async (evento) => {
 
 novaConversa.addEventListener("click", (evento) => {
   evento.preventDefault();
+  principal.classList.remove("modoImagem");
+  modoImagem = false;
+  mensagem.placeholder = "Escreva uma mensagem para o Hermes...";
+
   idConversa = null;
   painel.innerHTML = "";
   titulo.textContent = "";
@@ -531,7 +547,16 @@ cancelarEdicao.addEventListener("click", (evento) => {
   barraEditando.hidden = true;
   mensagem.value = "";
   mensagemEditando = null;
-}); 
+});
+
+// Parte referente ao audio
+
+const barraEnviar = document.querySelector(".enviarMensagem");
+const gravador = document.getElementById("gravador");
+let mediaRecorder;
+let audioChunks = [];
+let audioBlob;
+let audioGravando = false;
 
 async function transcreverAudio(audio) {
   const dados = new FormData();
@@ -550,13 +575,6 @@ async function transcreverAudio(audio) {
   }
   if (resposta.status === 401) return sessaoExpirou();
 }
-
-const barraEnviar = document.querySelector(".enviarMensagem");
-const gravador = document.getElementById("gravador");
-let mediaRecorder;
-let audioChunks = [];
-let audioBlob;
-let audioGravando = false;
 
 async function pedirPermissao() {
   try {
@@ -620,4 +638,57 @@ gravador.addEventListener("click", async (evento) => {
     barraEnviar.classList.add("gravando");
     comecarGravar();
   }
+});
+
+// Parte referente ao gerador de imagem
+const geradorImagem = document.getElementById("geradorImagem");
+let modoImagem = false;
+
+async function criarImagem(prompt) {
+  const usuario = {
+    prompt: prompt,
+  };
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  const resposta = await fetch(API_URL + "/api/imagem", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+    },
+    body: jsonString,
+  });
+  if (resposta.status === 200) {
+    const dados = await resposta.json();
+    const caixaImagem = document.createElement("div");
+    caixaImagem.className = "mensagemAPI imagemGerada";
+
+    const imagem = document.createElement("img");
+    imagem.src = dados.imagem;
+
+    const baixar = document.createElement("a");
+    baixar.className = "baixarImagem";
+    baixar.href = dados.imagem;
+    baixar.download = "hermes-imagem.png";
+    baixar.textContent = "Baixar";
+
+    caixaImagem.appendChild(imagem);
+    caixaImagem.appendChild(baixar);
+    painel.appendChild(caixaImagem);
+    return true;
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+  return false; // 400 ou 500: quem chamou decide como avisar
+}
+
+geradorImagem.addEventListener("click", (evento) => {
+  evento.preventDefault();
+  idConversa = null;
+  painel.innerHTML = "";
+  titulo.textContent = "Gerador de imagem";
+  principal.classList.add("modoImagem");
+  mensagem.placeholder = "Descreva a imagem que você quer criar...";
+  tirarDestaque();
+
+  modoImagem = true;
 });

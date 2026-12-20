@@ -13,6 +13,7 @@ public record ApiKey(string apiKey, string email, string modelo, string? provedo
 public record AcaoConversa(string acao, string email, int idConversa, string? novoTitulo);
 public record AcaoMensagem(long idMensagem, string? MensagemEditada);
 public record AtualizarPerfil(string fotoURL, string nome);
+public record GerarImagem(string Prompt, string? Modelo);
 public record Config(bool ContextoGeral, bool ContextoPasta, bool ContextoConversa, int LimitePalavrasConversa, int LimitePalavrasPasta,
         int LimitePalavrasGeral, int MensagensRecentes);
 

@@ -660,7 +660,7 @@ app.MapPost("/api/audio", async (ClaimsPrincipal usuario, IFormFile audio, Chave
         if (chaves == null) return Results.BadRequest();
 
         var audioTranscrito = await openAi.Transcrever(chaves.Chave, audio);
-        return Results.Ok(new {audioTranscrito});
+        return Results.Ok(new { audioTranscrito });
     }
     catch (Exception ex)
     {
@@ -669,5 +669,45 @@ app.MapPost("/api/audio", async (ClaimsPrincipal usuario, IFormFile audio, Chave
     }
 
 }).RequireAuthorization().DisableAntiforgery();
+app.MapPost("/api/imagem", async (ClaimsPrincipal usuario, ChaveServices chave, OpenAiServices openAi, GerarImagem img) =>
+{
+    try
+    {
+        var imagem = "";
+        string email = usuario.FindFirst("email")!.Value;
+
+        var chaveUsuario = await chave.ObterChave(email);
+        var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Pollinations");
+        if (chaves == null) return Results.BadRequest("Você precisa cadastrar uma chave do OpenRouter.");
+
+        var provedor = ListaProvedores.VerificarNome(chaves.Provedor);
+        if (provedor == null) return Results.BadRequest("Chave não reconhecida.");
+
+        foreach (var modelo in ListaProvedores.ModelosImagem)
+        {
+            try
+            {
+                imagem = await openAi.GerarImagem(chaves.Chave, modelo, img.Prompt);
+                break;
+            }
+            catch (Exception ex)
+            {
+                System.Console.WriteLine(ex.Message);
+            }
+        }
+
+        if (imagem == "")
+            return Results.Problem("Nenhum modelo conseguiu gerar a imagem.");
+
+
+        return Results.Ok(new { imagem });
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
 
 app.Run();

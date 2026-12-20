@@ -2769,3 +2769,149 @@
     animation: none;
   }
 }
+
+/* ===== Gerador de imagens =====
+   O JS coloca a classe "modoImagem" no .Principal quando abre o gerador
+   e tira quando volta pro chat (nova conversa ou conversa da lateral). */
+
+/* Botão da lateral: contorno dourado com ícone de imagem, pra não confundir com o "+ Nova conversa" */
+#geradorImagem {
+  border: 1px solid color-mix(in srgb, var(--dourado) 55%, var(--borda));
+  background: transparent;
+  color: var(--dourado-texto);
+}
+
+#geradorImagem::before {
+  content: "";
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='9' cy='9.5' r='1.6'/%3E%3Cpath d='M21 15.5l-4.6-4.6a1.5 1.5 0 0 0-2.1 0L5.5 20'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='9' cy='9.5' r='1.6'/%3E%3Cpath d='M21 15.5l-4.6-4.6a1.5 1.5 0 0 0-2.1 0L5.5 20'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#geradorImagem:hover {
+  background: rgba(212, 175, 55, 0.12);
+  box-shadow: none;
+}
+
+#geradorImagem:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+/* Aberto: o botão fica marcado, como a conversa ativa da lateral */
+.Principal.modoImagem #geradorImagem {
+  border-color: var(--dourado);
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--texto);
+}
+
+/* ----- Tela do gerador ----- */
+
+/* Sem pílula de modelo e sem seletor: aqui o modelo é automático */
+.Principal.modoImagem #provedorApi,
+.Principal.modoImagem #escolherModelo {
+  display: none;
+}
+
+/* Estrelinha dourada antes do título "Gerador de imagens" */
+.Principal.modoImagem #tituloConversa::before {
+  content: "";
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-right: 10px;
+  vertical-align: -2px;
+  background: var(--dourado-texto);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M10 3.5l1.6 5.4a2 2 0 0 0 1.4 1.4l5.4 1.6-5.4 1.6a2 2 0 0 0-1.4 1.4L10 20.3l-1.6-5.4A2 2 0 0 0 7 13.5L1.6 11.9 7 10.3a2 2 0 0 0 1.4-1.4z'/%3E%3Cpath d='M19 1.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M10 3.5l1.6 5.4a2 2 0 0 0 1.4 1.4l5.4 1.6-5.4 1.6a2 2 0 0 0-1.4 1.4L10 20.3l-1.6-5.4A2 2 0 0 0 7 13.5L1.6 11.9 7 10.3a2 2 0 0 0 1.4-1.4z'/%3E%3Cpath d='M19 1.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Tela vazia: uma "tela de pintura" tracejada com estrelinhas no lugar do caduceu */
+.Principal.modoImagem #mensagens:empty::before {
+  width: 92px;
+  height: 92px;
+  opacity: 1;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='2.5' width='43' height='43' rx='11' stroke-width='1.2' stroke-dasharray='3 3.4'/%3E%3Cpath fill='black' stroke='none' d='M21 12.5l2.2 7.3a2.6 2.6 0 0 0 1.8 1.8l7.3 2.2-7.3 2.2a2.6 2.6 0 0 0-1.8 1.8L21 35.1l-2.2-7.3a2.6 2.6 0 0 0-1.8-1.8l-7.3-2.2 7.3-2.2a2.6 2.6 0 0 0 1.8-1.8z'/%3E%3Cpath fill='black' stroke='none' d='M33.5 10l.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='2.5' width='43' height='43' rx='11' stroke-width='1.2' stroke-dasharray='3 3.4'/%3E%3Cpath fill='black' stroke='none' d='M21 12.5l2.2 7.3a2.6 2.6 0 0 0 1.8 1.8l7.3 2.2-7.3 2.2a2.6 2.6 0 0 0-1.8 1.8L21 35.1l-2.2-7.3a2.6 2.6 0 0 0-1.8-1.8l-7.3-2.2 7.3-2.2a2.6 2.6 0 0 0 1.8-1.8z'/%3E%3Cpath fill='black' stroke='none' d='M33.5 10l.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.Principal.modoImagem #mensagens:empty::after {
+  content: "Que imagem vamos criar?";
+}
+
+/* Barra de digitar com borda dourada e o botão de enviar virando "gerar" (estrelinhas) */
+.Principal.modoImagem .enviarMensagem {
+  border-color: color-mix(in srgb, var(--dourado) 55%, var(--borda));
+}
+
+.Principal.modoImagem #enviar::before {
+  width: 19px;
+  height: 19px;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M10 3.5l1.6 5.4a2 2 0 0 0 1.4 1.4l5.4 1.6-5.4 1.6a2 2 0 0 0-1.4 1.4L10 20.3l-1.6-5.4A2 2 0 0 0 7 13.5L1.6 11.9 7 10.3a2 2 0 0 0 1.4-1.4z'/%3E%3Cpath d='M19 1.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M10 3.5l1.6 5.4a2 2 0 0 0 1.4 1.4l5.4 1.6-5.4 1.6a2 2 0 0 0-1.4 1.4L10 20.3l-1.6-5.4A2 2 0 0 0 7 13.5L1.6 11.9 7 10.3a2 2 0 0 0 1.4-1.4z'/%3E%3Cpath d='M19 1.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Aviso de baixo troca de texto: as imagens não ficam salvas */
+.Principal.modoImagem .ChatBot .aviso {
+  font-size: 0;
+}
+
+.Principal.modoImagem .ChatBot .aviso::after {
+  content: "As imagens não ficam salvas. Baixe as que quiser guardar.";
+  font-size: 13px;
+}
+
+/* Imagem gerada no chat: <div class="mensagemAPI imagemGerada"> <img> <a class="baixarImagem"> */
+.imagemGerada {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.imagemGerada img {
+  display: block;
+  width: min(480px, 100%);
+  height: auto;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--superficie);
+}
+
+/* Botão de baixar: pílula com seta pra baixo */
+.baixarImagem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.baixarImagem::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10.5l5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10.5l5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.baixarImagem:hover {
+  border-color: var(--dourado);
+  background: rgba(212, 175, 55, 0.12);
+}
+
+.baixarImagem:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}

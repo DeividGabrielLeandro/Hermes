@@ -112,5 +112,31 @@ namespace Hermes.Api.Provedores
             using var doc = JsonDocument.Parse(json);
             return doc.RootElement.GetProperty("text").GetString()!;
         }
+        public async Task<string> GerarImagem(string chave, string modelo, string prompt)
+        {
+            string texto = Uri.EscapeDataString(prompt);
+            string endereco = "https://gen.pollinations.ai/image/" + texto + "?model=" + Uri.EscapeDataString(modelo);
+
+            var requisicao = new HttpRequestMessage(HttpMethod.Get, endereco);
+            requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
+
+            var resposta = await http.SendAsync(requisicao);
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                string erro = await resposta.Content.ReadAsStringAsync();
+                throw new Exception($"O provedor recusou ({(int)resposta.StatusCode}): {erro}");
+            }
+
+            byte[] bytes = await resposta.Content.ReadAsByteArrayAsync();
+
+            string tipo = resposta.Content.Headers.ContentType?.MediaType ?? "image/jpeg";
+
+            if (!tipo.StartsWith("image/"))
+                throw new Exception($"O Pollinations não devolveu uma imagem: {System.Text.Encoding.UTF8.GetString(bytes)}");
+
+            string b64 = Convert.ToBase64String(bytes);
+            return "data:" + tipo + ";base64," + b64;
+        }
     }
 }

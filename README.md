@@ -357,6 +357,7 @@ O Hermes vai crescer em estágios, cada um sendo uma versão que já funciona so
 - [ ] Apagar e renomear conversas, com título criado pela IA
 - [ ] Página com os provedores aceitos e onde conseguir cada chave
 - [ ] Anexos: imagem, áudio e arquivos
+- [ ] Favoritar modelos, que aparecem num grupo próprio no topo do seletor
 
 ### 🔜 v3.0 — Várias IAs ao mesmo tempo
 - [ ] Mandar a mesma mensagem para várias IAs e ver as respostas lado a lado

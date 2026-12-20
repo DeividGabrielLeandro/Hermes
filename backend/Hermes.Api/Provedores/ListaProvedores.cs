@@ -26,6 +26,8 @@ namespace Hermes.Api.Provedores
         new("Mistral", null, "https://api.mistral.ai/v1", new()),
 
         new("Cerebras", "csk-", "https://api.cerebras.ai/v1", new()),
+
+        new("Pollinations", "sk_", "https://gen.pollinations.ai/v1", new()),
     };
         public static readonly List<ProvedorContexto> ModelosContexto = new()
 {
@@ -34,6 +36,17 @@ namespace Hermes.Api.Provedores
     new("NVIDIA",     "google/gemma-3-12b-it",                 "nvapi-", "https://integrate.api.nvidia.com/v1"),
     new("OpenRouter", "google/gemma-4-26b-a4b-it:free",        "sk-or-", "https://openrouter.ai/api/v1"),
     new("OpenAI",     "gpt-4o-mini",                           "sk-",    "https://api.openai.com/v1"),
+};
+        public static readonly List<string> ModelosImagem = new()
+{
+    "flux",
+    "zimage",
+    "klein",
+    "qwen-image",
+    "wan-image",
+    "gptimage",
+    "gptimage-large",
+    "kontext",
 };
 
         public static readonly List<string> ModelosFora = new()

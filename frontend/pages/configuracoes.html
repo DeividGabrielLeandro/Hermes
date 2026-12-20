@@ -183,7 +183,7 @@
               conversas continuam sendo lembradas.
               <br />
               <strong>Provedores aceitos:</strong>
-              NVIDIA, Groq, Gemini, OpenRouter, OpenAI, Cerebras e Mistral.
+              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Mistral.
             </p>
           </div>
           <label for="novaChave">Nova chave</label>
@@ -199,7 +199,7 @@
           <div class="selecionarModelo">
             <label for="selecionarProvedor">Provedor</label>
             <p class="ajudaProvedor">
-              NVIDIA, Groq, Gemini, OpenRouter, OpenAI e Cerebras são reconhecidos sozinhos pelo começo da chave. A Mistral não
+              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI e Cerebras são reconhecidos sozinhos pelo começo da chave. A Mistral não
               tem um começo fixo, então você escolhe ela na lista.
             </p>
             <select id="selecionarProvedor" name="provedor"></select>
@@ -316,6 +316,25 @@
           </ol>
           <a class="linkChave" href="https://build.nvidia.com/settings" target="_blank" rel="noopener noreferrer">
             Abrir o NVIDIA Build
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Pollinations</h3>
+            <span class="selo seloGratis">Modelos grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Modelos de chat e de imagem numa chave só. É a chave que libera o gerador de imagens do Hermes.
+            Os modelos grátis têm limite de uso; os outros gastam Pollen, o crédito do Pollinations.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no Pollinations.</li>
+            <li>Gere uma chave secreta, que começa com <code>sk_</code>.</li>
+            <li>Cole a chave na aba Chaves. O gerador de imagens já fica liberado.</li>
+          </ol>
+          <a class="linkChave" href="https://enter.pollinations.ai" target="_blank" rel="noopener noreferrer">
+            Abrir o Pollinations
           </a>
         </article>
 
