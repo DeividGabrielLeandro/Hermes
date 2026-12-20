@@ -25,6 +25,8 @@ let conversaDoMenu = null;
 let mensagemDoMenu = null;
 let textoDoMenu = null;
 let mensagemEditando = null;
+let permissaoMicrofone = null;
+const listaProvedores = [];
 
 function sessaoExpirou() {
   sessionStorage.clear();
@@ -34,6 +36,9 @@ function sessaoExpirou() {
 function mostrarMensagem(texto, classe, mensagemID) {
   const Mensagem = document.createElement("p");
   Mensagem.innerHTML = DOMPurify.sanitize(marked.parse(texto));
+  for (const bloco of Mensagem.querySelectorAll("pre code")) {
+    hljs.highlightElement(bloco);
+  }
   Mensagem.className = classe;
   painel.appendChild(Mensagem);
   painel.scrollTop = painel.scrollHeight;
@@ -242,6 +247,10 @@ async function enviarJSON(textoMensagem, email, modelo) {
 
       if (idConversa === conversaDeOrigem) {
         mensagemAPI.innerHTML = DOMPurify.sanitize(marked.parse(mensagem));
+        for (const bloco of mensagemAPI.querySelectorAll("pre code")) {
+          hljs.highlightElement(bloco);
+        }
+
         painel.scrollTop = painel.scrollHeight;
       }
     }
@@ -275,6 +284,7 @@ async function verModelos() {
     for (const provedor of dados.provedores) {
       const grupo = document.createElement("optgroup");
       grupo.label = provedor.nome;
+      listaProvedores.push(provedor.nome);
 
       for (const modelo of provedor.modelos) {
         const opcao = document.createElement("option");
@@ -381,7 +391,7 @@ enviar.addEventListener("click", async (evento) => {
     await carregarConversa(idConversa, email);
   }
 
-  const texto = mensagem.value.trim();  
+  const texto = mensagem.value.trim();
   if (!texto) return;
   mensagem.value = "";
   mostrarMensagem(texto, "mensagemUsuario");
@@ -435,7 +445,7 @@ document.getElementById("cancelarApagar").addEventListener("click", () => {
 });
 
 document.getElementById("confirmarApagar").addEventListener("click", async () => {
-  janelaApagar.close(); 
+  janelaApagar.close();
   const deuCerto = await acaoConversa("apagar", email, conversaDoMenu, null);
   if (!deuCerto) return alert("Não foi possível apagar a conversa. Tente de novo.");
   if (conversaDoMenu === idConversa) novaConversa.click();
@@ -521,4 +531,93 @@ cancelarEdicao.addEventListener("click", (evento) => {
   barraEditando.hidden = true;
   mensagem.value = "";
   mensagemEditando = null;
+}); 
+
+async function transcreverAudio(audio) {
+  const dados = new FormData();
+  dados.append("audio", audio, "audio.webm");
+
+  const resposta = await fetch(API_URL + "/api/audio", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+    },
+    body: dados,
+  });
+  if (resposta.status === 200) {
+    const dados = await resposta.json();
+    mensagem.value = dados.audioTranscrito;
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+}
+
+const barraEnviar = document.querySelector(".enviarMensagem");
+const gravador = document.getElementById("gravador");
+let mediaRecorder;
+let audioChunks = [];
+let audioBlob;
+let audioGravando = false;
+
+async function pedirPermissao() {
+  try {
+    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+    permissaoMicrofone = true;
+  } catch (err) {
+    if (err.name === "NotAllowedError") {
+      alert("Você bloqueou o acesso ao microfone. Para transcrever áudio, permita a gravação.");
+    } else if (err.name === "NotFoundError") {
+      alert("Nenhum microfone encontrado. Conecte um dispositivo.");
+    } else {
+      alert("Erro ao acessar o microfone: " + err.message);
+    }
+  }
+}
+
+async function comecarGravar() {
+  try {
+    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+    mediaRecorder = new MediaRecorder(audioStream);
+    audioChunks = [];
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) audioChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      for (const faixa of audioStream.getTracks()) {
+        faixa.stop();
+      }
+      audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+      transcreverAudio(audioBlob, email);
+    };
+
+    mediaRecorder.start();
+
+    audioGravando = true;
+  } catch (err) {
+    console.error("Não foi possível acessar o microfone:", err);
+    alert("Permissão negada ou microfone não encontrado.");
+  }
+}
+
+gravador.addEventListener("click", async (evento) => {
+  if (!listaProvedores.includes("Groq")) {
+    alert("Para transcrever áudio, você precisa inserir a sua chave de API do provedor Groq.");
+    return;
+  }
+  pedirPermissao();
+  if (audioGravando) {
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      barraEnviar.classList.remove("gravando");
+      mediaRecorder.stop();
+    }
+    audioGravando = false;
+    gravador.textContent = "🎙️";
+  } else if (!audioGravando) {
+    gravador.textContent = "🛑";
+    barraEnviar.classList.add("gravando");
+    comecarGravar();
+  }
 });

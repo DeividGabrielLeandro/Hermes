@@ -211,7 +211,6 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
             string resumoGeral = "";
             string resumoParaIA = "";
             bool conversaNova = false;
-            bool mensagemEnviando = false;
 
             string email = usuario.FindFirst("email")!.Value;
             var perfilUsuario = await usuarios.BuscarPerfil(email);
@@ -288,7 +287,6 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
 
                     await foreach (var pedaco in openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto))
                     {
-                        mensagemEnviando = true;
                         resposta += pedaco;
                         await httpContext.Response.WriteAsync(pedaco);
                         await httpContext.Response.Body.FlushAsync();
@@ -329,7 +327,7 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                     catch (Exception ex)
                     {
                         Console.WriteLine(ex);
-                        
+
                     }
                 }
 
@@ -346,7 +344,6 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                 {
                     Console.WriteLine($"[resumo falhou: {ex.Message}]");
                 }
-                mensagemEnviando = false;
                 return Results.Empty;
             }
             else
@@ -652,5 +649,25 @@ app.MapPost("/api/config/buscar", async (ClaimsPrincipal usuario, UsuarioService
     }
 
 }).RequireAuthorization();
+app.MapPost("/api/audio", async (ClaimsPrincipal usuario, IFormFile audio, ChaveServices chave, OpenAiServices openAi) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+
+        var chaveUsuario = await chave.ObterChave(email);
+        var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Groq");
+        if (chaves == null) return Results.BadRequest();
+
+        var audioTranscrito = await openAi.Transcrever(chaves.Chave, audio);
+        return Results.Ok(new {audioTranscrito});
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization().DisableAntiforgery();
 
 app.Run();

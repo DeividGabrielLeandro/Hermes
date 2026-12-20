@@ -2508,3 +2508,264 @@
 #mascote.segurado {
   cursor: grabbing;
 }
+
+/* ===== Cores do código (highlight.js) =====
+   O highlight.js só marca as palavras com classes .hljs-*; as cores ficam aqui.
+   Padrão: escuro */
+:root {
+  --codigo-texto: #e9e1cf;
+  --codigo-palavra: #e2c46a;    /* let, const, if, return, async, public */
+  --codigo-string: #b7cc8a;     /* "textos" */
+  --codigo-numero: #ec9f72;     /* números, true, false, null */
+  --codigo-comentario: #a0957f; /* // comentários */
+  --codigo-funcao: #8fc1e3;     /* nomes de função, método e propriedade */
+  --codigo-tipo: #d3a7df;       /* classes, tipos e coisas prontas da linguagem */
+  --codigo-meta: #c9b38a;       /* using, #include, [HttpGet] */
+  --codigo-apagado: #f08a7e;
+}
+
+:root[data-tema="claro"] {
+  --codigo-texto: #2a251d;
+  --codigo-palavra: #7a5c0c;
+  --codigo-string: #4f6b1e;
+  --codigo-numero: #a34b1c;
+  --codigo-comentario: #6a604f;
+  --codigo-funcao: #1f5f8b;
+  --codigo-tipo: #7d3f8f;
+  --codigo-meta: #6f5a2e;
+  --codigo-apagado: #b42318;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) {
+    --codigo-texto: #2a251d;
+    --codigo-palavra: #7a5c0c;
+    --codigo-string: #4f6b1e;
+    --codigo-numero: #a34b1c;
+    --codigo-comentario: #6a604f;
+    --codigo-funcao: #1f5f8b;
+    --codigo-tipo: #7d3f8f;
+    --codigo-meta: #6f5a2e;
+    --codigo-apagado: #b42318;
+  }
+}
+
+/* Bloco de código: letra fina e mais espaço entre as linhas */
+.mensagem pre code,
+.mensagemAPI pre code,
+.mensagemUsuario pre code {
+  font-weight: 400;
+  line-height: 1.6;
+  tab-size: 2;
+  color: var(--codigo-texto);
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-tag,
+.hljs-name,
+.hljs-doctag {
+  color: var(--codigo-palavra);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--codigo-string);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--codigo-numero);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--codigo-comentario);
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--codigo-funcao);
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-title.class_,
+.hljs-variable.language_ {
+  color: var(--codigo-tipo);
+}
+
+.hljs-meta,
+.hljs-meta .hljs-keyword {
+  color: var(--codigo-meta);
+}
+
+.hljs-meta .hljs-string {
+  color: var(--codigo-string);
+}
+
+.hljs-deletion {
+  color: var(--codigo-apagado);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+/* ===== Tabelas nas respostas =====
+   Dentro da tabela a palavra não quebra no meio: a coluna cresce até caber,
+   e se a tabela passar da largura da mensagem, ela ganha rolagem pro lado. */
+:is(.mensagemAPI, .mensagemUsuario) :is(th, td) {
+  overflow-wrap: normal;
+  vertical-align: top;
+}
+
+/* Código no meio do texto que passa pra linha de baixo:
+   cada pedaço fica com a própria borda e o próprio espaço dentro */
+:is(.mensagem, .mensagemAPI, .mensagemUsuario) :not(pre) > code {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ===== Botão de gravar áudio (#gravador) e barra gravando =====
+   O JS só precisa colocar a classe "gravando" no .enviarMensagem quando começa
+   a gravar e tirar quando para. O resto (ícones, aviso e pontinhos) é daqui. */
+:root {
+  --gravando: #e8705f;
+}
+
+:root[data-tema="claro"] {
+  --gravando: #c0392b;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) {
+    --gravando: #c0392b;
+  }
+}
+
+/* Botão redondo e discreto, com ícone de microfone (o emoji do HTML fica escondido) */
+#gravador {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: 3px -6px 3px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto-2);
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+#gravador::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10.5a7 7 0 0 0 14 0'/%3E%3Cpath d='M12 17.5V21'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2.5' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10.5a7 7 0 0 0 14 0'/%3E%3Cpath d='M12 17.5V21'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#gravador:hover {
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--texto);
+}
+
+#gravador:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+/* ----- Gravando: a barra fica vermelha, some o campo de escrever e o botão de enviar ----- */
+.enviarMensagem.gravando {
+  border-color: var(--gravando);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gravando) 20%, transparent);
+}
+
+.enviarMensagem.gravando #mensagem,
+.enviarMensagem.gravando #enviar {
+  display: none;
+}
+
+/* "Gravando áudio" com uma bolinha vermelha na frente */
+.enviarMensagem.gravando::before {
+  content: "Gravando áudio";
+  order: -2;
+  align-self: center;
+  padding-left: 20px;
+  background: radial-gradient(circle, var(--gravando) 0 4px, transparent 4.5px) left center / 10px 10px no-repeat;
+  color: var(--texto);
+  font-size: 14.5px;
+  line-height: 44px;
+  white-space: nowrap;
+}
+
+/* Os 3 pontinhos aparecendo um de cada vez: ".", "..", "..." */
+.enviarMensagem.gravando::after {
+  content: "...";
+  order: -1;
+  align-self: center;
+  width: 0;
+  margin-left: -11px;
+  margin-right: auto;
+  overflow: hidden;
+  color: var(--texto);
+  font-size: 14.5px;
+  line-height: 44px;
+  white-space: nowrap;
+  animation: gravando-pontos 1.4s steps(4, jump-none) infinite;
+}
+
+@keyframes gravando-pontos {
+  to {
+    width: 0.9em;
+  }
+}
+
+/* O botão de gravar vira o de parar: quadradinho vermelho */
+.enviarMensagem.gravando #gravador {
+  margin-right: 0;
+  background: color-mix(in srgb, var(--gravando) 16%, transparent);
+  color: var(--gravando);
+}
+
+.enviarMensagem.gravando #gravador:hover {
+  background: color-mix(in srgb, var(--gravando) 26%, transparent);
+}
+
+.enviarMensagem.gravando #gravador::before {
+  width: 14px;
+  height: 14px;
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enviarMensagem.gravando::after {
+    width: 0.9em;
+    animation: none;
+  }
+}

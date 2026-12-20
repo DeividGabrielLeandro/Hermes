@@ -92,5 +92,25 @@ namespace Hermes.Api.Provedores
 
             return modelos;
         }
+        public async Task<string> Transcrever(string chave, IFormFile audio)
+        {
+            var pacote = new MultipartFormDataContent();
+            pacote.Add(new StreamContent(audio.OpenReadStream()), "file", "audio.webm");
+            pacote.Add(new StringContent("whisper-large-v3-turbo"), "model");
+            pacote.Add(new StringContent("pt"), "language"); 
+
+            var requisicao = new HttpRequestMessage(HttpMethod.Post, "https://api.groq.com/openai/v1/audio/transcriptions");
+            requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
+            requisicao.Content = pacote;
+
+            var resposta = await http.SendAsync(requisicao);
+            string json = await resposta.Content.ReadAsStringAsync();
+
+            if (!resposta.IsSuccessStatusCode)
+                throw new Exception($"O provedor recusou ({(int)resposta.StatusCode}): {json}");
+
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.GetProperty("text").GetString()!;
+        }
     }
 }
