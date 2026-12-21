@@ -252,6 +252,9 @@ async function carregarChaves() {
 
       strong.textContent = provedor.nome;
       span.textContent = provedor.modelos.length + " modelos";
+      if (provedor.nome === "Tavily") {
+        span.textContent = "Provedor para pesquisa";
+      }
 
       listaChave.appendChild(strong);
       listaChave.appendChild(span);
@@ -348,5 +351,5 @@ function mascoteMarcado() {
 mascoteMarcado();
 
 mostrarMascote.addEventListener("change", () => {
-    localStorage.setItem("mascote", mostrarMascote.checked)
+  localStorage.setItem("mascote", mostrarMascote.checked);
 });

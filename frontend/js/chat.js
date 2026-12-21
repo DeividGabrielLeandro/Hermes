@@ -582,6 +582,7 @@ async function verModelos() {
     listaModelos.appendChild(grupoFavoritos);
 
     for (const provedor of dados.provedores) {
+      if (provedor.modelos.length === 0) continue;
       const grupo = document.createElement("optgroup");
       grupo.label = provedor.nome;
       listaProvedores.push(provedor.nome);

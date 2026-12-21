@@ -7,6 +7,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Hermes.Api.Services;
 using MailKit;
+using System.Text;
+using System.Runtime.CompilerServices;
+
 
 namespace Hermes.Api.Provedores
 {
@@ -15,7 +18,16 @@ namespace Hermes.Api.Provedores
     {
         private static readonly HttpClient http = new();
 
-        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string? imagem = null)
+        private readonly ChaveServices cripto;
+
+        public OpenAiServices(ChaveServices cripto)
+        {
+            this.cripto = cripto;
+        }
+
+
+
+        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string email, string? imagem = null)
         {
             // cada mensagem vira { role, content }; a lista é de object porque a mensagem com imagem tem outro formato
             List<object> mensagensApi = mensagens
@@ -62,6 +74,10 @@ namespace Hermes.Api.Provedores
             using var leitor = new StreamReader(Stream);
             string? linha = await leitor.ReadLineAsync();
 
+            string textoTodo = "";
+            bool EhPesquisa = false;
+            bool jaSoltou = false;
+
             while (linha != null)
             {
                 if (linha.StartsWith("data:"))
@@ -73,6 +89,7 @@ namespace Hermes.Api.Provedores
                         break;
                     }
 
+
                     using var documento = JsonDocument.Parse(dados);
                     var choices = documento.RootElement.GetProperty("choices");
 
@@ -83,13 +100,33 @@ namespace Hermes.Api.Provedores
                         {
                             var pedaco = content.GetString();
 
-                            if (!string.IsNullOrEmpty(pedaco))
-                                yield return pedaco;
+                            textoTodo += pedaco;
+
+                            if (!jaSoltou && !EhPesquisa && textoTodo.Length >= 10)   
+                            {
+                                if (textoTodo.TrimStart().StartsWith("[PESQUISA]"))   
+                                    EhPesquisa = true;                                
+                                else
+                                {
+                                    yield return textoTodo;                           
+                                    jaSoltou = true;
+                                }
+                            }
+                            else if (jaSoltou && !string.IsNullOrEmpty(pedaco))
+                            {
+                                yield return pedaco;                                  
+                            }
                         }
                     }
                 }
 
                 linha = await leitor.ReadLineAsync();
+            }
+            if (EhPesquisa)
+            {
+                await foreach (var parte in ChamarPesquisa(textoTodo.Replace("[PESQUISA]", "").Trim(), email, endpoint, chave, modelo, mensagens, null))
+                    yield return parte;
+                EhPesquisa = false;
             }
         }
         public async Task<List<string>?> ListarModelos(string endpoint, string chave)
@@ -118,7 +155,7 @@ namespace Hermes.Api.Provedores
             var pacote = new MultipartFormDataContent();
             pacote.Add(new StreamContent(audio.OpenReadStream()), "file", "audio.webm");
             pacote.Add(new StringContent("whisper-large-v3-turbo"), "model");
-            pacote.Add(new StringContent("pt"), "language"); 
+            pacote.Add(new StringContent("pt"), "language");
 
             var requisicao = new HttpRequestMessage(HttpMethod.Post, "https://api.groq.com/openai/v1/audio/transcriptions");
             requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
@@ -158,6 +195,53 @@ namespace Hermes.Api.Provedores
 
             string b64 = Convert.ToBase64String(bytes);
             return "data:" + tipo + ";base64," + b64;
+        }
+
+        public async Task<string> Pesquisar(string busca, string apiKey, string Endpoint)
+        {
+            var body = new
+            {
+                query = busca,
+                search_depth = "basic",
+                max_results = 5
+            };
+
+            var json = JsonSerializer.Serialize(body);
+
+            var content = new StringContent(
+                json,
+                Encoding.UTF8,
+                "application/json"
+            );
+
+            var requisicao = new HttpRequestMessage(HttpMethod.Post, Endpoint);
+            requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+            requisicao.Content = content;
+
+            var response = await http.SendAsync(requisicao);
+
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadAsStringAsync();
+        }
+        public async IAsyncEnumerable<string> ChamarPesquisa(string busca, string email, string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string? imagem = null)
+        {
+            var chaveUsuario = await cripto.ObterChave(email);
+            var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Tavily");
+            if (chaves == null) yield break;
+
+            var provedor = ListaProvedores.VerificarNome(chaves.Provedor);
+            if (provedor == null) yield break;
+
+            var resposta = await Pesquisar(busca, chaves.Chave, provedor.Endpoint);
+            if (resposta != "")
+            {
+                mensagens.Add(new MensagemResumo("system", "Resultado da pesquisa na internet:\n" + resposta, null));
+
+                await foreach (var parte in Enviar(endpoint, chave, modelo, mensagens, email, null))
+                    yield return parte;
+            }
         }
     }
 }

@@ -306,7 +306,7 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                     contexto.Add(new MensagemResumo("user", dados.Mensagem, null));
                     contexto.Insert(0, new MensagemResumo("system", instrucao, null));
 
-                    await foreach (var pedaco in openIA.Enviar(endpoint, apiKey, modelo, contexto, dados.Imagem))
+                    await foreach (var pedaco in openIA.Enviar(endpoint, apiKey, modelo, contexto, email, dados.Imagem))
                     {
                         resposta += pedaco;
                         await httpContext.Response.WriteAsync(pedaco);
@@ -605,6 +605,12 @@ app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuar
             var Provedores = ListaProvedores.VerificarNome(item.Provedor);
             if (Provedores == null)
                 continue;
+
+            if (Provedores.Nome == "Tavily")
+            {
+                provedores.Add(Provedores); 
+                continue;                   
+            }
             var modelos = await openAi.ListarModelos(Provedores.Endpoint, item.Chave);
             if (modelos == null)
                 continue;

@@ -38,7 +38,12 @@ Memória:
 - Se vierem dois, o primeiro resume as outras conversas do usuário com este provedor, e o segundo resume esta conversa.
 - Use esses resumos para lembrar do contexto. Se o usuário perguntar o que você sabe das outras conversas, responda com base neles.
 - Os resumos podem estar incompletos. Se não souber algo, pergunte em vez de inventar.
-- Usar esses resumos não é quebra de privacidade: eles são do próprio usuário, e o Hermes junta essa memória de propósito, pra você lembrar das conversas dele.";
+- Usar esses resumos não é quebra de privacidade: eles são do próprio usuário, e o Hermes junta essa memória de propósito, pra você lembrar das conversas dele.
+
+Pesquisa na internet:
+- Se a pergunta precisar de informação atual ou que você não sabe (notícias, preços, cotações, resultados, lançamentos), responda só com [PESQUISA] seguido do que pesquisar, numa linha, sem mais nada. Exemplo: [PESQUISA] cotação do dólar hoje
+- Não use [PESQUISA] pra coisas que você já sabe responder.
+- Se você já recebeu uma mensagem com o Resultado da pesquisa na internet, não peça outra pesquisa: responda usando esse resultado e diga de quais sites tirou a informação.";
 
         }
 

@@ -183,7 +183,7 @@
               conversas continuam sendo lembradas.
               <br />
               <strong>Provedores aceitos:</strong>
-              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Mistral.
+              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Mistral, além da Tavily, que libera a pesquisa na internet.
             </p>
           </div>
           <label for="novaChave">Nova chave</label>
@@ -199,7 +199,7 @@
           <div class="selecionarModelo">
             <label for="selecionarProvedor">Provedor</label>
             <p class="ajudaProvedor">
-              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI e Cerebras são reconhecidos sozinhos pelo começo da chave. A Mistral não
+              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Tavily são reconhecidos sozinhos pelo começo da chave. A Mistral não
               tem um começo fixo, então você escolhe ela na lista.
             </p>
             <select id="selecionarProvedor" name="provedor"></select>
@@ -335,6 +335,26 @@
           </ol>
           <a class="linkChave" href="https://enter.pollinations.ai" target="_blank" rel="noopener noreferrer">
             Abrir o Pollinations
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Tavily</h3>
+            <span class="selo seloGratis">Grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Não é um modelo de chat: é a chave que libera a pesquisa na internet. Com ela, qualquer modelo busca
+            informação atual, como notícias, preços e cotações, e responde dizendo de quais sites tirou. O plano grátis
+            dá 1.000 pesquisas por mês.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta na Tavily. Não precisa de cartão.</li>
+            <li>Copie a chave, que começa com <code>tvly-</code>.</li>
+            <li>Cole a chave na aba Chaves. A pesquisa já fica liberada.</li>
+          </ol>
+          <a class="linkChave" href="https://app.tavily.com" target="_blank" rel="noopener noreferrer">
+            Abrir a Tavily
           </a>
         </article>
 
