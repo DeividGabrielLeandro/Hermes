@@ -249,8 +249,8 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                 return Results.BadRequest("Chave não reconhecida.");
 
             // 5. Instrução + histórico
-
-            string instrucao = resumo.promptInformações(infoModelo.Provedor, infoModelo.Modelo, perfilUsuario.Nome);
+            bool temPesquisa = chaveUsuario.Any(c => c.Provedor == "Tavily");
+            string instrucao = resumo.promptInformações(infoModelo.Provedor, infoModelo.Modelo, perfilUsuario.Nome, temPesquisa);
 
             if (config.ContextoConversa)
             {
@@ -273,10 +273,12 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
             if (resumoPasta != "")
                 resumoParaIA += $"[Resumo das outras conversas do usuário com este provedor] \n {resumoPasta}\n";
             if (resumoGeral != "")
-                resumoParaIA += $"[Resumo geral de todas as conversas, com todas as IAs]\n {resumoGeral} \n";
+                resumoParaIA += $"[Quem é o usuário: perfil feito pelo Hermes a partir de todas as conversas]\n {resumoGeral} \n";
             if (resumoParaIA != "")
                 instrucao += "\n\nMEMÓRIA (resumos que o próprio Hermes fez das conversas do usuário):\n" + resumoParaIA;
             httpContext.Response.Headers["X-Conversa-Id"] = conversaId.ToString();
+            bool semCredito = false;
+            bool limiteMinuto = false;
             do
             {
                 try
@@ -318,17 +320,26 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                 catch (Exception ex)
                 {
                     tentativas++;
-                    await Task.Delay(2000);
                     Console.WriteLine(ex.Message);
+
+                    // 402 = o provedor quer crédito: tentar de novo não resolve
+                    if (ex.Message.Contains("O provedor recusou (402)"))
+                        semCredito = true;
+                    // 429 = bateu o limite do provedor: repetir agora só gasta mais
+                    else if (ex.Message.Contains("O provedor recusou (429)"))
+                        limiteMinuto = true;
+                    else
+                        await Task.Delay(2000);
                 }
 
-            } while (tentativas <= 2 && resposta == "");
+            } while (tentativas <= 2 && resposta == "" && !semCredito && !limiteMinuto);
             if (resposta != "")
             {
                 string textoSalvo = dados.Imagem != null ? "🖼️ Imagem enviada\n\n" + dados.Mensagem : dados.Mensagem;
                 await conversa.SalvarMensagem(conversaId.Value, "user", textoSalvo);
 
-                await conversa.SalvarMensagem(conversaId.Value, "model", resposta);
+                string respostaSalva = openIA.Pesquisou ? "🔎 Pesquisou na internet\n\n" + resposta : resposta;
+                await conversa.SalvarMensagem(conversaId.Value, "model", respostaSalva);
 
                 foreach (var nome in resumo.PrioridadeResumo)
                 {
@@ -374,6 +385,12 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                 {
                     await conversa.DeletarConversa(conversaId.Value, email);
                 }
+                if (semCredito)
+                    return Results.BadRequest("O provedor recusou por falta de crédito. Esse modelo pode ser pago, ou o crédito da sua conta nesse provedor acabou. Escolha outro modelo ou confira o seu crédito no site do provedor.");
+
+                if (limiteMinuto)
+                    return Results.BadRequest("Você bateu o limite de uso desse provedor. Espere um minuto e tente de novo. Se continuar, o limite do dia pode ter acabado: escolha um modelo de outro provedor. Pra gastar menos, diminua as mensagens recentes ou desligue algum resumo nas [Configurações](configuracoes.html).");
+
                 return Results.BadRequest("A API deu problema ao retornar a mensagem, tente novamente mais tarde.");
 
             }
@@ -599,6 +616,7 @@ app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuar
         }
 
         var chaves = await chave.ObterChave(email);
+        bool algumFalhou = false;
 
         foreach (var item in chaves)
         {
@@ -608,12 +626,24 @@ app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuar
 
             if (Provedores.Nome == "Tavily")
             {
-                provedores.Add(Provedores); 
-                continue;                   
-            }
-            var modelos = await openAi.ListarModelos(Provedores.Endpoint, item.Chave);
-            if (modelos == null)
+                provedores.Add(Provedores);
                 continue;
+            }
+            List<string>? modelos = null;
+            try
+            {
+                modelos = await openAi.ListarModelos(Provedores.Endpoint, item.Chave);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[modelos do {Provedores.Nome}: {ex.Message}]");
+            }
+
+            if (modelos == null)
+            {
+                algumFalhou = true;
+                continue;
+            }
 
             List<string> modelosAceitos = new List<string>();
             foreach (var modelo in modelos)
@@ -628,7 +658,8 @@ app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuar
             var modelosProvedores = Provedores with { Modelos = modelosAceitos };
             provedores.Add(modelosProvedores);
         }
-        cache.Set("modelos:" + email, provedores, TimeSpan.FromHours(6));
+        // se algum provedor falhou, guarda por pouco tempo pra ele poder voltar logo
+        cache.Set("modelos:" + email, provedores, algumFalhou ? TimeSpan.FromMinutes(2) : TimeSpan.FromHours(6));
         return Results.Ok(new { provedores });
     }
     catch (Exception ex)
@@ -729,6 +760,25 @@ app.MapPost("/api/imagem", async (ClaimsPrincipal usuario, ChaveServices chave, 
 
 
         return Results.Ok(new { imagem });
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapDelete("/api/usuario/perfil/apagar", async (ClaimsPrincipal usuario, ConversaServices conversa) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+        bool ApagarConta = await conversa.ApagarConta(email);
+
+        if (ApagarConta)
+            return Results.Ok();
+        else
+            return Results.BadRequest("Ocorreu um erro ao apagar conta");
     }
     catch (Exception ex)
     {

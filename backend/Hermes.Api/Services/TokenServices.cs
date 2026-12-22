@@ -24,7 +24,7 @@ namespace Hermes.Api.Services
 
             var token = new JwtSecurityToken(
                 claims: new[] { claim },
-                expires: DateTime.UtcNow.AddHours(2),
+                expires: DateTime.UtcNow.AddDays(7),
                 signingCredentials: credenciais);
 
             return new JwtSecurityTokenHandler().WriteToken(token);

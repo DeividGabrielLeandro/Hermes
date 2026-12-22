@@ -2,8 +2,8 @@ const memoria = document.getElementById("memoria");
 const perfil = document.getElementById("perfil");
 const chaves = document.getElementById("chaves");
 const chavesAceitas = document.getElementById("chavesAceitas");
-const email = sessionStorage.getItem("email");
-const token = sessionStorage.getItem("token");
+const email = localStorage.getItem("email");
+const token = localStorage.getItem("token");
 let escolherFoto = document.getElementById("escolherFoto");
 let salvarPerfil = document.getElementById("salvarPerfil");
 let geral = document.getElementById("geral");
@@ -28,7 +28,8 @@ let nomeUsuario;
 let fotoEscolhida = null;
 
 function sessaoExpirou() {
-  sessionStorage.clear();
+  localStorage.removeItem("token");
+  localStorage.removeItem("email");
   window.location.href = "login.html";
 }
 
@@ -196,7 +197,9 @@ async function enviarChave(chaveAPI, email, provedor) {
     mensagemApi.textContent = "Chave salva com sucesso.";
     carregarChaves();
   } else if (resposta.status === 400) {
-    ((mensagemApi.textContent = await resposta.json()), "mensagemAPI");
+    mensagemApi.textContent = await resposta.json();
+  } else if (resposta.status === 500) {
+    mensagemApi.textContent = "Não deu pra salvar a chave. Tente de novo.";
   }
   if (resposta.status === 401) return sessaoExpirou();
 }
@@ -329,7 +332,7 @@ salvarChave.addEventListener("click", () => {
     return;
   }
 
-  mensagemApi.textContent = "Chave salva com sucesso.";
+  mensagemApi.textContent = "Salvando...";
   enviarChave(chave, email, selecionarProvedor.value);
 });
 
@@ -352,4 +355,47 @@ mascoteMarcado();
 
 mostrarMascote.addEventListener("change", () => {
   localStorage.setItem("mascote", mostrarMascote.checked);
+});
+
+const apagarConta = document.getElementById("apagarConta");
+const janelaApagarConta = document.getElementById("janelaApagarConta");
+const cancelarApagarConta = document.getElementById("cancelarApagarConta");
+const confirmarApagarConta = document.getElementById("confirmarApagarConta");
+const feedbackApagarConta = document.getElementById("feedbackApagarConta");
+
+async function apagarPerfil(email) {
+  const usuario = {
+    email: email,
+  };
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  const resposta = await fetch(API_URL + "/api/usuario/perfil/apagar", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + token,
+    },
+    body: jsonString,
+  });
+  if (resposta.status === 200) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+    window.location.href = "../index.html";
+  }
+  if (resposta.status === 400 || resposta.status === 500) {
+    feedbackApagarConta.textContent = "Não deu pra apagar a conta. Tente de novo.";
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+}
+
+apagarConta.addEventListener("click", (evento) => {
+  janelaApagarConta.showModal();
+});
+
+cancelarApagarConta.addEventListener("click", (evento) => {
+  janelaApagarConta.close();
+});
+
+confirmarApagarConta.addEventListener("click", async (evento) => {
+  apagarPerfil(email);
 });

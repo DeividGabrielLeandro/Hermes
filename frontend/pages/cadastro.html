@@ -48,7 +48,12 @@
                 <p id="form-erro" class="form-erro"></p>
             </div>
             
-            <button type="submit" class="btn btn-dourado">Criar conta</button>
+            <div class="aceite">
+                <input type="checkbox" id="aceitarTermos" required>
+                <label for="aceitarTermos">Li e concordo com os <a href="termos.html#termos" target="_blank" rel="noopener">termos de uso</a> e a <a href="termos.html#privacidade" target="_blank" rel="noopener">política de privacidade</a>.</label>
+            </div>
+
+            <button type="submit" id="criarConta" class="btn btn-dourado">Criar conta</button>
         </form>
 
         <p class="auth-alternativa">Já tem uma conta? <a href="login.html">Entrar</a></p>

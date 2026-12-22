@@ -16,6 +16,8 @@ namespace Hermes.Api.Provedores
 
     public class OpenAiServices
     {
+        public bool Pesquisou { get; private set; } = false;
+        public bool jaPesquisou { get; private set; } = false;
         private static readonly HttpClient http = new();
 
         private readonly ChaveServices cripto;
@@ -24,8 +26,6 @@ namespace Hermes.Api.Provedores
         {
             this.cripto = cripto;
         }
-
-
 
         public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string email, string? imagem = null)
         {
@@ -102,19 +102,21 @@ namespace Hermes.Api.Provedores
 
                             textoTodo += pedaco;
 
-                            if (!jaSoltou && !EhPesquisa && textoTodo.Length >= 10)   
+                            if (!jaSoltou && !EhPesquisa && textoTodo.Length >= 10)
                             {
-                                if (textoTodo.TrimStart().StartsWith("[PESQUISA]"))   
-                                    EhPesquisa = true;                                
+                                if (textoTodo.TrimStart().StartsWith("[PESQUISA]"))
+                                {
+                                    EhPesquisa = true;
+                                }
                                 else
                                 {
-                                    yield return textoTodo;                           
+                                    yield return textoTodo;
                                     jaSoltou = true;
                                 }
                             }
                             else if (jaSoltou && !string.IsNullOrEmpty(pedaco))
                             {
-                                yield return pedaco;                                  
+                                yield return pedaco;
                             }
                         }
                     }
@@ -122,11 +124,20 @@ namespace Hermes.Api.Provedores
 
                 linha = await leitor.ReadLineAsync();
             }
-            if (EhPesquisa)
+            if (!EhPesquisa && !jaSoltou && textoTodo != "")
+                yield return textoTodo;
+
+            if (EhPesquisa && !jaPesquisou)
             {
-                await foreach (var parte in ChamarPesquisa(textoTodo.Replace("[PESQUISA]", "").Trim(), email, endpoint, chave, modelo, mensagens, null))
+                jaPesquisou = true;
+                await foreach (var parte in ChamarPesquisa(textoTodo.Replace("[PESQUISA]", "").Trim(), email, endpoint, chave, modelo, mensagens, imagem))
                     yield return parte;
+                Pesquisou = true;
                 EhPesquisa = false;
+            }
+            else if (EhPesquisa)
+            {
+                yield return "Pesquisei, mas não consegui montar a resposta. Tente perguntar de outro jeito.";
             }
         }
         public async Task<List<string>?> ListarModelos(string endpoint, string chave)
@@ -223,7 +234,26 @@ namespace Hermes.Api.Provedores
 
             response.EnsureSuccessStatusCode();
 
-            return await response.Content.ReadAsStringAsync();
+            string jsonResposta = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(jsonResposta);
+
+            string texto = "";
+            foreach (var item in doc.RootElement.GetProperty("results").EnumerateArray())
+            {
+                string titulo = item.GetProperty("title").GetString() ?? "";
+                string url = item.GetProperty("url").GetString() ?? "";
+                string trecho = item.GetProperty("content").GetString() ?? "";
+
+                if (trecho.Length > 800)
+                    trecho = trecho.Substring(0, 800) + "...";
+
+                texto += $"{titulo}\n{url}\n{trecho}\n\n";
+            }
+
+            if (texto == "")
+                return "A pesquisa não encontrou nenhum resultado.";
+
+            return texto;
         }
         public async IAsyncEnumerable<string> ChamarPesquisa(string busca, string email, string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string? imagem = null)
         {
@@ -237,9 +267,10 @@ namespace Hermes.Api.Provedores
             var resposta = await Pesquisar(busca, chaves.Chave, provedor.Endpoint);
             if (resposta != "")
             {
-                mensagens.Add(new MensagemResumo("system", "Resultado da pesquisa na internet:\n" + resposta, null));
+                // entra antes da mensagem do usuário, porque o Enviar coloca a foto na última da lista
+                mensagens.Insert(mensagens.Count - 1, new MensagemResumo("system", "Resultado da pesquisa na internet:\n" + resposta, null));
 
-                await foreach (var parte in Enviar(endpoint, chave, modelo, mensagens, email, null))
+                await foreach (var parte in Enviar(endpoint, chave, modelo, mensagens, email, imagem))
                     yield return parte;
             }
         }

@@ -1180,3 +1180,156 @@ label[for="novaChave"] {
     display: none;
   }
 }
+
+/* =========================================================
+   Links dos termos e da privacidade, no pé da barra lateral
+   ========================================================= */
+.documentos {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding: 16px 16px 0;
+}
+
+.documentos a {
+  padding: 6px 0;
+  color: var(--texto-2);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.documentos a:hover {
+  color: var(--dourado-texto);
+  text-decoration: underline;
+}
+
+.documentos a:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .documentos {
+    flex-basis: 100%;
+    flex-direction: row;
+    gap: 20px;
+    margin-top: 6px;
+    padding: 0 14px;
+  }
+}
+
+/* =========================================================
+   Apagar conta: cartão no fim do Perfil e janela de confirmação
+   ========================================================= */
+.cartaoApagar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.cartaoApagar p {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.botaoApagarConta,
+.acoesApagarConta button {
+  flex-shrink: 0;
+  height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.botaoApagarConta {
+  border-color: #c0564a;
+  color: color-mix(in srgb, #c0564a 75%, var(--texto));
+}
+
+.botaoApagarConta:hover {
+  background: rgba(192, 86, 74, 0.14);
+}
+
+.janelaApagarConta {
+  width: min(440px, calc(100% - 32px));
+  padding: 26px;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.janelaApagarConta::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.janelaApagarConta h2 {
+  font-size: 22px;
+}
+
+.janelaApagarConta p {
+  margin: 12px 0 0;
+  color: var(--texto-2);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+/* Mensagem de erro: só ocupa espaço quando o JS escreve nela */
+.janelaApagarConta #feedbackApagarConta {
+  color: color-mix(in srgb, #c0564a 75%, var(--texto));
+}
+
+#feedbackApagarConta:empty {
+  display: none;
+}
+
+.acoesApagarConta {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.acoesApagarConta button:hover {
+  border-color: var(--dourado);
+}
+
+.acoesApagarConta #confirmarApagarConta {
+  border-color: #a8402f;
+  background: #a8402f;
+  color: #ffffff;
+}
+
+.acoesApagarConta #confirmarApagarConta:hover {
+  border-color: #8f3325;
+  background: #8f3325;
+}
+
+.acoesApagarConta button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.botaoApagarConta:focus-visible,
+.acoesApagarConta button:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .cartaoApagar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

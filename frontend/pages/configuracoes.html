@@ -27,6 +27,10 @@
         <button id="chavesAceitas">Chaves aceitas</button>
         <p>Como conseguir suas chaves</p>
       </div>
+      <nav class="documentos" aria-label="Documentos">
+        <a href="termos.html#termos">Termos de uso</a>
+        <a href="termos.html#privacidade">Política de privacidade</a>
+      </nav>
     </div>
 
     <div class="Principal">
@@ -61,6 +65,14 @@
               <small>Um bonequinho do Hermes anda pela tela enquanto você conversa, e dá pra pegar e soltar ele. Fica salvo só neste navegador.</small>
             </span>
           </label>
+        </section>
+
+        <section class="cartao cartaoApagar">
+          <div>
+            <h3>Apagar conta</h3>
+            <p>Apaga a sua conta e tudo que está nela. Não dá pra desfazer.</p>
+          </div>
+          <button type="button" id="apagarConta" class="botaoApagarConta">Apagar conta</button>
         </section>
       </div>
 
@@ -417,6 +429,18 @@
         </p>
       </div>
     </div>
+
+    <dialog id="janelaApagarConta" class="janelaApagarConta" aria-labelledby="tituloApagarConta">
+      <h2 id="tituloApagarConta">Apagar sua conta?</h2>
+      <p>
+        Suas conversas, chaves de API, resumos da memória e seu perfil serão apagados. Isso não pode ser desfeito.
+      </p>
+      <p id="feedbackApagarConta" role="alert"></p>
+      <div class="acoesApagarConta">
+        <button type="button" id="cancelarApagarConta">Cancelar</button>
+        <button type="button" id="confirmarApagarConta">Apagar conta</button>
+      </div>
+    </dialog>
 
     <script src="../js/config.js"></script>
     <script src="../js/script.js"></script>

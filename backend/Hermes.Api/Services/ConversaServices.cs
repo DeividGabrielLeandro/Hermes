@@ -281,5 +281,17 @@ namespace Hermes.Api.Services
 
             return null!;
         }
+
+        public async Task<bool> ApagarConta(string email)
+        {
+            await using var conn = await banco.OpenConnectionAsync();
+
+            var sql = "DELETE FROM usuarios WHERE email = @email";
+            await using var comando = new NpgsqlCommand(sql, conn);
+            comando.Parameters.AddWithValue("email", email);
+
+            int linhas = await comando.ExecuteNonQueryAsync(); 
+            return linhas > 0;
+        }
     }
 }

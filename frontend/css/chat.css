@@ -3103,3 +3103,328 @@
 .Principal.modoImagem #anexarImagem {
   display: none;
 }
+
+/* =========================================================
+   Hermes pensando: três pontinhos pulando e as frases trocando devagar.
+   Aparece enquanto a última mensagem é a do usuário (só CSS, sem JS).
+   Pra mudar uma frase, troque ela nos três lugares do @keyframes frases-pensando.
+   ========================================================= */
+#mensagens:has(> .mensagemUsuario:last-child)::after {
+  content: "Pensando";
+  padding: 10px 18px 10px 44px;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle, var(--dourado) 3px, transparent 3.5px) 4px 50% / 8px 8px no-repeat,
+    radial-gradient(circle, var(--dourado) 3px, transparent 3.5px) 15px 50% / 8px 8px no-repeat,
+    radial-gradient(circle, var(--dourado) 3px, transparent 3.5px) 26px 50% / 8px 8px no-repeat;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  animation:
+    pontinhos-pulando 1.4s infinite ease-in-out,
+    frases-pensando 36s infinite ease-in-out;
+}
+
+/* Um pontinho sobe de cada vez */
+@keyframes pontinhos-pulando {
+  0%, 60%, 100% {
+    background-position: 4px 50%, 15px 50%, 26px 50%;
+  }
+  15% {
+    background-position: 4px 25%, 15px 50%, 26px 50%;
+  }
+  30% {
+    background-position: 4px 50%, 15px 25%, 26px 50%;
+  }
+  45% {
+    background-position: 4px 50%, 15px 50%, 26px 25%;
+  }
+}
+
+/* Cada frase entra subindo, fica parada e sai subindo. A troca acontece com o texto invisível */
+@keyframes frases-pensando {
+  0% {
+    content: "Pensando";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  1.2%, 8.8% {
+    content: "Pensando";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  9.99% {
+    content: "Pensando";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  10% {
+    content: "Matutando";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  11.2%, 18.8% {
+    content: "Matutando";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  19.99% {
+    content: "Matutando";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  20% {
+    content: "Juntando as ideias";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  21.2%, 28.8% {
+    content: "Juntando as ideias";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  29.99% {
+    content: "Juntando as ideias";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  30% {
+    content: "Consultando o Olimpo";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  31.2%, 38.8% {
+    content: "Consultando o Olimpo";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  39.99% {
+    content: "Consultando o Olimpo";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  40% {
+    content: "Procurando as palavras certas";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  41.2%, 48.8% {
+    content: "Procurando as palavras certas";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  49.99% {
+    content: "Procurando as palavras certas";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  50% {
+    content: "Ligando os pontos";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  51.2%, 58.8% {
+    content: "Ligando os pontos";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  59.99% {
+    content: "Ligando os pontos";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  60% {
+    content: "Calçando as sandálias aladas";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  61.2%, 68.8% {
+    content: "Calçando as sandálias aladas";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  69.99% {
+    content: "Calçando as sandálias aladas";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  70% {
+    content: "Organizando o raciocínio";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  71.2%, 78.8% {
+    content: "Organizando o raciocínio";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  79.99% {
+    content: "Organizando o raciocínio";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  80% {
+    content: "Dando uma última olhada";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  81.2%, 88.8% {
+    content: "Dando uma última olhada";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  89.99% {
+    content: "Dando uma última olhada";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+  90% {
+    content: "Escrevendo a mensagem";
+    padding-block: 15px 5px;
+    color: transparent;
+  }
+  91.2%, 98.8% {
+    content: "Escrevendo a mensagem";
+    padding-block: 10px;
+    color: var(--texto-2);
+  }
+  100% {
+    content: "Escrevendo a mensagem";
+    padding-block: 5px 15px;
+    color: transparent;
+  }
+}
+
+/* No gerador de imagens */
+.Principal.modoImagem #mensagens:has(> .mensagemUsuario:last-child)::after {
+  content: "Criando a imagem";
+  animation: pontinhos-pulando 1.4s infinite ease-in-out;
+}
+
+/* =========================================================
+   Etiqueta em cima da mensagem: "Pesquisou" (IA) e "Foto anexada" (usuário).
+   O JS cria <span class="etiqueta pesquisou"> ou <span class="etiqueta fotoAnexada">
+   como primeiro elemento da mensagem.
+   ========================================================= */
+.etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  border: 1px solid color-mix(in srgb, var(--dourado) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dourado) 8%, transparent);
+  color: var(--dourado-texto);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.etiqueta::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask: var(--icone-etiqueta) center / contain no-repeat;
+  mask: var(--icone-etiqueta) center / contain no-repeat;
+}
+
+/* Globo */
+.etiqueta.pesquisou {
+  --icone-etiqueta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9s.8-6 3.8-9z'/%3E%3C/svg%3E");
+  margin: 2px 0 10px;
+}
+
+/* Foto: fica pra fora do balão, em cima dele */
+.etiqueta.fotoAnexada {
+  --icone-etiqueta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Ccircle cx='8.5' cy='9.5' r='1.5'/%3E%3Cpath d='M4 18l5-5 4 4 3-3 4 4'/%3E%3C/svg%3E");
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+}
+
+.mensagemUsuario:has(> .fotoAnexada) {
+  position: relative;
+  margin-top: 30px;
+}
+
+/* =========================================================
+   Botões da mensagem: os dois quadradinhos ficam embaixo do balão do usuário,
+   da direita pra esquerda: primeiro o "...", depois o copiar.
+   ========================================================= */
+.mensagemUsuario .botaoOpcoes,
+.botaoCopiar {
+  height: 28px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto-2);
+}
+
+.botaoCopiar {
+  width: max-content;
+  padding: 0 10px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.mensagemUsuario .botaoOpcoes {
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1;
+  width: 32px;
+  margin: 0;
+  transform: none;
+}
+
+.mensagemUsuario .botaoCopiar {
+  top: calc(100% + 6px);
+  right: 38px;
+  z-index: 1;
+  margin: 0;
+}
+
+/* Espaço dos botões embaixo do balão, pra não encostar na resposta */
+.mensagemUsuario {
+  margin-bottom: 26px;
+}
+
+/* Liga o balão aos botões: o mouse passa de um pro outro sem eles sumirem */
+.mensagemUsuario::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: max(100%, 150px);
+  height: 36px;
+}
+
+:is(.mensagemUsuario .botaoOpcoes, .botaoCopiar):hover {
+  border-color: var(--dourado);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+/* O último parágrafo não deixa mais um vazio embaixo do texto */
+:is(.mensagemUsuario, .mensagemAPI) > :has(+ :is(.botaoOpcoes, .botaoCopiar)):not(button) {
+  margin-bottom: 0;
+}
+
+/* O "..." fica no canto direito, então o menu abre pra esquerda dele */
+#menuMensagem {
+  width: max-content;
+  translate: calc(-100% + 32px) 0;
+}
+
+/* Resposta curta ("oi"): o nome HERMES fica sempre numa linha só */
+.mensagemAPI::after {
+  white-space: nowrap;
+}

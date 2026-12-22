@@ -22,8 +22,8 @@ async function enviarJSON(email, senha) {
   }
   else if (resposta.status === 200) {
     const dados = await resposta.json()
-    sessionStorage.setItem("token", dados.token)
-    sessionStorage.setItem("email", email);
+    localStorage.setItem("token", dados.token)
+    localStorage.setItem("email", email);
     window.location.href = "chat.html";
   }
 }

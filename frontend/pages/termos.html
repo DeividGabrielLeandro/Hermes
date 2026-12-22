@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Termos de uso e privacidade · HERMES</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/termos.css" />
+  </head>
+  <body class="pagina-termos">
+    <header class="topo-termos">
+      <a href="../index.html" id="identidade_hermes">HERMES</a>
+      <div class="topo-acoes">
+        <button id="tema_pagina" class="btn-tema">Tema</button>
+      </div>
+    </header>
+
+    <div class="corpo-termos">
+      <nav class="indice" aria-label="Nesta página">
+        <a class="indice-parte" href="#termos">Termos de uso</a>
+        <a href="#o-que-e">O que é o Hermes</a>
+        <a href="#conta">Sua conta</a>
+        <a href="#suas-chaves">Suas chaves de API</a>
+        <a href="#nao-pode">O que não pode</a>
+        <a href="#respostas">As respostas da IA</a>
+        <a href="#garantia">Sem garantia</a>
+        <a class="indice-parte" href="#privacidade">Política de privacidade</a>
+        <a href="#guardado">O que fica guardado</a>
+        <a href="#protecao">Como é protegido</a>
+        <a href="#quem-recebe">Quem recebe seus dados</a>
+        <a href="#memoria">A memória</a>
+        <a href="#navegador">No seu navegador</a>
+        <a href="#apagar">Como apagar</a>
+      </nav>
+
+      <main>
+        <article id="termos">
+          <h1>Termos de uso</h1>
+          <p class="atualizado">Atualizado em 21 de dezembro de 2026</p>
+          <p class="abertura">
+            As regras para usar o Hermes. Ao criar uma conta, você concorda com elas e com a
+            <a href="#privacidade">política de privacidade</a>.
+          </p>
+
+          <section id="o-que-e">
+            <h2>O que é o Hermes</h2>
+            <p>
+              O Hermes é um site grátis que reúne várias IAs num lugar só. Ele é um projeto de portfólio, criado e
+              mantido por Deivid Gabriel, e faz parte da Hyerofania. As IAs não são do Hermes: quem responde são os
+              provedores, como Groq, Gemini e OpenRouter.
+            </p>
+          </section>
+
+          <section id="conta">
+            <h2>Sua conta</h2>
+            <p>
+              Use um email seu, porque é por ele que você confirma a conta e troca a senha. Guarde bem a senha: o que for
+              feito na sua conta é responsabilidade sua.
+            </p>
+          </section>
+
+          <section id="suas-chaves">
+            <h2>Suas chaves de API</h2>
+            <p>Para conversar, você cadastra as suas próprias chaves. Isso quer dizer que:</p>
+            <ul>
+              <li>o uso conta nos limites da sua conta em cada provedor;</li>
+              <li>se você usar um modelo pago, quem cobra é o provedor, e a cobrança vai para você;</li>
+              <li>o título das conversas e os resumos da memória também usam as suas chaves;</li>
+              <li>valem também as regras de cada provedor, incluindo a idade mínima.</li>
+            </ul>
+            <p>Cadastre só chaves que são suas ou que você tem permissão para usar.</p>
+          </section>
+
+          <section id="nao-pode">
+            <h2>O que não pode</h2>
+            <ul>
+              <li>usar o Hermes para algo ilegal ou para prejudicar outras pessoas;</li>
+              <li>tentar entrar na conta de alguém ou pegar as chaves dos outros;</li>
+              <li>atacar, sobrecarregar ou tentar derrubar o site.</li>
+            </ul>
+            <p>
+              Quem fizer isso pode ter a conta apagada. Se você achar uma falha de segurança, avise pelo
+              <a href="https://github.com/DeividGabrielLeandro" target="_blank" rel="noopener">GitHub</a>.
+            </p>
+          </section>
+
+          <section id="respostas">
+            <h2>As respostas da IA</h2>
+            <p>
+              As IAs erram, inventam e às vezes parecem ter certeza do que está errado. Confira o que for importante,
+              principalmente sobre saúde, dinheiro e leis. O que você faz com as respostas e com as imagens geradas é
+              decisão sua.
+            </p>
+          </section>
+
+          <section id="garantia">
+            <h2>Sem garantia</h2>
+            <p>
+              O Hermes pode sair do ar, perder dados, mudar ou acabar, e um provedor pode parar de funcionar sem aviso.
+              Guarde uma cópia do que você não pode perder. Se estes termos mudarem, a data no começo da página muda junto.
+            </p>
+          </section>
+        </article>
+
+        <article id="privacidade">
+          <h1>Política de privacidade</h1>
+          <p class="atualizado">Atualizado em 21 de dezembro de 2026</p>
+          <p class="abertura">
+            O que o Hermes guarda, como protege e para quem manda. O Hermes não vende seus dados e não mostra anúncios.
+          </p>
+
+          <section id="guardado">
+            <h2>O que fica guardado</h2>
+            <div class="tabela">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Dado</th>
+                    <th scope="col">Como fica no banco</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Senha</td><td>Só o hash (BCrypt). Não dá para ler a senha de volta.</td></tr>
+                  <tr><td>Chaves de API</td><td>Criptografadas. O final de cada chave fica visível, para identificar qual é.</td></tr>
+                  <tr><td>Mensagens e títulos das conversas</td><td>Criptografados</td></tr>
+                  <tr><td>Resumos da memória</td><td>Criptografados</td></tr>
+                  <tr><td>Nome, email e foto de perfil</td><td>Sem criptografia</td></tr>
+                  <tr><td>Provedor e modelo de cada conversa, datas e configurações</td><td>Sem criptografia</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Áudios gravados, imagens que você anexa e imagens geradas não são salvos pelo Hermes. Da imagem anexada, fica
+              só um aviso na conversa de que ela foi enviada.
+            </p>
+          </section>
+
+          <section id="protecao">
+            <h2>Como é protegido</h2>
+            <p>
+              A criptografia usada é a AES-256-GCM. Ela protege os dados se alguém copiar o banco, mas não é de ponta a
+              ponta: o servidor do Hermes precisa abrir as mensagens e a chave para mandar a sua pergunta à IA.
+            </p>
+            <p>
+              O código é aberto. Se quiser conferir como isso é feito, veja o
+              <a href="https://github.com/DeividGabrielLeandro/Hermes" target="_blank" rel="noopener">repositório do Hermes no GitHub</a>.
+            </p>
+          </section>
+
+          <section id="quem-recebe">
+            <h2>Quem recebe seus dados</h2>
+            <p>Para funcionar, o Hermes manda partes do que você escreve para outros serviços:</p>
+            <ul>
+              <li><strong>O provedor do modelo escolhido</strong> recebe sua mensagem, as mensagens recentes da conversa, seu nome e os resumos da memória que estiverem ligados.</li>
+              <li><strong>Outros provedores com chave cadastrada</strong> podem receber suas mensagens para criar títulos e resumos, mesmo que você não tenha escolhido eles na conversa.</li>
+              <li><strong>Gemini, Groq ou Pollinations</strong> recebem a imagem anexada e a conversa, para ler a imagem.</li>
+              <li><strong>Pollinations</strong> recebe a descrição das imagens que você pede para gerar.</li>
+              <li><strong>Groq</strong> recebe o áudio, para transcrever.</li>
+              <li><strong>Tavily</strong> recebe o que a IA pesquisar na internet.</li>
+              <li><strong>Brevo</strong> recebe seu email, para mandar os códigos de confirmação.</li>
+              <li><strong>Neon, Render e Cloudflare</strong> hospedam o banco, o servidor e o site.</li>
+              <li><strong>Google Fonts e jsDelivr</strong> entregam as fontes e parte do código das páginas, e por isso veem o seu endereço IP.</li>
+            </ul>
+            <p class="destaque">
+              Alguns provedores, principalmente nos planos grátis, podem usar o que recebem para treinar ou melhorar os
+              modelos deles. O Hermes não controla isso. Não mande senhas, documentos nem segredos, e leia a política de
+              cada provedor.
+            </p>
+          </section>
+
+          <section id="memoria">
+            <h2>A memória</h2>
+            <p>
+              Para lembrar do que vocês já conversaram, o Hermes pede a uma IA que resuma as suas conversas. São três
+              resumos: o da conversa, o das conversas com cada provedor e o geral, que é um perfil com o que você contou
+              sobre você. O geral começa desligado. Você liga e desliga cada um em Configurações, na aba Memória.
+            </p>
+          </section>
+
+          <section id="navegador">
+            <h2>No seu navegador</h2>
+            <p>
+              O login fica salvo no navegador por até 7 dias, junto com seu email, seus modelos favoritos, o tema e a opção
+              do mascote. Em um computador que não é seu, clique em Sair quando terminar.
+            </p>
+          </section>
+
+          <section id="apagar">
+            <h2>Como apagar</h2>
+            <ul>
+              <li><strong>Uma mensagem ou conversa:</strong> pelo menu de três pontinhos, no chat.</li>
+              <li><strong>A conta inteira:</strong> em Configurações, na aba Perfil. Isso apaga também as conversas, as chaves e os resumos.</li>
+            </ul>
+            <p>
+              O que já foi mandado para um provedor segue as regras dele, e o Hermes não consegue apagar de lá. Se tiver
+              dúvidas ou quiser saber quais dados seus estão guardados, fale com o
+              <a href="https://github.com/DeividGabrielLeandro" target="_blank" rel="noopener">Deivid Gabriel no GitHub</a>.
+            </p>
+          </section>
+        </article>
+      </main>
+    </div>
+
+    <script src="../js/script.js"></script>
+  </body>
+</html>

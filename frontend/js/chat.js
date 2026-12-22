@@ -11,12 +11,13 @@ const mensagem = document.getElementById("mensagem");
 const painel = document.getElementById("mensagens");
 const principal = document.querySelector(".Principal");
 const titulo = document.getElementById("tituloConversa");
-const email = sessionStorage.getItem("email");
-const token = sessionStorage.getItem("token");
+const email = localStorage.getItem("email");
+const token = localStorage.getItem("token");
 let idConversa = null;
 
 function sessaoExpirou() {
-  sessionStorage.clear();
+  localStorage.removeItem("token");
+  localStorage.removeItem("email");
   window.location.href = "login.html";
 }
 
@@ -90,6 +91,7 @@ async function carregarHistorico(email) {
       }
 
       botao.addEventListener("click", () => {
+        if (mensagemEditando) cancelarEdicao.click();
         principal.classList.remove("modoImagem");
         modoImagem = false;
         mensagem.placeholder = "Escreva uma mensagem para o Hermes...";
@@ -184,6 +186,7 @@ function tirarDestaque() {
 
 novaConversa.addEventListener("click", (evento) => {
   evento.preventDefault();
+  if (mensagemEditando) cancelarEdicao.click();
   principal.classList.remove("modoImagem");
   modoImagem = false;
   mensagem.placeholder = "Escreva uma mensagem para o Hermes...";
@@ -303,7 +306,8 @@ async function buscarNome(email) {
 buscarNome(email);
 
 document.getElementById("sair").addEventListener("click", () => {
-  sessionStorage.clear();
+  localStorage.removeItem("token");
+  localStorage.removeItem("email");
   window.location.href = "login.html";
 });
 
@@ -313,12 +317,28 @@ document.getElementById("sair").addEventListener("click", () => {
 const enviar = document.getElementById("enviar");
 
 function mostrarMensagem(texto, classe, mensagemID) {
+  // o banco guarda esse começo no texto; aqui ele sai do texto e vira a etiqueta em cima da mensagem
+  let etiqueta = null;
+
+  if (classe === "mensagemAPI" && texto.startsWith("🔎 Pesquisou na internet")) {
+    texto = texto.replace("🔎 Pesquisou na internet", "").trim();
+    etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta pesquisou";
+    etiqueta.textContent = "Pesquisou";
+  } else if (classe === "mensagemUsuario" && texto.startsWith("🖼️ Imagem enviada")) {
+    texto = texto.replace("🖼️ Imagem enviada", "").trim();
+    etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta fotoAnexada";
+    etiqueta.textContent = "Foto anexada";
+  }
+
   const Mensagem = document.createElement("p");
   Mensagem.innerHTML = DOMPurify.sanitize(marked.parse(texto));
   for (const bloco of Mensagem.querySelectorAll("pre code")) {
     hljs.highlightElement(bloco);
   }
   Mensagem.className = classe;
+  if (etiqueta) Mensagem.prepend(etiqueta);
   painel.appendChild(Mensagem);
   painel.scrollTop = painel.scrollHeight;
 
@@ -376,15 +396,29 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
 
   const jsonString = JSON.stringify(usuario, null, 2);
 
-  const resposta = await fetch(API_URL + "/api/auth/chat-bot", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
-    },
-    body: jsonString,
-  });
-  enviar.disabled = false;
+  let resposta;
+  try {
+    resposta = await fetch(API_URL + "/api/auth/chat-bot", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: jsonString,
+    });
+  } catch (erro) {
+    // sem internet ou servidor acordando: avisa e devolve a mensagem pro campo
+    if (idConversa === conversaDeOrigem) {
+      mostrarMensagem(
+        "Não consegui falar com o servidor. Ele pode estar acordando: espere um minuto e envie de novo.",
+        "mensagemAPI",
+      );
+      mensagem.value = textoMensagem;
+    }
+    return;
+  } finally {
+    enviar.disabled = false;
+  }
 
   if (resposta.status === 200) {
     const novoId = Number(resposta.headers.get("X-Conversa-Id"));
@@ -413,12 +447,14 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
         painel.scrollTop = painel.scrollHeight;
       }
     }
-    document.getElementById("provedorApi").textContent = modelo;
-
+    if (conversaDeOrigem === null && idConversa === null) {
+      document.getElementById("provedorApi").textContent = modelo;
+    }
     if (idConversa === conversaDeOrigem) {
       idConversa = novoId;
       await carregarConversa(idConversa, email);
     }
+
     carregarHistorico(email);
   } else if (resposta.status === 400) {
     mostrarMensagem(await resposta.json(), "mensagemAPI");
@@ -441,11 +477,15 @@ mensagem.addEventListener("keydown", (evento) => {
 enviar.addEventListener("click", async (evento) => {
   evento.preventDefault();
   if (mensagemEditando === true) {
+    if (!mensagem.value.trim()) {
+      return;
+    }
     const deuCerto = await acaoMensagem(email, mensagemDoMenu);
     if (!deuCerto) {
       return;
     }
-    await carregarConversa(idConversa, email);
+    barraEditando.hidden = true; 
+    mensagemEditando = null;
   }
 
   if (modoImagem === true) {
@@ -453,14 +493,33 @@ enviar.addEventListener("click", async (evento) => {
     if (!texto) return;
     mensagem.value = "";
     mostrarMensagem(texto, "mensagemUsuario");
-    await criarImagem(texto);
+    const deuCerto = await criarImagem(texto);
+
+    if (!deuCerto && modoImagem) {
+      mostrarMensagem(
+        listaProvedores.includes("Pollinations")
+          ? "Não deu pra criar a imagem agora. Espere um pouco e tente de novo, ou mude a descrição."
+          : "Pra gerar imagens, cadastre uma chave grátis do Pollinations na aba Chaves das [Configurações](configuracoes.html).",
+        "mensagemAPI",
+      );
+      mensagem.value = texto;
+    }
     return;
   }
 
   const texto = mensagem.value.trim();
   if (!texto) return;
   mensagem.value = "";
-  mostrarMensagem(texto, "mensagemUsuario");
+  mostrarMensagem(fotoEscolhida ? "🖼️ Imagem enviada\n\n" + texto : texto, "mensagemUsuario");
+
+  if (!listaModelos.value) {
+    mostrarMensagem(
+      "Pra conversar, cadastre pelo menos uma chave de API nas [Configurações](configuracoes.html).",
+      "mensagemAPI",
+    );
+    return;
+  }
+
   enviarJSON(texto, email, listaModelos.value, fotoEscolhida);
 
   fotoEscolhida = null;
@@ -645,7 +704,7 @@ function verModelosFav() {
 
 function atualizarEstrela() {
   const opcao = listaModelos.selectedOptions[0];
-  if (!opcao) return; 
+  if (!opcao) return;
   const favorito = opcao.dataset.provedor + " | " + opcao.value;
 
   if (favoritos.includes(favorito)) {
@@ -693,7 +752,7 @@ listaModelos.addEventListener("change", atualizarEstrela);
 // ============================================================
 const barraEnviar = document.querySelector(".enviarMensagem");
 const gravador = document.getElementById("gravador");
-let permissaoMicrofone = null;
+let audioStream;
 let mediaRecorder;
 let audioChunks = [];
 let audioBlob;
@@ -712,25 +771,10 @@ async function transcreverAudio(audio) {
   });
   if (resposta.status === 200) {
     const dados = await resposta.json();
-    mensagem.value = dados.audioTranscrito;
+    if (mensagem.value !== "") mensagem.value += " ";
+    mensagem.value += dados.audioTranscrito;
   }
   if (resposta.status === 401) return sessaoExpirou();
-}
-
-async function pedirPermissao() {
-  try {
-    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-
-    permissaoMicrofone = true;
-  } catch (err) {
-    if (err.name === "NotAllowedError") {
-      alert("Você bloqueou o acesso ao microfone. Para transcrever áudio, permita a gravação.");
-    } else if (err.name === "NotFoundError") {
-      alert("Nenhum microfone encontrado. Conecte um dispositivo.");
-    } else {
-      alert("Erro ao acessar o microfone: " + err.message);
-    }
-  }
 }
 
 async function comecarGravar() {
@@ -756,17 +800,24 @@ async function comecarGravar() {
 
     audioGravando = true;
   } catch (err) {
-    console.error("Não foi possível acessar o microfone:", err);
-    alert("Permissão negada ou microfone não encontrado.");
+    if (err.name === "NotAllowedError") {
+      alert("Você bloqueou o acesso ao microfone. Para transcrever áudio, permita a gravação.");
+    } else if (err.name === "NotFoundError") {
+      alert("Nenhum microfone encontrado. Conecte um dispositivo.");
+    } else {
+      alert("Erro ao acessar o microfone: " + err.message);
+    }
   }
 }
 
 gravador.addEventListener("click", async (evento) => {
   if (!listaProvedores.includes("Groq")) {
-    alert("Para transcrever áudio, você precisa inserir a sua chave de API do provedor Groq.");
+    mostrarMensagem(
+      "Pra transcrever áudio, você precisa de uma chave grátis do Groq. Pega em [console.groq.com/keys](https://console.groq.com/keys) e cola na aba Chaves das [Configurações](configuracoes.html).",
+      "mensagemAPI",
+    );
     return;
   }
-  pedirPermissao();
   if (audioGravando) {
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
       barraEnviar.classList.remove("gravando");
@@ -775,9 +826,15 @@ gravador.addEventListener("click", async (evento) => {
     audioGravando = false;
     gravador.textContent = "🎙️";
   } else if (!audioGravando) {
-    gravador.textContent = "🛑";
-    barraEnviar.classList.add("gravando");
-    comecarGravar();
+    // o microfone abre uma vez só; a barra só muda se ele abriu de verdade
+    gravador.disabled = true;
+    await comecarGravar();
+    gravador.disabled = false;
+
+    if (audioGravando) {
+      gravador.textContent = "🛑";
+      barraEnviar.classList.add("gravando");
+    }
   }
 });
 
@@ -793,14 +850,19 @@ async function criarImagem(prompt) {
   };
   const jsonString = JSON.stringify(usuario, null, 2);
 
-  const resposta = await fetch(API_URL + "/api/imagem", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
-    },
-    body: jsonString,
-  });
+  let resposta;
+  try {
+    resposta = await fetch(API_URL + "/api/imagem", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: jsonString,
+    });
+  } catch (erro) {
+    return false; // sem internet ou servidor acordando
+  }
   if (resposta.status === 200) {
     const dados = await resposta.json();
     const caixaImagem = document.createElement("div");
@@ -821,17 +883,28 @@ async function criarImagem(prompt) {
     return true;
   }
   if (resposta.status === 401) return sessaoExpirou();
-  return false; // 400 ou 500: quem chamou decide como avisar
+  if (mensagemEditando) cancelarEdicao.click();
+  return false;
 }
 
 geradorImagem.addEventListener("click", (evento) => {
   evento.preventDefault();
+
   idConversa = null;
   painel.innerHTML = "";
   titulo.textContent = "Gerador de imagem";
   principal.classList.add("modoImagem");
   mensagem.placeholder = "Descreva a imagem que você quer criar...";
   tirarDestaque();
+
+  const temProvedor = listaProvedores.includes("Pollinations");
+
+  if (!temProvedor) {
+    mostrarMensagem(
+      "Pra gerar imagens, você precisa de uma chave grátis do Pollinations. Pega em [enter.pollinations.ai](https://enter.pollinations.ai) e cola na aba Chaves das [Configurações](configuracoes.html).",
+      "mensagemAPI",
+    );
+  }
 
   modoImagem = true;
 });
@@ -865,6 +938,16 @@ function prepararFoto(arquivo) {
 }
 
 anexarImagem.addEventListener("click", () => {
+  const provedores = ["Gemini", "Groq", "Pollinations"];
+  const temProvedor = provedores.some((p) => listaProvedores.includes(p));
+
+  if (!temProvedor) {
+    mostrarMensagem(
+      "Pra ler imagens, cadastre uma chave do Gemini, Groq ou Pollinations na aba Chaves das [Configurações](configuracoes.html).",
+      "mensagemAPI",
+    );
+    return;
+  }
   escolherFoto.click();
 });
 
