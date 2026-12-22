@@ -184,7 +184,7 @@ namespace Hermes.Api.Provedores
         public async Task<string> GerarImagem(string chave, string modelo, string prompt)
         {
             string texto = Uri.EscapeDataString(prompt);
-            string endereco = "https://gen.pollinations.ai/image/" + texto + "?model=" + Uri.EscapeDataString(modelo);
+            string endereco = "https://gen.pollinations.ai/image/" + texto + "?model=" + Uri.EscapeDataString(modelo) + "&safe=nsfw&seed=" + Random.Shared.Next();
 
             var requisicao = new HttpRequestMessage(HttpMethod.Get, endereco);
             requisicao.Headers.Authorization = new AuthenticationHeaderValue("Bearer", chave);
