@@ -10,6 +10,7 @@
   <body>
     <div class="BarraLateral">
       <a href="../pages/chat.html" id="voltar">Voltar</a>
+      <button id="tema_pagina" type="button" class="btn-tema">Tema</button>
       <h1>Configurações</h1>
       <div class="perfil">
         <button id="perfil">Perfil</button>
@@ -108,10 +109,10 @@
           <label class="opcao">
             <input type="checkbox" id="geral" name="geral" value="1" />
             <span class="textoOpcao">
-              <strong>Contexto geral</strong>
+              <strong>O que a IA sabe sobre você</strong>
               <small>
-                Lembra do que você falou em todas as conversas, com qualquer IA. É o que mais gasta da sua chave, por
-                isso começa desligado. Atualiza nos mesmos horários.
+                Guarda quem você é, seus projetos, gostos e planos, e leva isso de uma conversa pra outra, com qualquer
+                IA. Só entra o que você contar. Começa desligado e atualiza à meia-noite, ao meio-dia e às 18h.
               </small>
             </span>
           </label>
@@ -139,7 +140,7 @@
             </span>
           </div>
           <div class="linhaNumero">
-            <label for="palavrasGeral">Resumo geral</label>
+            <label for="palavrasGeral">Sobre você</label>
             <span class="numeroComUnidade">
               <input type="number" id="palavrasGeral" name="numero" min="50" max="2000" step="50" required />
               <span>palavras</span>

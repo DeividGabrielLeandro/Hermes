@@ -484,7 +484,7 @@ enviar.addEventListener("click", async (evento) => {
     if (!deuCerto) {
       return;
     }
-    barraEditando.hidden = true; 
+    barraEditando.hidden = true;
     mensagemEditando = null;
   }
 
@@ -591,6 +591,7 @@ editarMensagem.addEventListener("click", (evento) => {
   barraEditando.hidden = false;
   mensagem.value = textoDoMenu;
   mensagemEditando = true;
+  menuMensagem.hidden = true;
 });
 
 cancelarEdicao.addEventListener("click", (evento) => {
@@ -880,6 +881,8 @@ async function criarImagem(prompt) {
     caixaImagem.appendChild(imagem);
     caixaImagem.appendChild(baixar);
     painel.appendChild(caixaImagem);
+    painel.scrollTop = painel.scrollHeight;
+
     return true;
   }
   if (resposta.status === 401) return sessaoExpirou();

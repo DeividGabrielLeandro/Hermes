@@ -6,20 +6,27 @@
 /* ===== Cores só do chat ===== */
 /* Padrão: escuro */
 :root {
+  /* Cantos do chat: pequeno (botão de ícone), médio (campo, botão, cartão) e grande (balão, barra, janela) */
+  --canto-p: 8px;
+  --canto-m: 12px;
+  --canto-g: 24px;
   --chat-lateral: #17140f;
   --chat-codigo: #1f1b15;
+  --sombra-rolagem: rgba(0, 0, 0, 0.55);
   --chat-icone-busca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23948a78' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
 }
 
 :root[data-tema="claro"] {
   --chat-lateral: #f4eee1;
   --chat-codigo: #f4eee1;
+  --sombra-rolagem: rgba(60, 47, 24, 0.24);
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-tema="escuro"]) {
     --chat-lateral: #f4eee1;
     --chat-codigo: #f4eee1;
+    --sombra-rolagem: rgba(60, 47, 24, 0.24);
   }
 }
 
@@ -45,7 +52,7 @@
   --texto: #1c1a17;
   --texto-forte: #1c1a17;
   --texto-2: #5c5446;
-  --dourado-texto: #8a6a12;
+  --dourado-texto: #785a0e;
 }
 
 @media (prefers-color-scheme: light) {
@@ -56,7 +63,7 @@
     --texto: #1c1a17;
     --texto-forte: #1c1a17;
     --texto-2: #5c5446;
-    --dourado-texto: #8a6a12;
+    --dourado-texto: #785a0e;
   }
 }
 
@@ -95,7 +102,7 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   background: transparent;
   color: var(--texto-2);
   font-size: 0;
@@ -120,6 +127,14 @@
 #ocultarBarraLateral:focus-visible {
   outline: 2px solid var(--dourado);
   outline-offset: 2px;
+}
+
+/* O texto escondido desses botões ocupa uma linha invisível: assim o ícone fica bem no meio */
+#ocultarBarraLateral,
+#configuracoes,
+#sair,
+.botaoOpcoes {
+  place-content: center;
 }
 
 /* ===== Lateral fechada (.Principal.lateral-fechada) =====
@@ -150,7 +165,7 @@
 
 .Conversas #identidade_hermes {
   margin: 4px 0 28px 2px;
-  font-size: 22px;
+  font-size: 20px;
   text-transform: uppercase;
   color: var(--texto);
 }
@@ -159,9 +174,9 @@
   gap: 8px;
   width: 100%;
   min-height: 40px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   padding: 0 20px;
-  border-radius: 999px;
+  border-radius: var(--canto-m);
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
@@ -185,11 +200,11 @@
 /* Busca, com a lupa desenhada no fundo */
 #buscarConversas {
   width: 100%;
-  height: 38px;
-  margin-bottom: 8px;
+  height: 40px;
+  margin: 8px 0;
   padding: 0 14px 0 40px;
   border: 1px solid var(--borda);
-  border-radius: 10px;
+  border-radius: var(--canto-m);
   background: var(--superficie) var(--chat-icone-busca) no-repeat 14px center / 16px;
   color: var(--texto);
   font: inherit;
@@ -201,7 +216,7 @@
 
 #buscarConversas::placeholder {
   color: var(--texto-2);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 #buscarConversas:focus {
@@ -234,7 +249,7 @@
 #historico:not(:empty):not(:has(.grupo)):not(:has(.pasta))::before,
 #historico .grupo {
   padding: 22px 8px 8px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -242,7 +257,7 @@
 }
 
 #historico li + li:not(.grupo) {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 #historico .conversa {
@@ -250,14 +265,14 @@
   display: block;
   width: 100%;
   height: 36px;
-  padding: 0 16px;
+  padding: 0 12px;
   line-height: 36px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--canto-m);
   background: transparent;
   color: var(--texto);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
@@ -315,7 +330,7 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   background: transparent;
   color: var(--texto-2);
   font-size: 0;
@@ -374,7 +389,7 @@
   min-width: 170px;
   padding: 6px;
   border: 1px solid var(--borda);
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   background: var(--superficie);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
   animation: abrirMenuConversa 0.12s ease both;
@@ -406,7 +421,7 @@
   height: 34px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   background: transparent;
   color: var(--texto);
   font: inherit;
@@ -454,11 +469,11 @@
 }
 
 /* ===== Pastas por provedor (o JS cria uma <li class="pasta"> com <details> pra cada um) ===== */
-#historico .pasta {
+#historico li.pasta:not(.grupo) {
   margin-top: 14px;
 }
 
-#historico .pasta:first-child {
+#historico li.pasta:first-child {
   margin-top: 8px;
 }
 
@@ -467,8 +482,8 @@
   align-items: center;
   gap: 8px;
   padding: 8px 8px 8px 10px;
-  border-radius: 8px;
-  font-size: 10.5px;
+  border-radius: var(--canto-p);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -521,10 +536,6 @@
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
-}
-
-#historico .pasta ul li + li {
-  margin-top: 4px;
 }
 
 /* ===== Rodapé da lateral: perfil ===== */
@@ -591,7 +602,7 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   background: transparent;
   color: var(--texto-2);
   font-size: 0;
@@ -644,7 +655,7 @@
   margin: 0;
   overflow: hidden;
   font-family: "Inter", system-ui, sans-serif;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
@@ -668,8 +679,8 @@
 }
 
 @media (max-width: 600px) {
-  .ChatBot header #provedorApi {
-    max-width: 170px;
+  .ChatBot header:has(#tituloConversa:not(:empty)) #provedorApi {
+    max-width: 132px;
   }
 }
 
@@ -717,7 +728,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   /* conteúdo centralizado com no máximo 760px; a barra de rolagem fica na borda */
   padding: 32px max(24px, calc((100% - 760px) / 2)) 24px;
   overflow-y: auto;
@@ -725,9 +736,16 @@
   scrollbar-color: var(--borda) transparent;
 }
 
+/* A conversa some aos poucos antes da barra de digitar, sem corte seco */
+#mensagens:not(:empty) {
+  padding-bottom: 32px;
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 28px);
+  mask-image: linear-gradient(to top, transparent, #000 28px);
+}
+
 .mensagem {
   max-width: 100%;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--texto);
   overflow-wrap: anywhere;
@@ -745,7 +763,7 @@
 .mensagemUsuario,
 .mensagemAPI {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--texto);
   overflow-wrap: anywhere;
   animation: chat-entrar 0.3s ease both;
@@ -756,7 +774,7 @@
   max-width: 78%;
   padding: 14px 18px;
   border: 1px solid color-mix(in srgb, var(--dourado) 45%, transparent);
-  border-radius: 20px 20px 6px 20px;
+  border-radius: var(--canto-g) var(--canto-g) var(--canto-p) var(--canto-g);
   background: rgba(212, 175, 55, 0.14);
   line-height: 1.55;
 }
@@ -767,33 +785,68 @@
   line-height: 1.7;
 }
 
-/* Chat vazio: caduceu grande e uma saudação no meio da tela */
-#mensagens:empty {
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-  padding-bottom: 150px;
+/* Chat vazio: o caduceu num nicho de museu, com a luz vindo de cima, e a saudação embaixo.
+   Nicho, caduceu, saudação e seletor contam a partir do meio do .ChatBot, então andam sempre juntos. */
+.ChatBot:has(#mensagens:empty)::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 236px);
+  left: 50%;
+  width: 124px;
+  height: 164px;
+  translate: -50% 0;
+  border: 1px solid color-mix(in srgb, var(--dourado) 42%, transparent);
+  border-radius: 62px 62px 0 0;
+  outline: 1px solid color-mix(in srgb, var(--dourado) 16%, transparent);
+  outline-offset: 7px;
+  background: radial-gradient(ellipse 90% 80% at 50% 18%, color-mix(in srgb, var(--dourado) 26%, transparent), transparent);
+  animation: aparecer-suave 0.6s ease both;
 }
 
 #mensagens:empty::before {
   content: "";
-  width: 52px;
-  height: 52px;
+  position: absolute;
+  top: calc(50% - 194px);
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  translate: -50% 0;
   background: var(--dourado-texto);
-  opacity: 0.9;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E") center / contain no-repeat;
-  animation: aparecer-suave 0.6s ease both;
+  animation: aparecer-suave 0.6s 0.1s ease both;
 }
 
 #mensagens:empty::after {
   content: "Como posso ajudar hoje?";
+  position: absolute;
+  top: calc(50% - 36px);
+  left: 0;
+  right: 0;
+  padding: 0 16px;
   font-family: "Cinzel", serif;
-  font-size: 24px;
-  letter-spacing: 0.04em;
+  font-size: clamp(20px, 5.6vw, 26px);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
   color: var(--texto);
   text-align: center;
-  animation: aparecer-suave 0.6s 0.1s ease both;
+  animation: aparecer-suave 0.6s 0.15s ease both;
+}
+
+/* Tela baixa (celular deitado ou teclado aberto): fica só a saudação e o seletor */
+@media (max-height: 580px) {
+  .ChatBot:has(#mensagens:empty)::before,
+  #mensagens:empty::before {
+    display: none;
+  }
+
+  #mensagens:empty::after {
+    top: calc(50% - 106px);
+  }
+
+  .ChatBot #escolherModelo {
+    top: calc(50% - 58px);
+  }
 }
 
 @keyframes aparecer-suave {
@@ -839,7 +892,7 @@
   max-width: min(78%, 600px);
   padding: 12px 20px;
   border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: 18px;
+  border-radius: var(--canto-g);
   background: rgba(212, 175, 55, 0.2);
   white-space: pre-wrap;
 }
@@ -907,22 +960,50 @@
   margin-top: 6px;
 }
 
-.mensagemAPI :is(h1, h2, h3, h4) {
-  margin: 20px 0 10px;
+/* Títulos da resposta: cada nível tem um tamanho, e o espaço de cima é maior que o de baixo */
+.mensagemAPI :is(h1, h2, h3, h4, h5, h6) {
+  margin: 24px 0 8px;
   font-family: "Inter", system-ui, sans-serif;
-  font-size: 15.5px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--texto);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--texto-forte);
 }
 
-.mensagemAPI > :is(h1, h2, h3, h4):first-child {
+.mensagemAPI h1 {
+  font-size: 22px;
+}
+
+.mensagemAPI h2 {
+  font-size: 19px;
+}
+
+.mensagemAPI h3 {
+  font-size: 16px;
+}
+
+.mensagemAPI > :is(h1, h2, h3, h4, h5, h6):first-child,
+.mensagemAPI > .etiqueta + * {
   margin-top: 0;
 }
 
+/* Lista dentro de lista fica colada no item dela */
+:is(.mensagemAPI, .mensagemUsuario) li > :is(ul, ol) {
+  margin: 6px 0 0;
+}
+
+:is(.mensagemAPI, .mensagemUsuario) li::marker {
+  color: var(--dourado-texto);
+}
+
+.mensagemAPI blockquote > :last-child {
+  margin-bottom: 0;
+}
+
 .mensagemAPI blockquote {
-  padding-left: 14px;
-  border-left: 3px solid var(--dourado);
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--dourado);
   color: var(--texto-2);
 }
 
@@ -937,23 +1018,42 @@
   text-underline-offset: 3px;
 }
 
-.mensagemAPI table {
+/* Tabela: só linhas deitadas. Se passar da largura, rola pro lado,
+   e uma sombra na borda mostra que tem mais coisa daquele lado */
+:is(.mensagemAPI, .mensagemUsuario) table {
   display: block;
+  width: fit-content;
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 14px;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda) transparent;
 }
 
-.mensagemAPI :is(th, td) {
-  padding: 8px 12px;
-  border: 1px solid var(--borda);
+:is(.mensagemAPI, .mensagemUsuario) table,
+:is(.mensagemAPI, .mensagemUsuario) pre {
+  --papel: var(--fundo);
+  background:
+    linear-gradient(to right, var(--papel) 40%, transparent) left / 36px 100% no-repeat local,
+    linear-gradient(to left, var(--papel) 40%, transparent) right / 36px 100% no-repeat local,
+    linear-gradient(to right, var(--sombra-rolagem), transparent) left / 16px 100% no-repeat scroll,
+    linear-gradient(to left, var(--sombra-rolagem), transparent) right / 16px 100% no-repeat scroll,
+    var(--papel);
+}
+
+:is(.mensagemAPI, .mensagemUsuario) :is(th, td) {
+  min-width: 88px;
+  padding: 10px 20px 10px 0;
+  border-bottom: 1px solid var(--borda);
   text-align: left;
 }
 
-.mensagemAPI th {
-  background: var(--chat-codigo);
+:is(.mensagemAPI, .mensagemUsuario) th {
+  border-bottom-color: color-mix(in srgb, var(--dourado) 55%, var(--borda));
   font-weight: 600;
+  color: var(--texto-forte);
 }
 
 .mensagem strong,
@@ -966,7 +1066,7 @@
 .mensagemAPI code,
 .mensagemUsuario code {
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: var(--canto-p);
   background: var(--chat-codigo);
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 0.88em;
@@ -977,14 +1077,22 @@
 .mensagemUsuario pre {
   padding: 14px 18px;
   border: 1px solid var(--borda);
-  border-radius: 12px;
-  background: var(--chat-codigo);
+  border-radius: var(--canto-m);
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda) transparent;
+}
+
+:is(.mensagemAPI, .mensagemUsuario) pre {
+  --papel: var(--chat-codigo);
 }
 
 .mensagem pre code,
 .mensagemAPI pre code,
 .mensagemUsuario pre code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
   padding: 0;
   background: none;
   font-size: 13px;
@@ -998,7 +1106,7 @@
   height: 32px;
   margin-top: 4px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   background: transparent;
   color: var(--texto-2);
   font-size: 0;
@@ -1032,10 +1140,10 @@
   align-items: flex-end;
   gap: 12px;
   width: min(760px, calc(100% - 48px));
-  margin: 0 auto 16px;
-  padding: 8px 8px 8px 22px;
+  margin: 0 auto 14px;
+  padding: 6px 6px 6px 20px;
   border: 1px solid var(--borda);
-  border-radius: 28px;
+  border-radius: var(--canto-g);
   background: var(--superficie);
   box-shadow: 0 4px 18px rgba(28, 26, 23, 0.06);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.4s ease;
@@ -1058,7 +1166,7 @@
   padding: 7px 10px 7px 18px;
   border: 1px solid color-mix(in srgb, var(--dourado) 45%, var(--borda));
   border-bottom: 0;
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--canto-m) var(--canto-m) 0 0;
   background: rgba(212, 175, 55, 0.1);
   color: var(--dourado-texto);
   font-size: 13px;
@@ -1119,14 +1227,17 @@
   background: transparent;
   color: var(--texto);
   font: inherit;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
   field-sizing: content;
 }
 
+/* A frase do campo vazio fica numa linha só, mesmo no celular */
 #mensagem::placeholder {
+  overflow: hidden;
   color: var(--texto-2);
-  opacity: 0.85;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Botão de enviar: círculo dourado com seta */
@@ -1134,9 +1245,9 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  margin: 3px;
+  width: 40px;
+  height: 40px;
+  margin: 2px;
   border: 0;
   border-radius: 50%;
   background: var(--dourado);
@@ -1176,7 +1287,7 @@
   flex-shrink: 0;
   margin: -6px 0 14px;
   padding: 0 16px;
-  font-size: 13px;
+  font-size: 12px;
   text-align: center;
   color: var(--texto-2);
 }
@@ -1294,7 +1405,7 @@
 #provedorApi {
   height: 30px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1317,12 +1428,12 @@
 }
 
 :root[data-tema="claro"] .mensagemAPI::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6a12' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23785a0e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-tema="escuro"]) .mensagemAPI::before {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6a12' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23785a0e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
   }
 }
 
@@ -1355,7 +1466,7 @@
   width: min(560px, calc(100% - 32px));
   padding: 32px 36px;
   border: 1px solid rgba(212, 175, 55, 0.55);
-  border-radius: 20px;
+  border-radius: var(--canto-g);
   background:
     radial-gradient(circle at 100% 0, rgba(212, 175, 55, 0.1), transparent 45%),
     var(--superficie);
@@ -1398,7 +1509,7 @@
   margin: 0 0 22px;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--borda);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--texto);
@@ -1412,7 +1523,7 @@
   width: 46px;
   height: 46px;
   border: 1px solid rgba(212, 175, 55, 0.5);
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7.5' cy='15.5' r='4.5'/%3E%3Cpath d='m10.7 12.3 9.3-9.3M16 7l3 3M19 4l2 2'/%3E%3C/svg%3E") center / 20px no-repeat,
     rgba(212, 175, 55, 0.08);
@@ -1421,7 +1532,7 @@
 /* Texto sobre a criptografia */
 #etapaChave > p:not(:has(#finalChave)) {
   margin: 0 0 22px;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--texto-2);
 }
@@ -1432,7 +1543,7 @@
   margin: 0 0 24px;
   padding: 14px 90px 14px 18px;
   border: 1px solid var(--borda);
-  border-radius: 14px;
+  border-radius: var(--canto-m);
   background: var(--fundo);
   font-size: 11px;
   font-weight: 600;
@@ -1489,7 +1600,7 @@
   margin-bottom: 26px;
   padding: 0 16px;
   border: 1px solid var(--borda);
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   background: var(--fundo);
   color: var(--texto);
   font: inherit;
@@ -1528,7 +1639,7 @@
 
 #etapaModelos .texto-etapa-modelos {
   margin: 0 0 14px;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--texto-2);
 }
@@ -1548,7 +1659,7 @@
 #confirmarModelo {
   min-height: 46px;
   padding: 0 22px;
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -1596,13 +1707,13 @@
 /* ===== Escolher o modelo: no meio da tela, só na conversa nova ===== */
 #escolherModelo {
   position: absolute;
-  top: calc(50% + 6px);
+  top: calc(50% + 24px);
   left: 50%;
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 10px;
   width: min(360px, calc(100% - 48px));
-  transform: translateX(-50%);
+  translate: -50% 0;
   animation: aparecer-suave 0.6s 0.2s ease both;
 }
 
@@ -1662,14 +1773,47 @@
   display: none;
 }
 
-#escolherModelo:has(#selecionarModelo:empty)::after {
-  content: "Adicione uma chave de API para liberar os modelos.";
-  padding: 12px 20px;
-  border: 1px dashed var(--borda);
-  border-radius: 999px;
-  font-size: 13px;
+#escolherModelo:has(#selecionarModelo:empty) label {
+  display: none;
+}
+
+#escolherModelo:has(#selecionarModelo:empty)::before {
+  content: "Pra começar, cadastre uma chave de API.";
+  grid-column: 1 / -1;
+  font-size: 14px;
   color: var(--texto-2);
   text-align: center;
+  animation: aparecer-suave 0.4s 1s ease both;
+}
+
+/* Link pras Configurações: só aparece quando não tem nenhuma chave.
+   A demora é pra ele não piscar enquanto os modelos carregam */
+.semChave {
+  display: none;
+}
+
+#escolherModelo:has(#selecionarModelo:empty) .semChave {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--canto-m);
+  background: var(--dourado);
+  color: #1c1a17;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  animation: aparecer-suave 0.4s 1s ease both;
+}
+
+.semChave:hover {
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+}
+
+.semChave:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
 }
 
 /* ===== Lista de chaves salvas, dentro da janela da chave ===== */
@@ -1685,7 +1829,7 @@
   margin: 12px 0 0;
   padding: 12px 14px;
   border: 1px solid var(--linha);
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   background: rgba(212, 175, 55, 0.06);
   font-size: 13px;
   line-height: 1.55;
@@ -1728,7 +1872,7 @@
   display: block;
   padding: 14px 18px;
   border: 1px dashed var(--borda);
-  border-radius: 14px;
+  border-radius: var(--canto-m);
   font-size: 13px;
   color: var(--texto-2);
 }
@@ -1741,7 +1885,7 @@
   padding: 12px 16px 12px 18px;
   border: 1px solid var(--borda);
   border-left: 3px solid var(--dourado);
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   background: var(--fundo);
 }
 
@@ -1756,7 +1900,7 @@
   padding: 3px 10px;
   border: 1px solid var(--linha);
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--dourado-texto);
 }
 
@@ -1765,7 +1909,7 @@
 #salvarChave {
   min-height: 46px;
   padding: 0 22px;
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -1823,20 +1967,6 @@
   }
 }
 
-/* Histórico de conversas na fonte do Hermes (Cinzel) */
-#historico .conversa {
-  font-family: "Cinzel", serif;
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-}
-
-#historico .conversa.ativa,
-#historico .conversa[aria-current="true"] {
-  font-weight: 700;
-  color: var(--texto);
-}
-
 /* Perfil sem o e-mail: o nome fica centralizado na altura do avatar */
 #nomeUsuario {
   grid-row: 1 / span 2;
@@ -1875,7 +2005,7 @@
   width: min(440px, calc(100% - 32px));
   padding: 28px 30px;
   border: 1px solid rgba(212, 175, 55, 0.55);
-  border-radius: 20px;
+  border-radius: var(--canto-g);
   background:
     radial-gradient(circle at 100% 0, rgba(212, 175, 55, 0.1), transparent 45%),
     var(--superficie);
@@ -1932,7 +2062,7 @@
   width: 42px;
   height: 42px;
   border: 1px solid rgba(212, 175, 55, 0.5);
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center / 18px no-repeat, rgba(212, 175, 55, 0.08);
 }
 
@@ -1943,7 +2073,7 @@
 
 .janelaConversa p {
   margin: 0 0 24px;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--texto-2);
 }
@@ -1969,7 +2099,7 @@
   margin-bottom: 24px;
   padding: 0 16px;
   border: 1px solid var(--borda);
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   background: var(--fundo);
   color: var(--texto);
   font: inherit;
@@ -1994,7 +2124,7 @@
 .botaoPerigo {
   min-height: 44px;
   padding: 0 22px;
-  border-radius: 12px;
+  border-radius: var(--canto-m);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -2091,7 +2221,7 @@
   margin-top: 10px;
   padding: 4px 10px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   background: transparent;
   color: var(--texto-2);
   font: inherit;
@@ -2154,7 +2284,7 @@
   margin-bottom: 12px;
   padding: 12px 18px;
   border: 1px solid rgba(212, 175, 55, 0.22);
-  border-radius: 20px 20px 6px 20px;
+  border-radius: var(--canto-g) var(--canto-g) var(--canto-p) var(--canto-g);
   background: #2e281e;
   color: var(--texto);
   line-height: 1.6;
@@ -2217,7 +2347,7 @@
   margin-right: 8px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   background: transparent;
   color: var(--texto-2);
   font-size: 0;
@@ -2259,19 +2389,24 @@
 
 /* ----- Etiqueta do modelo no topo: caduceu no lugar da bolinha ----- */
 #provedorApi {
+  position: relative;
+  display: block;
   height: 32px;
-  padding: 0 14px 0 11px;
-  gap: 8px;
+  padding: 0 14px 0 34px;
+  line-height: 30px;
+  text-overflow: ellipsis;
   border-color: var(--borda);
   background: transparent;
   color: var(--texto-2);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
 
 #provedorApi::before {
-  flex-shrink: 0;
+  position: absolute;
+  top: 7px;
+  left: 12px;
   width: 15px;
   height: 15px;
   border-radius: 0;
@@ -2289,9 +2424,9 @@
 }
 
 #selecionarModelo {
-  height: 50px;
+  height: 48px;
   border-color: var(--borda);
-  border-radius: 16px;
+  border-radius: var(--canto-m);
 }
 
 /* Navegadores novos (Chrome e Edge 135+): a lista que abre também ganha o visual do Hermes.
@@ -2303,23 +2438,27 @@
   }
 
   #selecionarModelo {
+    position: relative;
     display: flex;
     align-items: center;
-    padding: 0 16px 0 20px;
+    overflow: hidden;
+    padding: 0 16px;
     background-image: none;
   }
 
+  /* A setinha tem um fundo que esconde aos poucos o fim de um nome comprido */
   #selecionarModelo::picker-icon {
-    color: var(--dourado);
-    transition: rotate 0.2s ease;
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 64px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8932f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 16px center / 16px no-repeat,
+      linear-gradient(to right, transparent, var(--superficie) 40%);
   }
 
   #selecionarModelo:open {
     border-color: var(--dourado);
-  }
-
-  #selecionarModelo:open::picker-icon {
-    rotate: 180deg;
   }
 
   #selecionarModelo::picker(select) {
@@ -2327,7 +2466,7 @@
     margin-top: 8px;
     padding: 6px;
     border: 1px solid var(--borda);
-    border-radius: 16px;
+    border-radius: var(--canto-m);
     background: var(--superficie);
     box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
     scrollbar-width: thin;
@@ -2338,7 +2477,7 @@
   #selecionarModelo optgroup {
     padding: 10px 12px 4px;
     background: transparent;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--dourado-texto);
@@ -2352,7 +2491,7 @@
   #selecionarModelo option {
     gap: 10px;
     padding: 9px 12px;
-    border-radius: 10px;
+    border-radius: var(--canto-m);
     background: transparent;
     font-size: 14px;
     font-weight: 400;
@@ -2428,7 +2567,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   color: var(--texto-2);
   font-size: 0;
   text-decoration: none;
@@ -2472,18 +2611,19 @@
 
 /* ----- Foto de perfil maior na lateral ----- */
 .perfil {
-  grid-template-columns: 44px minmax(0, 1fr) auto auto;
-  column-gap: 10px;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  column-gap: 0;
 }
 
 .perfil .avatar {
-  width: 44px;
-  height: 44px;
-  font-size: 16px;
+  width: 38px;
+  height: 38px;
+  font-size: 15px;
 }
 
 .perfil #nomeUsuario {
-  font-size: 15px;
+  padding-inline: 10px 4px;
+  font-size: 14px;
 }
 
 
@@ -2665,9 +2805,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  margin: 3px -6px 3px 0;
+  width: 40px;
+  height: 40px;
+  margin: 2px -8px 2px 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -2717,7 +2857,7 @@
   padding-left: 20px;
   background: radial-gradient(circle, var(--gravando) 0 4px, transparent 4.5px) left center / 10px 10px no-repeat;
   color: var(--texto);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 44px;
   white-space: nowrap;
 }
@@ -2732,7 +2872,7 @@
   margin-right: auto;
   overflow: hidden;
   color: var(--texto);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 44px;
   white-space: nowrap;
   animation: gravando-pontos 1.4s steps(4, jump-none) infinite;
@@ -2829,13 +2969,11 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M10 3.5l1.6 5.4a2 2 0 0 0 1.4 1.4l5.4 1.6-5.4 1.6a2 2 0 0 0-1.4 1.4L10 20.3l-1.6-5.4A2 2 0 0 0 7 13.5L1.6 11.9 7 10.3a2 2 0 0 0 1.4-1.4z'/%3E%3Cpath d='M19 1.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* Tela vazia: uma "tela de pintura" tracejada com estrelinhas no lugar do caduceu */
+/* Tela vazia: estrelinhas no lugar do caduceu, dentro do mesmo nicho */
 .Principal.modoImagem #mensagens:empty::before {
-  width: 92px;
-  height: 92px;
-  opacity: 1;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='2.5' width='43' height='43' rx='11' stroke-width='1.2' stroke-dasharray='3 3.4'/%3E%3Cpath fill='black' stroke='none' d='M21 12.5l2.2 7.3a2.6 2.6 0 0 0 1.8 1.8l7.3 2.2-7.3 2.2a2.6 2.6 0 0 0-1.8 1.8L21 35.1l-2.2-7.3a2.6 2.6 0 0 0-1.8-1.8l-7.3-2.2 7.3-2.2a2.6 2.6 0 0 0 1.8-1.8z'/%3E%3Cpath fill='black' stroke='none' d='M33.5 10l.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='2.5' width='43' height='43' rx='11' stroke-width='1.2' stroke-dasharray='3 3.4'/%3E%3Cpath fill='black' stroke='none' d='M21 12.5l2.2 7.3a2.6 2.6 0 0 0 1.8 1.8l7.3 2.2-7.3 2.2a2.6 2.6 0 0 0-1.8 1.8L21 35.1l-2.2-7.3a2.6 2.6 0 0 0-1.8-1.8l-7.3-2.2 7.3-2.2a2.6 2.6 0 0 0 1.8-1.8z'/%3E%3Cpath fill='black' stroke='none' d='M33.5 10l.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='black' stroke='none' d='M21 12.5l2.2 7.3a2.6 2.6 0 0 0 1.8 1.8l7.3 2.2-7.3 2.2a2.6 2.6 0 0 0-1.8 1.8L21 35.1l-2.2-7.3a2.6 2.6 0 0 0-1.8-1.8l-7.3-2.2 7.3-2.2a2.6 2.6 0 0 0 1.8-1.8z'/%3E%3Cpath fill='black' stroke='none' d='M33.5 10l.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='black' stroke='none' d='M21 12.5l2.2 7.3a2.6 2.6 0 0 0 1.8 1.8l7.3 2.2-7.3 2.2a2.6 2.6 0 0 0-1.8 1.8L21 35.1l-2.2-7.3a2.6 2.6 0 0 0-1.8-1.8l-7.3-2.2 7.3-2.2a2.6 2.6 0 0 0 1.8-1.8z'/%3E%3Cpath fill='black' stroke='none' d='M33.5 10l.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .Principal.modoImagem #mensagens:empty::after {
@@ -2861,7 +2999,7 @@
 
 .Principal.modoImagem .ChatBot .aviso::after {
   content: "As imagens não ficam salvas. Baixe as que quiser guardar.";
-  font-size: 13px;
+  font-size: 12px;
 }
 
 /* Imagem gerada no chat: <div class="mensagemAPI imagemGerada"> <img> <a class="baixarImagem"> */
@@ -2876,7 +3014,7 @@
   width: min(480px, 100%);
   height: auto;
   border: 1px solid var(--borda);
-  border-radius: 14px;
+  border-radius: var(--canto-m);
   background: var(--superficie);
 }
 
@@ -2922,22 +3060,21 @@
 #escolherModelo:has(#favoritarModelo) {
   grid-template-columns: 1fr auto;
   column-gap: 10px;
-  width: min(400px, calc(100% - 48px));
+  width: min(440px, calc(100% - 32px));
 }
 
-#escolherModelo:has(#favoritarModelo) label,
-#escolherModelo:has(#favoritarModelo)::after {
+#escolherModelo:has(#favoritarModelo) label {
   grid-column: 1 / -1;
 }
 
 #favoritarModelo {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   padding: 0;
   border: 1px solid var(--borda);
-  border-radius: 16px;
+  border-radius: var(--canto-m);
   background: var(--superficie);
   box-shadow: 0 4px 18px rgba(28, 26, 23, 0.06);
   color: var(--texto-2);
@@ -2998,7 +3135,7 @@
   background: transparent;
   color: var(--texto-2);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
@@ -3048,9 +3185,9 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  margin: 3px -6px 3px 0;
+  width: 40px;
+  height: 40px;
+  margin: 2px -8px 2px 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -3364,7 +3501,7 @@
 .botaoCopiar {
   height: 28px;
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: var(--canto-p);
   background: var(--superficie);
   color: var(--texto-2);
 }
@@ -3427,4 +3564,107 @@
 /* Resposta curta ("oi"): o nome HERMES fica sempre numa linha só */
 .mensagemAPI::after {
   white-space: nowrap;
+}
+
+/* ===== Celular: a resposta usa a largura toda =====
+   O caduceu fica na linha do nome, e o texto começa embaixo dele. */
+@media (max-width: 600px) {
+  .mensagemAPI {
+    width: 100%;
+    padding: 38px 0 0;
+  }
+
+  .mensagemAPI::before {
+    top: 0;
+    width: 28px;
+    height: 28px;
+    background-size: 17px, auto;
+  }
+
+  .mensagemAPI::after {
+    top: 5px;
+    left: 38px;
+  }
+
+  #mensagens:has(> .mensagemUsuario:last-child)::after {
+    margin-left: 0;
+  }
+
+  :is(.mensagemAPI, .mensagemUsuario) :is(th, td) {
+    min-width: 124px;
+  }
+
+  /* A frase não cabe inteira aqui: em vez de cortar, ela some aos poucos */
+  #mensagem::placeholder {
+    background: linear-gradient(to right, var(--texto-2) 78%, transparent 98%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ===== Toque: tudo que se aperta tem pelo menos 40px =====
+   Nos botões da mensagem o desenho continua pequeno; só a área em volta cresce. */
+@media (hover: none) {
+  #ocultarBarraLateral,
+  #configuracoes,
+  #sair,
+  #historico .botaoOpcoes {
+    width: 40px;
+    height: 40px;
+  }
+
+  #ocultarBarraLateral {
+    translate: 0 -4px;
+  }
+
+  #historico .conversa {
+    height: 40px;
+    line-height: 40px;
+  }
+
+  #historico .botaoOpcoes {
+    right: 0;
+  }
+
+  #historico .pasta summary,
+  #menuConversa button,
+  #menuMensagem button,
+  #selecionarModelo option,
+  .baixarImagem,
+  #filtrarFavoritos {
+    min-height: 40px;
+  }
+
+  .botaoCopiar {
+    position: relative;
+  }
+
+  .mensagemUsuario .botaoOpcoes {
+    width: 36px;
+  }
+
+  .mensagemUsuario .botaoCopiar {
+    right: 42px;
+  }
+
+  #menuMensagem {
+    translate: calc(-100% + 36px) 0;
+  }
+
+  .mensagemUsuario .botaoOpcoes::after,
+  .botaoCopiar::after,
+  #cancelarEdicao::after {
+    content: "";
+    position: absolute;
+    inset: -7px -3px;
+  }
+
+  #cancelarEdicao {
+    position: relative;
+  }
+
+  #cancelarEdicao::after {
+    inset: -7px;
+  }
 }
