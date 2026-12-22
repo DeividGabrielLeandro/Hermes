@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Configurações · HERMES</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/configuracoes.css" />
+  </head>
+  <body>
+    <div class="BarraLateral">
+      <a href="../pages/chat.html" id="voltar">Voltar</a>
+      <button id="tema_pagina" type="button" class="btn-tema">Tema</button>
+      <h1>Configurações</h1>
+      <div class="perfil">
+        <button id="perfil">Perfil</button>
+        <p>Altere seu perfil</p>
+      </div>
+      <div class="memoria">
+        <button id="memoria">Memória</button>
+        <p>Opções da memória</p>
+      </div>
+      <div class="chaves">
+        <button id="chaves">Chaves</button>
+        <p>Suas chaves cadastradas</p>
+      </div>
+      <div class="chavesAceitas">
+        <button id="chavesAceitas">Chaves aceitas</button>
+        <p>Como conseguir suas chaves</p>
+      </div>
+      <nav class="documentos" aria-label="Documentos">
+        <a href="termos.html#termos">Termos de uso</a>
+        <a href="termos.html#privacidade">Política de privacidade</a>
+      </nav>
+    </div>
+
+    <div class="Principal">
+      <div class="perfilPrincipal">
+        <header class="cabecalhoSecao">
+          <h2>Perfil</h2>
+          <p>Seu nome e sua foto aparecem no canto do chat.</p>
+        </header>
+
+        <div class="cartao cartaoPerfil">
+          <span class="avatar">M</span>
+          <label for="escolherFoto" class="botaoFoto">Trocar foto</label>
+          <input type="file" id="escolherFoto" accept="image/*" />
+
+          <div class="campoNome">
+            <label for="nomeUsuario">Nome</label>
+            <input type="text" id="nomeUsuario" maxlength="50" />
+          </div>
+        </div>
+
+        <div class="rodapeSecao">
+          <button id="salvarPerfil" type="button" class="botaoSalvar">Salvar</button>
+        </div>
+
+        <section class="cartao">
+          <h3>Mascote</h3>
+
+          <label class="opcao">
+            <input type="checkbox" id="mostrarMascote" name="mostrarMascote" value="1" checked />
+            <span class="textoOpcao">
+              <strong>Mostrar o Hermes no chat</strong>
+              <small>Um bonequinho do Hermes anda pela tela enquanto você conversa, e dá pra pegar e soltar ele. Fica salvo só neste navegador.</small>
+            </span>
+          </label>
+        </section>
+
+        <section class="cartao cartaoApagar">
+          <div>
+            <h3>Apagar conta</h3>
+            <p>Apaga a sua conta e tudo que está nela. Não dá pra desfazer.</p>
+          </div>
+          <button type="button" id="apagarConta" class="botaoApagarConta">Apagar conta</button>
+        </section>
+      </div>
+
+      <div class="memoriaPrincipal">
+        <header class="cabecalhoSecao">
+          <h2>Memória</h2>
+          <p>
+            Pra lembrar do que vocês já conversaram, o Hermes faz resumos das suas conversas e manda junto com cada
+            pergunta. Quem escreve esses resumos é uma IA, usando as suas chaves de API.
+          </p>
+        </header>
+
+        <section class="cartao">
+          <h3>O que o Hermes lembra</h3>
+
+          <label class="opcao">
+            <input type="checkbox" id="conversa" name="conversa" value="1" />
+            <span class="textoOpcao">
+              <strong>Contexto da conversa</strong>
+              <small>Resume o começo das conversas longas, pra IA não esquecer o que foi dito lá atrás.</small>
+            </span>
+          </label>
+          <label class="opcao">
+            <input type="checkbox" id="pasta" name="pasta" value="1" />
+            <span class="textoOpcao">
+              <strong>Contexto do provedor</strong>
+              <small>
+                Lembra do que você falou nas outras conversas com o mesmo provedor. Numa conversa nova com o Gemini, por
+                exemplo, ele sabe o que você já conversou com o Gemini. Atualiza à meia-noite, ao meio-dia e às 18h.
+              </small>
+            </span>
+          </label>
+          <label class="opcao">
+            <input type="checkbox" id="geral" name="geral" value="1" />
+            <span class="textoOpcao">
+              <strong>O que a IA sabe sobre você</strong>
+              <small>
+                Guarda quem você é, seus projetos, gostos e planos, e leva isso de uma conversa pra outra, com qualquer
+                IA. Só entra o que você contar. Começa desligado e atualiza à meia-noite, ao meio-dia e às 18h.
+              </small>
+            </span>
+          </label>
+        </section>
+
+        <section class="cartao">
+          <h3>Tamanho dos resumos</h3>
+          <p class="descricao">
+            Quanto mais palavras, mais detalhes a IA lembra. Mas o resumo vai junto em toda pergunta, então um resumo
+            maior gasta mais da sua chave.
+          </p>
+
+          <div class="linhaNumero">
+            <label for="palavrasConversa">Resumo da conversa</label>
+            <span class="numeroComUnidade">
+              <input type="number" id="palavrasConversa" name="numero" min="50" max="2000" step="50" required />
+              <span>palavras</span>
+            </span>
+          </div>
+          <div class="linhaNumero">
+            <label for="palavrasPasta">Resumo do provedor</label>
+            <span class="numeroComUnidade">
+              <input type="number" id="palavrasPasta" name="numero" min="50" max="2000" step="50" required />
+              <span>palavras</span>
+            </span>
+          </div>
+          <div class="linhaNumero">
+            <label for="palavrasGeral">Sobre você</label>
+            <span class="numeroComUnidade">
+              <input type="number" id="palavrasGeral" name="numero" min="50" max="2000" step="50" required />
+              <span>palavras</span>
+            </span>
+          </div>
+        </section>
+
+        <section class="cartao">
+          <h3>Mensagens recentes</h3>
+          <p class="descricao">
+            Quantas das suas últimas mensagens vão inteiras junto com cada pergunta. As mais antigas entram no resumo da
+            conversa. Mais mensagens deixam a resposta mais certeira, mas também gastam mais da chave.
+          </p>
+
+          <div class="linhaNumero">
+            <label for="mensagensEnviadas">Mensagens enviadas inteiras</label>
+            <span class="numeroComUnidade">
+              <input type="number" id="mensagensEnviadas" name="numero" min="1" max="50" required />
+              <span>mensagens</span>
+            </span>
+          </div>
+        </section>
+
+        <p class="aviso">
+          <strong>Recomendado:</strong> cadastre chaves de mais de um provedor. Os resumos tentam primeiro o Gemini,
+          depois NVIDIA, Groq, OpenRouter e OpenAI. Se um falhar ou bater o limite, o próximo assume.
+        </p>
+
+        <div class="rodapeSecao">
+          <button id="salvarMemoria" type="button" class="botaoSalvar">Salvar</button>
+        </div>
+      </div>
+
+      <div class="chavesPrincipal">
+        <header class="cabecalhoSecao">
+          <h2>Chaves de API</h2>
+          <p>As chaves que o Hermes usa pra conversar com cada IA.</p>
+        </header>
+
+        <div id="etapaChave">
+          <h2>Sua chave de API</h2>
+          <p>
+            Sua chave de API é criptografada e guardada no servidor do Hermes. Ela só é usada para enviar as suas
+            mensagens ao provedor escolhido.
+          </p>
+          <div class="chaves-salvas">
+            <p class="titulo-chaves">Suas chaves</p>
+            <ul id="listaChaves"></ul>
+            <p class="dica-chaves">
+              <strong>Dica:</strong>
+              cadastre chaves de mais de um provedor. A memória do Hermes, que resume as suas conversas, também usa as
+              suas chaves. Se um provedor falhar ou bater o limite grátis, o Hermes passa para o próximo, e as suas
+              conversas continuam sendo lembradas.
+              <br />
+              <strong>Provedores aceitos:</strong>
+              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Mistral, além da Tavily, que libera a pesquisa na internet.
+            </p>
+          </div>
+          <label for="novaChave">Nova chave</label>
+          <input
+            id="novaChave"
+            name="chave-api"
+            type="password"
+            autocomplete="new-password"
+            spellcheck="false"
+            data-lpignore="true"
+            data-1p-ignore
+          />
+          <div class="selecionarModelo">
+            <label for="selecionarProvedor">Provedor</label>
+            <p class="ajudaProvedor">
+              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Tavily são reconhecidos sozinhos pelo começo da chave. A Mistral não
+              tem um começo fixo, então você escolhe ela na lista.
+            </p>
+            <select id="selecionarProvedor" name="provedor"></select>
+          </div>
+          <label id="mensagemApiSalva"></label>
+          <button type="button" id="cancelarChave">Cancelar</button>
+          <button type="button" id="salvarChave">Salvar chave</button>
+        </div>
+      </div>
+      <div class="chavesAceitasPrincipal">
+        <header class="cabecalhoSecao">
+          <h2>Chaves aceitas</h2>
+          <p>Como conseguir suas chaves de API e quais provedores o Hermes aceita.</p>
+        </header>
+
+        <section class="cartao explicacaoChave">
+          <h3>Como funciona uma chave de API</h3>
+          <p>
+            O Hermes não tem uma IA própria. Ele é o mensageiro: pega a sua mensagem, manda pela internet para o
+            servidor da empresa dona da IA e traz a resposta de volta.
+          </p>
+          <ol class="fluxoChave">
+            <li>Você escreve a mensagem</li>
+            <li>O Hermes envia para o provedor, junto com a sua chave</li>
+            <li>O provedor gera a resposta no servidor dele</li>
+            <li>O Hermes mostra a resposta pra você</li>
+          </ol>
+          <p>
+            A chave de API é como uma senha da sua conta no provedor. É ela que mostra para a empresa que o pedido é
+            seu. Por isso cada provedor tem a sua chave, e os limites e custos são da sua conta, não do Hermes.
+          </p>
+        </section>
+
+        <p class="aviso">
+          Trate a chave como uma senha e não mande para ninguém. No Hermes, ela fica guardada criptografada e só é
+          usada para enviar as suas mensagens.
+        </p>
+
+        <h3 class="tituloLista">Provedores grátis</h3>
+        <p class="legendaLista">
+          Funcionam sem cartão, mas têm limite de pedidos por minuto e por dia. Cadastrar mais de um ajuda: se um bater
+          o limite, você continua conversando com outro.
+        </p>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Gemini</h3>
+            <span class="selo seloGratis">Grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            As IAs do Google. Os modelos Flash são grátis, sem cartão, com limite de pedidos por dia.
+          </p>
+          <ol class="passos">
+            <li>Entre no Google AI Studio com a sua conta Google.</li>
+            <li>Clique em <strong>Get API key</strong> e depois em <strong>Create API key</strong>.</li>
+            <li>Copie a chave e cole na aba Chaves.</li>
+          </ol>
+          <a class="linkChave" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+            Abrir o Google AI Studio
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Groq</h3>
+            <span class="selo seloGratis">Grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Responde muito rápido. O plano grátis não pede cartão. Quando passa do limite, ele só para de responder
+            até liberar de novo, sem cobrar nada.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no GroqCloud. Dá para entrar com a conta Google ou do GitHub.</li>
+            <li>No menu, vá em <strong>API Keys</strong> e clique em <strong>Create API Key</strong>.</li>
+            <li>Copie na hora, porque a chave só aparece uma vez.</li>
+          </ol>
+          <a class="linkChave" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">
+            Abrir o GroqCloud
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>OpenRouter</h3>
+            <span class="selo seloGratis">Modelos grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Junta modelos de várias empresas numa chave só. Os modelos com <code>:free</code> no nome são grátis e não
+            pedem cartão, mas têm poucos pedidos por dia.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no OpenRouter.</li>
+            <li>Vá em <strong>Settings</strong>, depois em <strong>Keys</strong>, e clique em <strong>Create Key</strong>.</li>
+            <li>No Hermes, escolha os modelos que terminam em <code>:free</code>. Os outros cobram.</li>
+          </ol>
+          <a class="linkChave" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">
+            Abrir o OpenRouter
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>NVIDIA</h3>
+            <span class="selo seloTeste">Créditos de teste</span>
+          </div>
+          <p class="resumoProvedor">
+            Muitos modelos diferentes numa chave só. A conta é grátis e não pede cartão, mas vem com uma quantidade de
+            créditos para testar. Quando eles acabam, a chave para de funcionar.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no NVIDIA Build.</li>
+            <li>Nas configurações da conta, gere uma chave em <strong>Generate API Key</strong>.</li>
+            <li>Copie a chave, que começa com <code>nvapi-</code>.</li>
+          </ol>
+          <a class="linkChave" href="https://build.nvidia.com/settings" target="_blank" rel="noopener noreferrer">
+            Abrir o NVIDIA Build
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Pollinations</h3>
+            <span class="selo seloGratis">Modelos grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Modelos de chat e de imagem numa chave só. É a chave que libera o gerador de imagens do Hermes.
+            Os modelos grátis têm limite de uso; os outros gastam Pollen, o crédito do Pollinations.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no Pollinations.</li>
+            <li>Gere uma chave secreta, que começa com <code>sk_</code>.</li>
+            <li>Cole a chave na aba Chaves. O gerador de imagens já fica liberado.</li>
+          </ol>
+          <a class="linkChave" href="https://enter.pollinations.ai" target="_blank" rel="noopener noreferrer">
+            Abrir o Pollinations
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Tavily</h3>
+            <span class="selo seloGratis">Grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Não é um modelo de chat: é a chave que libera a pesquisa na internet. Com ela, qualquer modelo busca
+            informação atual, como notícias, preços e cotações, e responde dizendo de quais sites tirou. O plano grátis
+            dá 1.000 pesquisas por mês.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta na Tavily. Não precisa de cartão.</li>
+            <li>Copie a chave, que começa com <code>tvly-</code>.</li>
+            <li>Cole a chave na aba Chaves. A pesquisa já fica liberada.</li>
+          </ol>
+          <a class="linkChave" href="https://app.tavily.com" target="_blank" rel="noopener noreferrer">
+            Abrir a Tavily
+          </a>
+        </article>
+
+        <h3 class="tituloLista">Provedores pagos</h3>
+        <p class="legendaLista">Criar a chave é grátis, mas ela só responde se a conta tiver crédito ou cartão.</p>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>OpenAI</h3>
+            <span class="selo seloPago">Pago</span>
+          </div>
+          <p class="resumoProvedor">Os modelos do ChatGPT. Para a API funcionar, precisa comprar créditos antes.</p>
+          <ol class="passos">
+            <li>Entre no painel da OpenAI, em platform.openai.com.</li>
+            <li>Vá em <strong>API keys</strong> e clique em <strong>Create new secret key</strong>.</li>
+            <li>Em <strong>Billing</strong>, adicione créditos. Sem crédito, a chave não responde.</li>
+          </ol>
+          <a class="linkChave" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
+            Abrir o painel da OpenAI
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Mistral</h3>
+            <span class="selo seloPago">Pago</span>
+          </div>
+          <p class="resumoProvedor">IA francesa. Criar a chave é grátis, mas usar a API precisa de créditos.</p>
+          <ol class="passos">
+            <li>Entre no console da Mistral.</li>
+            <li>Vá em <strong>API Keys</strong> e clique em <strong>New key</strong>.</li>
+            <li>
+              A chave da Mistral não tem um começo fixo. Quando colar na aba Chaves, escolha <strong>Mistral</strong>
+              na lista.
+            </li>
+          </ol>
+          <a class="linkChave" href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener noreferrer">
+            Abrir o console da Mistral
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Cerebras</h3>
+            <span class="selo seloPago">Pede cartão</span>
+          </div>
+          <p class="resumoProvedor">Responde muito rápido. Para usar, a conta pede um cartão.</p>
+          <ol class="passos">
+            <li>Crie uma conta no Cerebras Cloud.</li>
+            <li>Vá em <strong>API Keys</strong> e gere uma chave.</li>
+            <li>Copie a chave, que começa com <code>csk-</code>.</li>
+          </ol>
+          <a class="linkChave" href="https://cloud.cerebras.ai" target="_blank" rel="noopener noreferrer">
+            Abrir o Cerebras Cloud
+          </a>
+        </article>
+
+        <p class="notaProvedores">
+          Os planos dos provedores mudam com o tempo. Confira os limites e preços no site de cada um.
+        </p>
+      </div>
+    </div>
+
+    <dialog id="janelaApagarConta" class="janelaApagarConta" aria-labelledby="tituloApagarConta">
+      <h2 id="tituloApagarConta">Apagar sua conta?</h2>
+      <p>
+        Suas conversas, chaves de API, resumos da memória e seu perfil serão apagados. Isso não pode ser desfeito.
+      </p>
+      <p id="feedbackApagarConta" role="alert"></p>
+      <div class="acoesApagarConta">
+        <button type="button" id="cancelarApagarConta">Cancelar</button>
+        <button type="button" id="confirmarApagarConta">Apagar conta</button>
+      </div>
+    </dialog>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/script.js"></script>
+    <script src="../js/configuracoes.js"></script>
+  </body>
+</html>

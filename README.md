@@ -196,8 +196,7 @@ HERMES
         │   ├── ConversaServices.cs   Conversas e mensagens (com criptografia)
         │   ├── ChaveServices.cs      Criptografia AES-GCM e chaves de API
         │   ├── TokenServices.cs      Geração do token JWT
-        │   ├── EmailServices.cs      Envio dos códigos por e-mail (Brevo)
-        │   └── ApiServices.cs        Comunicação antiga com o Gemini (v1)
+        │   └── EmailServices.cs      Envio dos códigos por e-mail (Brevo)
         ├── Contexto/
         │   ├── ConfigMemoria.cs      Limites, horários de corte e liga/desliga de cada resumo
         │   ├── RegrasResumo.cs       Prioridade de quem resume e os prompts
@@ -358,6 +357,7 @@ O Hermes vai crescer em estágios, cada um sendo uma versão que já funciona so
 - [ ] Apagar e renomear conversas, com título criado pela IA
 - [ ] Página com os provedores aceitos e onde conseguir cada chave
 - [ ] Anexos: imagem, áudio e arquivos
+- [ ] Favoritar modelos, que aparecem num grupo próprio no topo do seletor
 
 ### 🔜 v3.0 — Várias IAs ao mesmo tempo
 - [ ] Mandar a mesma mensagem para várias IAs e ver as respostas lado a lado

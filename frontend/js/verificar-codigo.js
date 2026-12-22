@@ -35,8 +35,8 @@ async function ConfirmarCodigo(codigo, email, tipo ) {
       sessionStorage.setItem("codigo", codigo)
       window.location.href = "redefinir-senha.html";
     } else if (tipo === "verificar_email") {
-      window.location.href = "chat.html";
-      alert("Cadastro realizado com sucesso!");
+      alert("Cadastro realizado com sucesso! Agora é só entrar.");
+      window.location.href = "login.html";
     }
   }
 }

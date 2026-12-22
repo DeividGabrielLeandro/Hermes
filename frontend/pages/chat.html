@@ -13,6 +13,7 @@
         <h1 id="identidade_hermes">Hermes</h1>
         <button id="ocultarBarraLateral" type="button">Ocultar</button>
         <button id="novaConversa" class="btn btn-dourado" type="button">+ Nova conversa</button>
+        <button id="geradorImagem" class="btn btn-dourado" type="button">Gerador de imagens</button>
         <input
           id="buscarConversas"
           name="busca"
@@ -23,14 +24,10 @@
         />
         <ul id="historico"></ul>
         <div class="informacoesExtra">
-          <button type="button" id="botaoChave">
-            <span>Chave de API</span>
-            <span id="status"></span>
-          </button>
-
           <div class="perfil">
             <span class="avatar">M</span>
             <h3 id="nomeUsuario">Seu nome</h3>
+            <a href="configuracoes.html" id="configuracoes">Configurações</a>
             <button id="sair" type="button">Sair</button>
           </div>
         </div>
@@ -48,55 +45,87 @@
         <div id="escolherModelo">
           <label for="selecionarModelo">Com qual IA você quer conversar?</label>
           <select id="selecionarModelo" name="modelo"></select>
+          <button type="button" id="favoritarModelo" aria-label="Favoritar modelo"></button>
+          <button type="button" id="filtrarFavoritos">Só favoritos</button>
+          <a href="configuracoes.html" class="semChave">Cadastrar uma chave</a>
+        </div>
+        <div id="barraEditando" hidden>
+          <span>Editando mensagem</span>
+          <button type="button" id="cancelarEdicao" aria-label="Cancelar edição">✕</button>
         </div>
         <div class="enviarMensagem">
           <textarea name="digitarMensagem" id="mensagem" placeholder="Escreva uma mensagem para o Hermes..."></textarea>
+          <button type="button" id="anexarImagem" aria-label="Anexar imagem"></button>
+          <input type="file" id="arquivoImagem" accept="image/*" hidden />
+          <button id="gravador" class="gravador">🎙️</button>
           <button type="button" id="enviar" aria-label="Enviar"></button>
         </div>
         <p class="aviso">O Hermes pode errar. Confira as informações importantes.</p>
       </div>
-      <dialog id="janelaChave">
-        <div id="etapaChave">
-          <h2>Sua chave de API</h2>
-          <p>
-            Sua chave de API é criptografada e guardada no servidor do Hermes. Ela só é usada para enviar as suas
-            mensagens ao provedor escolhido.
-          </p>
-          <div class="chaves-salvas">
-            <p class="titulo-chaves">Suas chaves</p>
-            <!-- Cada chave: <li><strong>NVIDIA</strong><span>13 modelos</span></li> -->
-            <ul id="listaChaves"></ul>
-            <p class="dica-chaves">
-              <span
-                ><strong>Dica:</strong> cadastre chaves de mais de um provedor. A memória do Hermes, que resume as suas
-                conversas, também usa as suas chaves. Se um provedor falhar ou bater o limite grátis, o Hermes passa
-                para o próximo, e as suas conversas continuam sendo lembradas.<br /><strong>Provedores aceitos:</strong>
-                NVIDIA, Groq, Gemini, OpenRouter e OpenAI.</span
-              >
-            </p>
-          </div>
-          <label for="novaChave">Nova chave</label>
-          <input
-            id="novaChave"
-            name="chave-api"
-            type="password"
-            autocomplete="new-password"
-            spellcheck="false"
-            data-lpignore="true"
-            data-1p-ignore
-          />
-          <label id="mensagemApiSalva"></label>
-          <button type="button" id="cancelarChave">Cancelar</button>
-          <button type="button" id="salvarChave">Salvar chave</button>
+
+      <div id="menuConversa" hidden>
+        <button id="renomearConversa" class="renomearConversa">Renomear este chat</button>
+        <button id="apagarConversa" class="apagarConversa">Excluir este chat</button>
+      </div>
+      <dialog id="janelaRenomear" class="janelaConversa">
+        <h2>Renomear conversa</h2>
+        <label for="novoTitulo">Novo nome</label>
+        <input id="novoTitulo" name="novo-titulo" type="text" maxlength="80" autocomplete="off" />
+        <div class="acoesJanela">
+          <button type="button" id="cancelarRenomear" class="botaoCancelar">Cancelar</button>
+          <button type="button" id="salvarRenomear" class="botaoConfirmar">Salvar</button>
+        </div>
+        <h1 id="feedback"></h1>
+      </dialog>
+      <dialog id="janelaApagar" class="janelaConversa perigo">
+        <h2>Apagar conversa?</h2>
+        <p>
+          A conversa
+          <strong id="tituloApagar"></strong>
+          e todas as mensagens dela serão apagadas. Isso não pode ser desfeito.
+        </p>
+        <div class="acoesJanela">
+          <button type="button" id="cancelarApagar" class="botaoCancelar">Cancelar</button>
+          <button type="button" id="confirmarApagar" class="botaoPerigo">Apagar</button>
         </div>
       </dialog>
+      <div id="menuMensagem" hidden>
+        <button id="apagarMensagem" class="apagarMensagem">Apagar mensagem</button>
+        <button id="editarMensagem" class="editarMensagem">Editar mensagem</button>
+      </div>
+
+      <dialog id="janelaEditar" class="janelaMensagem">
+        <h2>Renomear conversa</h2>
+        <label for="mensagemEditada">Novo nome</label>
+        <input id="mensagemEditada" name="mensagem-editada" type="text" maxlength="80" autocomplete="off" />
+        <div class="acoesJanela">
+          <button type="button" id="cancelarEditar" class="botaoCancelar">Cancelar</button>
+          <button type="button" id="salvarEditar" class="botaoConfirmar">Salvar</button>
+        </div>
+        <h1 id="feedbackEditar"></h1>
+      </dialog>
+
+      <dialog id="janelaApagarMensagem" class="janelaConversa perigo">
+        <h2>Apagar mensagem?</h2>
+        <p>
+          <strong id="trechoApagar"></strong>
+          Todas as mensagens enviadas após, serão deletadas
+        </p>
+        <div class="acoesJanela">
+          <button type="button" id="cancelarApagarMensagem" class="botaoCancelar">Cancelar</button>
+          <button type="button" id="confirmarApagarMensagem" class="botaoPerigo">Apagar</button>
+        </div>
+        <p id="feedbackApagarMensagem"></p>
+      </dialog>
     </div>
+    <img id="mascote" src="../images/hermesMascote/parado-1.png" alt="" aria-hidden="true" draggable="false" />
+
     <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
     <script src="../js/config.js"></script>
     <script src="../js/script.js"></script>
     <script src="../js/chat.js"></script>
+    <script src="../js/mascoteHermes.js"></script>
   </body>
 </html>

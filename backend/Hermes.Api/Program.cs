@@ -9,6 +9,7 @@ using System.Security.Claims;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Hermes.Api.Contexto;
+using Microsoft.Extensions.Caching.Memory;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,7 +21,8 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
         policy.WithOrigins("http://127.0.0.1:5500", "https://hermes-ia-chat.netlify.app", "https://hermes-b1r.pages.dev")
               .AllowAnyHeader()
-              .AllowAnyMethod());
+              .AllowAnyMethod()
+              .WithExposedHeaders("X-Conversa-Id"));
 });
 var connectionString = builder.Configuration.GetConnectionString("Hermes")
     ?? throw new InvalidOperationException("Connection string 'Hermes' não encontrada.");
@@ -36,6 +38,7 @@ builder.Services.AddScoped<ContextoServices>();
 builder.Services.AddScoped<ConfigMemoria>();
 builder.Services.AddScoped<MemoriaServices>();
 builder.Services.AddScoped<RegrasResumo>();
+builder.Services.AddMemoryCache();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opcoes =>
@@ -103,8 +106,9 @@ app.MapPost("/api/auth/login", async (LoginRequest dados, UsuarioServices usuari
                 return Results.Unauthorized();
             }
         }
-        catch
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.Message);
             return Results.Problem();
         }
     });
@@ -196,7 +200,7 @@ app.MapPost("/api/auth/redefinir-senha", async (RedefinirSenha dados, UsuarioSer
     });
 app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem dados, UsuarioServices usuarios,
 ConversaServices conversa, ChaveServices chave, OpenAiServices openIA, ContextoServices Contexto, ConfigMemoria config,
-MemoriaServices memoria, RegrasResumo resumo) =>
+MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
     {
         try
         {
@@ -206,15 +210,21 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             string resumoPasta = "";
             string resumoGeral = "";
             string resumoParaIA = "";
+            bool conversaNova = false;
 
             string email = usuario.FindFirst("email")!.Value;
-            var nome = await usuarios.BuscarNome(email);
+            var perfilUsuario = await usuarios.BuscarPerfil(email);
+
+            var infoConfig = await config.BuscarConfig(email);
+            if (infoConfig != null)
+                config.AlimentarConfig(infoConfig);
 
             // 1. Conversa: cria uma nova ou confere se a antiga é do usuário
             int? conversaId = dados.idConversa;
             if (conversaId == null)
             {
-                conversaId = await conversa.CriarConversa(dados.Mensagem, email, dados.Modelo, dados.Provedor);
+                conversaNova = true;
+                conversaId = await conversa.CriarConversa("Nova conversa", email, dados.Modelo, dados.Provedor);
             }
             else if (!await conversa.ConversaPertence(conversaId.Value, email))
             {
@@ -234,12 +244,13 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             string apiKey = chaveCerta.Chave;
 
             // 4. O endereço do provedor
-            var provedor = ListaProvedores.Encontrar(apiKey);
+            var provedor = ListaProvedores.VerificarNome(chaveCerta.Provedor);
             if (provedor == null)
                 return Results.BadRequest("Chave não reconhecida.");
 
             // 5. Instrução + histórico
-            string instrucao = resumo.promptInformações(infoModelo.Provedor, infoModelo.Modelo, nome!);
+            bool temPesquisa = chaveUsuario.Any(c => c.Provedor == "Tavily");
+            string instrucao = resumo.promptInformações(infoModelo.Provedor, infoModelo.Modelo, perfilUsuario.Nome, temPesquisa);
 
             if (config.ContextoConversa)
             {
@@ -262,33 +273,96 @@ MemoriaServices memoria, RegrasResumo resumo) =>
             if (resumoPasta != "")
                 resumoParaIA += $"[Resumo das outras conversas do usuário com este provedor] \n {resumoPasta}\n";
             if (resumoGeral != "")
-                resumoParaIA += $"[Resumo geral de todas as conversas, com todas as IAs]\n {resumoGeral} \n";
+                resumoParaIA += $"[Quem é o usuário: perfil feito pelo Hermes a partir de todas as conversas]\n {resumoGeral} \n";
             if (resumoParaIA != "")
                 instrucao += "\n\nMEMÓRIA (resumos que o próprio Hermes fez das conversas do usuário):\n" + resumoParaIA;
+            httpContext.Response.Headers["X-Conversa-Id"] = conversaId.ToString();
+            bool semCredito = false;
+            bool limiteMinuto = false;
             do
             {
                 try
                 {
+
+                    // Leitor de imagem
+                    string endpoint = provedor.Endpoint;
+                    string modelo = infoModelo.Modelo;
+                    if (dados.Imagem != null)
+                    {
+
+                        foreach (var item in ListaProvedores.ModelosLeitor)
+                        {
+                            var chaveLeitor = chaveUsuario.FirstOrDefault(c => c.Provedor == item.Nome);
+                            if (chaveLeitor == null) continue;
+
+                            endpoint = item.Endpoint;
+                            modelo = item.Modelo;
+                            apiKey = chaveLeitor.Chave;
+                            break;
+                        }
+
+                    }
+
+
                     var contexto = await conversa.ListarMensagens(conversaId.Value);
-                    contexto.Add(new MensagemResumo("user", dados.Mensagem));
-                    contexto.Insert(0, new MensagemResumo("system", instrucao));
+                    contexto.Add(new MensagemResumo("user", dados.Mensagem, null));
+                    contexto.Insert(0, new MensagemResumo("system", instrucao, null));
 
+                    await foreach (var pedaco in openIA.Enviar(endpoint, apiKey, modelo, contexto, email, dados.Imagem))
+                    {
+                        resposta += pedaco;
+                        await httpContext.Response.WriteAsync(pedaco);
+                        await httpContext.Response.Body.FlushAsync();
 
-                    resposta = await openIA.Enviar(provedor.Endpoint, apiKey, infoModelo.Modelo, contexto);
+                    }
 
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     tentativas++;
-                    await Task.Delay(2000);
+                    Console.WriteLine(ex.Message);
+
+                    // 402 = o provedor quer crédito: tentar de novo não resolve
+                    if (ex.Message.Contains("O provedor recusou (402)"))
+                        semCredito = true;
+                    // 429 = bateu o limite do provedor: repetir agora só gasta mais
+                    else if (ex.Message.Contains("O provedor recusou (429)"))
+                        limiteMinuto = true;
+                    else
+                        await Task.Delay(2000);
                 }
 
-            } while (tentativas <= 2 && resposta == "");
+            } while (tentativas <= 2 && resposta == "" && !semCredito && !limiteMinuto);
             if (resposta != "")
             {
-                await conversa.SalvarMensagem(conversaId.Value, "user", dados.Mensagem);
+                string textoSalvo = dados.Imagem != null ? "🖼️ Imagem enviada\n\n" + dados.Mensagem : dados.Mensagem;
+                await conversa.SalvarMensagem(conversaId.Value, "user", textoSalvo);
 
-                await conversa.SalvarMensagem(conversaId.Value, "model", resposta);
+                string respostaSalva = openIA.Pesquisou ? "🔎 Pesquisou na internet\n\n" + resposta : resposta;
+                await conversa.SalvarMensagem(conversaId.Value, "model", respostaSalva);
+
+                foreach (var nome in resumo.PrioridadeResumo)
+                {
+                    try
+                    {
+                        var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == nome);
+                        if (chaves == null) continue;
+
+                        var modelo = ListaProvedores.EncontrarContexto(chaves.Chave);
+                        if (modelo == null) continue;
+                        if (conversaNova)
+                        {
+                            var Titulo = await Contexto.GerarTitulo(modelo.Endpoint, chaves.Chave, modelo.Modelo, dados.Mensagem, resposta, email, conversaId.Value);
+                            if (Titulo)
+                                break;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(ex);
+
+                    }
+                }
 
                 try
                 {
@@ -303,8 +377,7 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 {
                     Console.WriteLine($"[resumo falhou: {ex.Message}]");
                 }
-
-                return Results.Ok(new { resposta, conversaId });
+                return Results.Empty;
             }
             else
             {
@@ -312,16 +385,22 @@ MemoriaServices memoria, RegrasResumo resumo) =>
                 {
                     await conversa.DeletarConversa(conversaId.Value, email);
                 }
+                if (semCredito)
+                    return Results.BadRequest("O provedor recusou por falta de crédito. Esse modelo pode ser pago, ou o crédito da sua conta nesse provedor acabou. Escolha outro modelo ou confira o seu crédito no site do provedor.");
+
+                if (limiteMinuto)
+                    return Results.BadRequest("Você bateu o limite de uso desse provedor. Espere um minuto e tente de novo. Se continuar, o limite do dia pode ter acabado: escolha um modelo de outro provedor. Pra gastar menos, diminua as mensagens recentes ou desligue algum resumo nas [Configurações](configuracoes.html).");
+
                 return Results.BadRequest("A API deu problema ao retornar a mensagem, tente novamente mais tarde.");
 
             }
 
-
-
-
         }
         catch (Exception ex)
         {
+            Console.WriteLine(ex);
+            if (httpContext.Response.HasStarted)
+                return Results.Empty;
             return Results.Problem(ex.Message);
         }
 
@@ -344,6 +423,66 @@ app.MapPost("/api/conversas", async (ClaimsPrincipal usuario, EnviarMensagem dad
         }
 
     }).RequireAuthorization();
+app.MapPost("/api/conversas/opcoes/conversa", async (ClaimsPrincipal usuario, AcaoConversa dados, ConversaServices conversa) =>
+{
+    try
+    {
+        bool resposta = false;
+        string email = usuario.FindFirst("email")!.Value;
+
+        int? conversaId = dados.idConversa;
+        if (conversaId == null)
+            return Results.BadRequest();
+
+
+        if (dados.acao == "apagar")
+        {
+            resposta = await conversa.ApagarConversa(conversaId.Value, email);
+        }
+        else if (dados.acao == "renomear" && !string.IsNullOrWhiteSpace(dados.novoTitulo))
+        {
+            resposta = await conversa.RenomearConversa(conversaId.Value, email, dados.novoTitulo!);
+        }
+
+        if (resposta != false)
+            return Results.Ok();
+
+        return Results.BadRequest("Ocorreu um erro, tente novamente.");
+
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapPost("/api/conversas/opcoes/mensagem", async (ClaimsPrincipal usuario, AcaoMensagem dados, ConversaServices conversa) =>
+{
+    try
+    {
+        bool resposta = false;
+        string email = usuario.FindFirst("email")!.Value;
+
+        long? mensagemId = dados.idMensagem;
+        if (mensagemId == null)
+            return Results.BadRequest();
+
+        resposta = await conversa.ApagarMensagem(mensagemId.Value, email);
+
+        if (resposta != false)
+            return Results.Ok();
+
+        return Results.BadRequest("Ocorreu um erro, tente novamente.");
+
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
 app.MapPost("/api/conversas/abrir", async (ClaimsPrincipal usuario, EnviarMensagem dados, ConversaServices conversa) =>
 {
     try
@@ -368,16 +507,31 @@ app.MapPost("/api/conversas/abrir", async (ClaimsPrincipal usuario, EnviarMensag
 
 }).RequireAuthorization();
 
-app.MapPost("/api/chaves", async (ClaimsPrincipal usuario, ApiKey dados, ChaveServices chave) =>
+app.MapPost("/api/chaves", async (ClaimsPrincipal usuario, ApiKey dados, ChaveServices chave, IMemoryCache cache) =>
 {
     try
     {
+        string finalChave = "";
         string email = usuario.FindFirst("email")!.Value;
         var provedor = ListaProvedores.Encontrar(dados.apiKey);
-        if (string.IsNullOrWhiteSpace(dados.apiKey) || dados.apiKey.Length < 20 || provedor == null)
+        if (string.IsNullOrWhiteSpace(dados.apiKey) || dados.apiKey.Length < 20)
             return Results.BadRequest("Chave inválida.");
 
-        string finalChave = await chave.SalvarChave(dados.apiKey, email, provedor.Nome);
+        cache.Remove("modelos:" + email);
+        if (provedor == null)
+        {
+            var provedores = ListaProvedores.EncontrarProvedorSemPrefixo();
+            bool resposta = provedores.Contains(dados.provedor!);
+
+            if (resposta == false)
+                return Results.BadRequest("Chave inválida.");
+            else
+                finalChave = await chave.SalvarChave(dados.apiKey, email, dados.provedor!);
+            return Results.Ok(new { finalChave });
+
+        }
+
+        finalChave = await chave.SalvarChave(dados.apiKey, email, provedor.Nome);
         return Results.Ok(new { finalChave });
     }
     catch (Exception ex)
@@ -387,13 +541,38 @@ app.MapPost("/api/chaves", async (ClaimsPrincipal usuario, ApiKey dados, ChaveSe
     }
 
 }).RequireAuthorization();
-app.MapPost("/api/usuario/nome", async (ClaimsPrincipal usuario, UsuarioServices usuarios) =>
+
+app.MapPost("/api/chaves/provedores", (ApiKey dados) =>
+{
+    try
+    {
+        var provedor = ListaProvedores.Encontrar(dados.apiKey);
+        if (provedor == null)
+        {
+            return Results.Ok(ListaProvedores.EncontrarProvedorSemPrefixo());
+        }
+
+        return Results.Ok(provedor.Nome);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+
+app.MapPost("/api/usuario/perfil/buscar", async (ClaimsPrincipal usuario, UsuarioServices usuarios) =>
 {
     try
     {
         string email = usuario.FindFirst("email")!.Value;
-        var nome = await usuarios.BuscarNome(email);
-        return Results.Ok(new { nome });
+        var perfil = await usuarios.BuscarPerfil(email);
+
+        if (perfil.FotoURL == null)
+            return Results.Ok(new { perfil.Nome });
+        else
+            return Results.Ok(new { perfil.Nome, perfil.FotoURL });
 
     }
     catch (Exception ex)
@@ -403,25 +582,203 @@ app.MapPost("/api/usuario/nome", async (ClaimsPrincipal usuario, UsuarioServices
     }
 
 }).RequireAuthorization();
-app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuarios, ChaveServices chave) =>
+app.MapPost("/api/usuario/perfil/salvar", async (ClaimsPrincipal usuario, UsuarioServices usuarios, AtualizarPerfil perfil) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+
+        bool perfilAlterado = await usuarios.AlterarFoto(perfil.fotoURL, email, perfil.nome);
+        if (!perfilAlterado)
+            return Results.BadRequest("Ocorreu um problema, tente novamente");
+
+
+        return Results.Ok();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuarios, ChaveServices chave, OpenAiServices openAi, IMemoryCache cache) =>
 {
     try
     {
         List<Provedor> provedores = new List<Provedor>();
         string email = usuario.FindFirst("email")!.Value;
+
+
+        if (cache.TryGetValue("modelos:" + email, out List<Provedor>? guardado))
+        {
+            return Results.Ok(new { provedores = guardado });
+        }
+
         var chaves = await chave.ObterChave(email);
+        bool algumFalhou = false;
 
         foreach (var item in chaves)
         {
-            var provedor = ListaProvedores.Encontrar(item.Chave);
-            if (provedor == null)
+            var Provedores = ListaProvedores.VerificarNome(item.Provedor);
+            if (Provedores == null)
                 continue;
 
-            provedores.Add(provedor);
+            if (Provedores.Nome == "Tavily")
+            {
+                provedores.Add(Provedores);
+                continue;
+            }
+            List<string>? modelos = null;
+            try
+            {
+                modelos = await openAi.ListarModelos(Provedores.Endpoint, item.Chave);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[modelos do {Provedores.Nome}: {ex.Message}]");
+            }
+
+            if (modelos == null)
+            {
+                algumFalhou = true;
+                continue;
+            }
+
+            List<string> modelosAceitos = new List<string>();
+            foreach (var modelo in modelos)
+            {
+                var testeModelos = ListaProvedores.ModelosDescartados(modelo);
+                if (testeModelos == false)
+                {
+                    modelosAceitos.Add(modelo);
+                }
+            }
+            ;
+            var modelosProvedores = Provedores with { Modelos = modelosAceitos };
+            provedores.Add(modelosProvedores);
+        }
+        // se algum provedor falhou, guarda por pouco tempo pra ele poder voltar logo
+        cache.Set("modelos:" + email, provedores, algumFalhou ? TimeSpan.FromMinutes(2) : TimeSpan.FromHours(6));
+        return Results.Ok(new { provedores });
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapPost("/api/config/salvar", async (ClaimsPrincipal usuario, UsuarioServices usuarios, Config novaConfig, ConfigMemoria config) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+
+        var resposta = await config.SalvarConfig(email, novaConfig);
+        if (!resposta)
+            return Results.BadRequest("Ocorreu um erro ao salvar, tente novamente");
+
+        return Results.Ok();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+
+app.MapPost("/api/config/buscar", async (ClaimsPrincipal usuario, UsuarioServices usuarios, ConfigMemoria config) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+        var infoConfig = await config.BuscarConfig(email);
+
+        if (infoConfig == null)
+            infoConfig = new ConfigMemoria.ConfiguracaoMemoria(false, true, true, 400, 500, 300, 15);
+
+        return Results.Ok(infoConfig);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapPost("/api/audio", async (ClaimsPrincipal usuario, IFormFile audio, ChaveServices chave, OpenAiServices openAi) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+
+        var chaveUsuario = await chave.ObterChave(email);
+        var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Groq");
+        if (chaves == null) return Results.BadRequest();
+
+        var audioTranscrito = await openAi.Transcrever(chaves.Chave, audio);
+        return Results.Ok(new { audioTranscrito });
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization().DisableAntiforgery();
+app.MapPost("/api/imagem", async (ClaimsPrincipal usuario, ChaveServices chave, OpenAiServices openAi, GerarImagem img) =>
+{
+    try
+    {
+        var imagem = "";
+        string email = usuario.FindFirst("email")!.Value;
+
+        var chaveUsuario = await chave.ObterChave(email);
+        var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Pollinations");
+        if (chaves == null) return Results.BadRequest("Você precisa cadastrar uma chave do Pollinations.");
+
+        var provedor = ListaProvedores.VerificarNome(chaves.Provedor);
+        if (provedor == null) return Results.BadRequest("Chave não reconhecida.");
+
+        foreach (var modelo in ListaProvedores.ModelosImagem)
+        {
+            try
+            {
+                imagem = await openAi.GerarImagem(chaves.Chave, modelo, img.Prompt);
+                break;
+            }
+            catch (Exception ex)
+            {
+                System.Console.WriteLine(ex.Message);
+            }
         }
 
+        if (imagem == "")
+            return Results.Problem("Nenhum modelo conseguiu gerar a imagem.");
 
-        return Results.Ok(new { provedores });
+
+        return Results.Ok(new { imagem });
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+app.MapDelete("/api/usuario/perfil/apagar", async (ClaimsPrincipal usuario, ConversaServices conversa) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+        bool ApagarConta = await conversa.ApagarConta(email);
+
+        if (ApagarConta)
+            return Results.Ok();
+        else
+            return Results.BadRequest("Ocorreu um erro ao apagar conta");
     }
     catch (Exception ex)
     {

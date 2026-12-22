@@ -1,5 +1,15 @@
 const erro = document.getElementById("form-erro");
 const formulario = document.getElementById("cadastro");
+const aceitarTermos = document.getElementById("aceitarTermos");
+const criarConta = document.getElementById("criarConta");
+
+// o botão de criar conta só funciona com a caixinha dos termos marcada
+function liberarCadastro() {
+  criarConta.disabled = !aceitarTermos.checked;
+}
+
+aceitarTermos.addEventListener("change", liberarCadastro);
+liberarCadastro();
 
 function senhaConfirmada(senha, senha_confirmada) {
   if (senha === senha_confirmada) {

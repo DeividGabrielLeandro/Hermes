@@ -1,0 +1,209 @@
+/* =========================================================
+   Termos de uso e política de privacidade
+   Índice fixo à esquerda e o texto numa coluna confortável de ler.
+   ========================================================= */
+.topo-termos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100% - 64px, 1080px);
+  height: 92px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--linha-suave);
+}
+
+.corpo-termos {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 80px;
+  width: min(100% - 64px, 1080px);
+  margin: 0 auto;
+  padding: 64px 0 120px;
+}
+
+/* Índice */
+.indice {
+  position: sticky;
+  top: 32px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+}
+
+.indice a {
+  padding: 6px 0;
+  color: var(--texto-2);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.indice a:hover {
+  color: var(--dourado-texto);
+}
+
+.indice .indice-parte {
+  color: var(--texto-forte);
+  font-weight: 600;
+}
+
+.indice .indice-parte:not(:first-child) {
+  margin-top: 24px;
+}
+
+/* Texto */
+.corpo-termos main {
+  max-width: 680px;
+}
+
+.corpo-termos article,
+.corpo-termos section {
+  scroll-margin-top: 32px;
+}
+
+#privacidade {
+  margin-top: 96px;
+  padding-top: 96px;
+  border-top: 1px solid var(--linha);
+}
+
+.corpo-termos h1 {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1.15;
+}
+
+.corpo-termos h2 {
+  margin: 48px 0 12px;
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.corpo-termos main p,
+.corpo-termos main li {
+  color: var(--texto);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.corpo-termos main p {
+  margin: 0 0 16px;
+}
+
+.corpo-termos main .atualizado {
+  margin: 14px 0 28px;
+  color: var(--texto-2);
+  font-size: 14px;
+}
+
+.corpo-termos main .abertura {
+  font-size: 18px;
+}
+
+.corpo-termos main ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+.corpo-termos main li {
+  margin-bottom: 8px;
+}
+
+.corpo-termos main li::marker {
+  color: var(--dourado-texto);
+}
+
+.corpo-termos strong {
+  color: var(--texto-forte);
+  font-weight: 600;
+}
+
+.corpo-termos main a {
+  color: var(--dourado-texto);
+  text-underline-offset: 3px;
+}
+
+.pagina-termos a:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+/* Aviso sobre o uso dos dados pelos provedores */
+.corpo-termos main .destaque {
+  margin: 24px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--dourado);
+  background: var(--superficie);
+}
+
+.tabela {
+  margin: 0 0 20px;
+  overflow-x: auto;
+}
+
+.tabela table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.tabela th,
+.tabela td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela th {
+  color: var(--texto-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tabela td:first-child {
+  width: 42%;
+  color: var(--texto-forte);
+  font-weight: 500;
+}
+
+@media (max-width: 800px) {
+  .topo-termos {
+    width: calc(100% - 40px);
+    height: 72px;
+  }
+
+  .corpo-termos {
+    display: block;
+    width: calc(100% - 40px);
+    padding: 28px 0 80px;
+  }
+
+  /* No celular o índice mostra só as duas partes */
+  .indice {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 24px;
+    margin-bottom: 36px;
+  }
+
+  .indice a:not(.indice-parte) {
+    display: none;
+  }
+
+  .indice .indice-parte,
+  .indice .indice-parte:not(:first-child) {
+    margin: 0;
+    padding: 12px 0;
+    color: var(--dourado-texto);
+  }
+
+  #privacidade {
+    margin-top: 64px;
+    padding-top: 64px;
+  }
+}
