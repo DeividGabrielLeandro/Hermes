@@ -8,11 +8,13 @@ using Hermes.Api.Contexto;
 
 namespace Hermes.Api.Services
 {
+
     public record ConversaResumo(int Id, string Titulo, string Provedor, string Modelo);
     public record MensagemResumo(string Papel, string Conteudo, long? Id);
     public record ModeloConversa(string Provedor, string Modelo);
     public class ConversaServices
     {
+        public int? IdConversa { get; set; }
         private readonly NpgsqlDataSource banco;
         private readonly ChaveServices cripto;
         private readonly ConfigMemoria config;
@@ -76,7 +78,9 @@ namespace Hermes.Api.Services
         {
             await using var conn = await banco.OpenConnectionAsync();
             var sql = @"INSERT INTO mensagens (conversa_id, papel, conteudo)
-                        VALUES (@conversa_id, @papel, @conteudo)";
+                        VALUES (@conversa_id, @papel, @conteudo);
+                        UPDATE conversas SET atualizado_em = now() 
+                        WHERE id = @conversa_id";
             await using var comando = new NpgsqlCommand(sql, conn);
 
             comando.Parameters.AddWithValue("conversa_id", conversa_id);
@@ -290,7 +294,7 @@ namespace Hermes.Api.Services
             await using var comando = new NpgsqlCommand(sql, conn);
             comando.Parameters.AddWithValue("email", email);
 
-            int linhas = await comando.ExecuteNonQueryAsync(); 
+            int linhas = await comando.ExecuteNonQueryAsync();
             return linhas > 0;
         }
     }

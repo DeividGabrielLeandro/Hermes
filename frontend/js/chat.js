@@ -52,6 +52,61 @@ principal.addEventListener("click", (evento) => {
 // Parte referente ao histórico (lista de conversas, abrir conversa e nova conversa)
 // ============================================================
 const novaConversa = document.getElementById("novaConversa");
+const historico = document.getElementById("historico");
+historico.classList.add("carregando");
+
+async function criarChat(id, modelo) {
+  const usuario = {
+    idConversa: id,
+    modelo: modelo,
+    provedor: listaModelos.selectedOptions[0].dataset.provedor,
+  };
+  const jsonString = JSON.stringify(usuario, null, 2);
+
+  let resposta;
+  try {
+    resposta = await fetch(API_URL + "/api/auth/chat-bot/buscar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: jsonString,
+    });
+  } catch (erro) {
+    return false;
+  }
+  if (resposta.status === 200) {
+    const novoId = await resposta.json();
+
+    if (idConversa === null && novoId !== null) {
+      document.getElementById("provedorApi").textContent = modelo;
+    }
+    idConversa = novoId;
+
+    carregarHistorico(email);
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+}
+
+const titulosAntigos = {}; 
+
+async function escreverTitulo(elemento, tituloAntigo, tituloNovo) {
+  const conversaDoTitulo = idConversa;
+  let tituloAntigoCaracteres = tituloAntigo.length - 1;
+  let tituloNovoCaracteres = tituloNovo.length;
+
+  for (let i = tituloAntigoCaracteres; i >= 0; i--) {
+    elemento.textContent = tituloAntigo.slice(0, i);
+    await new Promise((pronto) => setTimeout(pronto, 35));
+    if (elemento === titulo && idConversa !== conversaDoTitulo) return;
+  }
+  for (let i = 0; i <= tituloNovoCaracteres; i++) {
+    elemento.textContent = tituloNovo.slice(0, i);
+    await new Promise((pronto) => setTimeout(pronto, 35));
+    if (elemento === titulo && idConversa !== conversaDoTitulo) return;
+  }
+}
 
 async function carregarHistorico(email) {
   const usuario = {
@@ -70,7 +125,6 @@ async function carregarHistorico(email) {
 
   if (resposta.status === 200) {
     const lista = await resposta.json();
-    const historico = document.getElementById("historico");
 
     historico.innerHTML = "";
     const pastas = {};
@@ -85,8 +139,16 @@ async function carregarHistorico(email) {
       botao.textContent = item.titulo;
       botaoOpcoes.textContent = "...";
 
+      const tituloAntigo = titulosAntigos[item.id];
+      if (tituloAntigo && tituloAntigo !== item.titulo) {
+        escreverTitulo(botao, tituloAntigo, item.titulo);
+      }
+      titulosAntigos[item.id] = item.titulo;
+
       if (item.id === idConversa) {
-        titulo.textContent = item.titulo;
+        if (titulo.textContent !== item.titulo) {
+          escreverTitulo(titulo, titulo.textContent, item.titulo);
+        }
         botao.classList.add("ativa");
       }
 
@@ -99,7 +161,30 @@ async function carregarHistorico(email) {
         document.getElementById("provedorApi").textContent = item.modelo;
         tirarDestaque();
         botao.classList.add("ativa");
-        carregarConversa(item.id, email);
+        painel.innerHTML = "";
+        painel.classList.add("carregando");
+
+        const tamanho = localStorage.getItem("tamanhos");
+        let esqueletoMensagem = JSON.parse(tamanho) || {};
+        const gaveta = esqueletoMensagem[item.id];
+
+        if (gaveta) {
+          gaveta.forEach((item) => {
+            let span = document.createElement("span");
+            span.className = "esqueleto " + item.tipo;
+            span.style.setProperty("--altura", item.altura + "px");
+            span.style.setProperty("--largura", item.largura + "px");
+            painel.appendChild(span);
+          });
+          painel.scrollTop = painel.scrollHeight;
+        }
+
+        carregarConversa(item.id, email).finally(() => {
+          if (idConversa === item.id) {
+            painel.classList.remove("carregando");
+            painel.querySelectorAll(".esqueleto").forEach((el) => el.remove());
+          }
+        });
       });
 
       botaoOpcoes.addEventListener("click", (evento) => {
@@ -148,7 +233,9 @@ async function carregarHistorico(email) {
   if (resposta.status === 401) return sessaoExpirou();
 }
 
-carregarHistorico(email);
+carregarHistorico(email).finally(() => {
+  historico.classList.remove("carregando");
+});
 
 async function carregarConversa(id, email) {
   const usuario = {
@@ -167,13 +254,29 @@ async function carregarConversa(id, email) {
     },
     body: jsonString,
   });
+  const tamanhoMensagens = [];
+  const tamanho = localStorage.getItem("tamanhos");
+
   if (resposta.status === 200) {
     const lista = await resposta.json();
+    if (idConversa !== id) return;
     painel.innerHTML = "";
     for (const item of lista) {
       const classe = item.papel === "user" ? "mensagemUsuario" : "mensagemAPI";
       mostrarMensagem(item.conteudo, classe, item.id);
+
+      const mensagem = {
+        tipo: item.papel === "user" ? "usuario" : "resposta",
+        altura: painel.lastElementChild.offsetHeight,
+        largura: painel.lastElementChild.offsetWidth,
+      };
+      tamanhoMensagens.push(mensagem);
     }
+    painel.scrollTop = painel.scrollHeight;
+    let esqueletoMensagem = JSON.parse(tamanho) || {};
+    esqueletoMensagem[id] = tamanhoMensagens.slice(-10);
+
+    localStorage.setItem("tamanhos", JSON.stringify(esqueletoMensagem));
   }
   if (resposta.status === 401) return sessaoExpirou();
 }
@@ -186,6 +289,7 @@ function tirarDestaque() {
 
 novaConversa.addEventListener("click", (evento) => {
   evento.preventDefault();
+  painel.classList.remove("carregando");
   if (mensagemEditando) cancelarEdicao.click();
   principal.classList.remove("modoImagem");
   modoImagem = false;
@@ -380,6 +484,29 @@ function mostrarMensagem(texto, classe, mensagemID) {
   });
 }
 
+function separarPalavras(caixa) {
+  for (let no of [...caixa.childNodes]) {
+    if (no.nodeType === Node.TEXT_NODE) {
+      const novo = document.createDocumentFragment();
+
+      for (const pedaco of no.textContent.split(/(\s+)/)) {
+        if (pedaco.trim() === "") {
+          novo.append(pedaco);
+        } else {
+          const span = document.createElement("span");
+          span.classList.add("palavra");
+          span.textContent = pedaco;
+          novo.append(span);
+        }
+      }
+      no.replaceWith(novo);
+    } else if (no.nodeName === "PRE") {
+      no.firstElementChild.classList.add("palavra");
+    } else {
+      separarPalavras(no);
+    }
+  }
+}
 async function enviarJSON(textoMensagem, email, modelo, imagem) {
   if (enviar.disabled) return;
   enviar.disabled = true;
@@ -421,7 +548,6 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
   }
 
   if (resposta.status === 200) {
-    const novoId = Number(resposta.headers.get("X-Conversa-Id"));
     await carregarHistorico(email);
 
     const leitor = resposta.body.getReader();
@@ -432,29 +558,47 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
     mensagemAPI.className = "mensagemAPI";
     if (idConversa === conversaDeOrigem) painel.appendChild(mensagemAPI);
 
-    while (true) {
-      const parte = await leitor.read();
-      if (parte.done) break;
-      const texto = decodificador.decode(parte.value, { stream: true });
-      mensagem += texto;
-
+    let horas = [];
+    function desenhar() {
       if (idConversa === conversaDeOrigem) {
         mensagemAPI.innerHTML = DOMPurify.sanitize(marked.parse(mensagem));
         for (const bloco of mensagemAPI.querySelectorAll("pre code")) {
           hljs.highlightElement(bloco);
         }
+        separarPalavras(mensagemAPI);
+        const agora = performance.now();
+        const palavras = mensagemAPI.querySelectorAll(".palavra");
 
-        painel.scrollTop = painel.scrollHeight;
+        let ritmo = Math.min(30, 3000 / palavras.length);
+
+        for (let i = horas.length; i < palavras.length; i++) {
+          const anterior = horas[i - 1] || 0;
+          horas[i] = Math.max(agora, anterior + ritmo);
+        }
+        for (let i = 0; i < palavras.length; i++) {
+          palavras[i].style.animationDelay = horas[i] - agora + "ms";
+        }
       }
     }
-    if (conversaDeOrigem === null && idConversa === null) {
-      document.getElementById("provedorApi").textContent = modelo;
-    }
-    if (idConversa === conversaDeOrigem) {
-      idConversa = novoId;
-      await carregarConversa(idConversa, email);
-    }
 
+    let relogio = setInterval(() => {
+      desenhar();
+    }, 50);
+
+    while (true) {
+      const parte = await leitor.read();
+      if (parte.done) break;
+      const texto = decodificador.decode(parte.value, { stream: true });
+      mensagem += texto;
+    }
+    clearInterval(relogio);
+    desenhar();
+
+    const ultima = horas[horas.length - 1] || 0;
+    const falta = ultima + 240 - performance.now();
+    await new Promise((pronto) => setTimeout(pronto, falta));
+
+    if (idConversa === conversaDeOrigem) await carregarConversa(idConversa, email);
     carregarHistorico(email);
   } else if (resposta.status === 400) {
     mostrarMensagem(await resposta.json(), "mensagemAPI");
@@ -493,6 +637,7 @@ enviar.addEventListener("click", async (evento) => {
     if (!texto) return;
     mensagem.value = "";
     mostrarMensagem(texto, "mensagemUsuario");
+    enviar.disabled = true;
     const deuCerto = await criarImagem(texto);
 
     if (!deuCerto && modoImagem) {
@@ -504,6 +649,7 @@ enviar.addEventListener("click", async (evento) => {
       );
       mensagem.value = texto;
     }
+    enviar.disabled = false;
     return;
   }
 
@@ -519,7 +665,9 @@ enviar.addEventListener("click", async (evento) => {
     );
     return;
   }
-
+  if (idConversa === null) {
+    await criarChat(idConversa, listaModelos.value);
+  }
   enviarJSON(texto, email, listaModelos.value, fotoEscolhida);
 
   fotoEscolhida = null;
@@ -794,7 +942,10 @@ async function comecarGravar() {
         faixa.stop();
       }
       audioBlob = new Blob(audioChunks, { type: "audio/webm" });
-      transcreverAudio(audioBlob, email);
+      barraEnviar.classList.add("transcrevendo");
+      transcreverAudio(audioBlob, email).finally(() => {
+        barraEnviar.classList.remove("transcrevendo");
+      });
     };
 
     mediaRecorder.start();
@@ -870,6 +1021,7 @@ async function criarImagem(prompt) {
     caixaImagem.className = "mensagemAPI imagemGerada";
 
     const imagem = document.createElement("img");
+    imagem.onload = () => (painel.scrollTop = painel.scrollHeight);
     imagem.src = dados.imagem;
 
     const baixar = document.createElement("a");
@@ -892,6 +1044,8 @@ async function criarImagem(prompt) {
 
 geradorImagem.addEventListener("click", (evento) => {
   evento.preventDefault();
+  painel.classList.remove("carregando");
+  if (mensagemEditando) cancelarEdicao.click();
 
   idConversa = null;
   painel.innerHTML = "";

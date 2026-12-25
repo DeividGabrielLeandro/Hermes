@@ -98,7 +98,6 @@ body {
   color: var(--texto);
 }
 
-/* Botão de tema no canto de cima da barra */
 .BarraLateral .btn-tema {
   position: absolute;
   top: 28px;
@@ -159,7 +158,6 @@ body {
 }
 
 /* Opção aberta: o JS coloca a classe "ativo" no botão (ou na div dele) */
-/* Quando a página abre nenhuma tem "ativo", e a do Perfil fica marcada */
 .BarraLateral > div:has(button.ativo),
 .BarraLateral:not(:has(.ativo)) > .perfil,
 .BarraLateral > div.ativo {
@@ -640,7 +638,6 @@ body:not(:has(.BarraLateral .ativo)) .Principal > div:not(.perfilPrincipal) {
     min-height: 40px;
   }
 
-  /* As quatro opções numa linha só */
   .BarraLateral {
     column-gap: 2px;
   }
@@ -1367,10 +1364,65 @@ label[for="novaChave"] {
   }
 }
 
-/* ===== Toque: botões com pelo menos 40px ===== */
 @media (hover: none) {
   .botaoFoto,
   .linkChave {
     min-height: 40px;
+  }
+}
+
+.Principal > div {
+  animation: aba-entrar var(--tempo-normal) var(--curva-entrar);
+}
+
+@keyframes aba-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.janelaApagarConta {
+  opacity: 0;
+  transform: scale(0.98);
+  transition: opacity var(--tempo-rapido) ease, transform var(--tempo-rapido) ease,
+    overlay var(--tempo-rapido) allow-discrete, display var(--tempo-rapido) allow-discrete;
+}
+
+.janelaApagarConta[open] {
+  opacity: 1;
+  transform: none;
+}
+
+.janelaApagarConta::backdrop {
+  opacity: 0;
+  transition: opacity var(--tempo-rapido) ease, overlay var(--tempo-rapido) allow-discrete,
+    display var(--tempo-rapido) allow-discrete;
+}
+
+.janelaApagarConta[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .janelaApagarConta[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  .janelaApagarConta[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.Principal button:active:not(:disabled),
+.botaoFoto:active,
+.acoesApagarConta button:active:not(:disabled) {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janelaApagarConta::backdrop {
+    transition: none;
   }
 }
