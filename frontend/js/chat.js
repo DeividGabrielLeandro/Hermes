@@ -89,7 +89,7 @@ async function criarChat(id, modelo) {
   if (resposta.status === 401) return sessaoExpirou();
 }
 
-const titulosAntigos = {}; 
+const titulosAntigos = {};
 
 async function escreverTitulo(elemento, tituloAntigo, tituloNovo) {
   const conversaDoTitulo = idConversa;
@@ -484,6 +484,17 @@ function mostrarMensagem(texto, classe, mensagemID) {
   });
 }
 
+function mostrarAviso(texto) {
+  document.querySelector(".avisoFlutuante")?.remove();
+
+  const aviso = document.createElement("p");
+  aviso.className = "avisoFlutuante";
+  aviso.textContent = texto;
+  document.querySelector(".ChatBot").appendChild(aviso);
+
+  setTimeout(() => aviso.remove(), 3000);
+}
+
 function separarPalavras(caixa) {
   for (let no of [...caixa.childNodes]) {
     if (no.nodeType === Node.TEXT_NODE) {
@@ -507,9 +518,7 @@ function separarPalavras(caixa) {
     }
   }
 }
-async function enviarJSON(textoMensagem, email, modelo, imagem) {
-  if (enviar.disabled) return;
-  enviar.disabled = true;
+async function enviarJSON(textoMensagem, email, modelo, imagem, signal) {
   const conversaDeOrigem = idConversa;
 
   const usuario = {
@@ -532,9 +541,12 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
         Authorization: "Bearer " + token,
       },
       body: jsonString,
+      signal,
     });
   } catch (erro) {
-    // sem internet ou servidor acordando: avisa e devolve a mensagem pro campo
+    if (erro.name === "AbortError") {
+      throw erro;
+    }
     if (idConversa === conversaDeOrigem) {
       mostrarMensagem(
         "Não consegui falar com o servidor. Ele pode estar acordando: espere um minuto e envie de novo.",
@@ -544,7 +556,6 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
     }
     return;
   } finally {
-    enviar.disabled = false;
   }
 
   if (resposta.status === 200) {
@@ -584,14 +595,18 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
     let relogio = setInterval(() => {
       desenhar();
     }, 50);
-
-    while (true) {
-      const parte = await leitor.read();
-      if (parte.done) break;
-      const texto = decodificador.decode(parte.value, { stream: true });
-      mensagem += texto;
+    try {
+      while (true) {
+          const parte = await leitor.read();
+          if (parte.done) break;
+          const texto = decodificador.decode(parte.value, { stream: true });
+          mensagem += texto;
+        
+      }
+    } finally {
+      clearInterval(relogio);
     }
-    clearInterval(relogio);
+
     desenhar();
 
     const ultima = horas[horas.length - 1] || 0;
@@ -612,69 +627,98 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
 }
 
 mensagem.addEventListener("keydown", (evento) => {
-  if (evento.key === "Enter" && !evento.shiftKey) {
+  if (evento.key === "Enter" && enviar.classList.contains("cancelar")) {
+    return;
+  } else if (evento.key === "Enter" && !evento.shiftKey && !enviar.classList.contains("cancelar")) {
     evento.preventDefault();
     enviar.click();
   }
 });
 
+let controler = null;
 enviar.addEventListener("click", async (evento) => {
   evento.preventDefault();
-  if (mensagemEditando === true) {
-    if (!mensagem.value.trim()) {
-      return;
-    }
-    const deuCerto = await acaoMensagem(email, mensagemDoMenu);
-    if (!deuCerto) {
-      return;
-    }
-    barraEditando.hidden = true;
-    mensagemEditando = null;
-  }
 
-  if (modoImagem === true) {
+  try {
+    if (evento.key === "Enter" && enviar.classList.contains("cancelar")) return;
+
+    if (enviar.classList.contains("cancelar")) {
+      controler?.abort();
+      return;
+    }
+
+    controler = new AbortController();
+    const signal = controler.signal;
+
+    enviar.classList.add("cancelar");
+
+    if (mensagemEditando === true) {
+      if (!mensagem.value.trim()) {
+        return;
+      }
+      const deuCerto = await acaoMensagem(email, mensagemDoMenu);
+      if (!deuCerto) {
+        return;
+      }
+      barraEditando.hidden = true;
+      mensagemEditando = null;
+    }
+
+    if (modoImagem === true) {
+      const texto = mensagem.value.trim();
+      if (!texto) return;
+      mensagem.value = "";
+      mostrarMensagem(texto, "mensagemUsuario");
+      enviar.disabled = true;
+      const deuCerto = await criarImagem(texto);
+
+      if (!deuCerto && modoImagem) {
+        mostrarMensagem(
+          listaProvedores.includes("Pollinations")
+            ? "Não deu pra criar a imagem agora. Espere um pouco e tente de novo, ou mude a descrição."
+            : "Pra gerar imagens, cadastre uma chave grátis do Pollinations na aba Chaves das [Configurações](configuracoes.html).",
+          "mensagemAPI",
+        );
+        mensagem.value = texto;
+      }
+      enviar.disabled = false;
+      return;
+    }
+
     const texto = mensagem.value.trim();
     if (!texto) return;
     mensagem.value = "";
-    mostrarMensagem(texto, "mensagemUsuario");
-    enviar.disabled = true;
-    const deuCerto = await criarImagem(texto);
+    mostrarMensagem(fotoEscolhida ? "🖼️ Imagem enviada\n\n" + texto : texto, "mensagemUsuario");
 
-    if (!deuCerto && modoImagem) {
+    if (!listaModelos.value) {
       mostrarMensagem(
-        listaProvedores.includes("Pollinations")
-          ? "Não deu pra criar a imagem agora. Espere um pouco e tente de novo, ou mude a descrição."
-          : "Pra gerar imagens, cadastre uma chave grátis do Pollinations na aba Chaves das [Configurações](configuracoes.html).",
+        "Pra conversar, cadastre pelo menos uma chave de API nas [Configurações](configuracoes.html).",
         "mensagemAPI",
       );
-      mensagem.value = texto;
+      return;
     }
-    enviar.disabled = false;
-    return;
+
+    if (idConversa === null) {
+      await criarChat(idConversa, listaModelos.value);
+    }
+
+    let foto = fotoEscolhida;
+    fotoEscolhida = null;
+    escolherFoto.value = "";
+    anexarImagem.classList.remove("anexado");
+    await enviarJSON(texto, email, listaModelos.value, foto, signal);
+
+    mensagemEditando = null;
+  } catch (erro) {
+    if (erro.name === "AbortError") {
+      mostrarAviso("Resposta cancelada.");
+      return;
+    }
+    mostrarMensagem("Não consegui falar com o servidor. Tente de novo.", "mensagemAPI");
+  } finally {
+    enviar.classList.remove("cancelar");
+    controler = null;
   }
-
-  const texto = mensagem.value.trim();
-  if (!texto) return;
-  mensagem.value = "";
-  mostrarMensagem(fotoEscolhida ? "🖼️ Imagem enviada\n\n" + texto : texto, "mensagemUsuario");
-
-  if (!listaModelos.value) {
-    mostrarMensagem(
-      "Pra conversar, cadastre pelo menos uma chave de API nas [Configurações](configuracoes.html).",
-      "mensagemAPI",
-    );
-    return;
-  }
-  if (idConversa === null) {
-    await criarChat(idConversa, listaModelos.value);
-  }
-  enviarJSON(texto, email, listaModelos.value, fotoEscolhida);
-
-  fotoEscolhida = null;
-  escolherFoto.value = ""; // deixa escolher a mesma imagem de novo
-  anexarImagem.classList.remove("anexado");
-
-  mensagemEditando = null;
 });
 
 // ============================================================

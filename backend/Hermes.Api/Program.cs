@@ -349,7 +349,7 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                     contexto.Add(new MensagemResumo("user", dados.Mensagem, null));
                     contexto.Insert(0, new MensagemResumo("system", instrucao, null));
 
-                    await foreach (var pedaco in openIA.Enviar(endpoint, apiKey, modelo, contexto, email, dados.Imagem))
+                    await foreach (var pedaco in openIA.Enviar(endpoint, apiKey, modelo, contexto, email, dados.Imagem, httpContext.RequestAborted))
                     {
                         resposta += pedaco;
                         await httpContext.Response.WriteAsync(pedaco);
@@ -357,6 +357,10 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
 
                     }
 
+                }
+                catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)
+                {
+                    break;
                 }
                 catch (Exception ex)
                 {

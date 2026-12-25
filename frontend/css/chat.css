@@ -1293,6 +1293,14 @@
   outline-offset: 3px;
 }
 
+#enviar.cancelar:not(:disabled)::before {
+  width: 14px;
+  height: 14px;
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 3px;
+}
+
 /* Aviso embaixo do campo: <p class="aviso">O Hermes pode errar...</p> */
 .ChatBot .aviso {
   flex-shrink: 0;
@@ -4105,6 +4113,35 @@
   text-align: center;
   translate: -50% 0;
   animation: aparecer-suave var(--tempo-normal) var(--curva-entrar) 4s both;
+}
+
+.avisoFlutuante {
+  position: absolute;
+  bottom: 128px;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid color-mix(in srgb, var(--dourado) 45%, var(--borda));
+  border-radius: 999px;
+  background: var(--superficie);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto);
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+  animation:
+    aparecer-suave var(--tempo-normal) var(--curva-entrar) backwards,
+    aviso-sumir var(--tempo-normal) ease 2.7s forwards;
+}
+
+@keyframes aviso-sumir {
+  to {
+    opacity: 0;
+  }
 }
 
 .palavra[style*="animation-delay"] {

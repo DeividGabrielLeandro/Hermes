@@ -27,7 +27,7 @@ namespace Hermes.Api.Provedores
             this.cripto = cripto;
         }
 
-        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string email, string? imagem = null)
+        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string email, string? imagem = null, CancellationToken parar = default)
         {
             // cada mensagem vira { role, content }; a lista é de object porque a mensagem com imagem tem outro formato
             List<object> mensagensApi = mensagens
@@ -60,7 +60,7 @@ namespace Hermes.Api.Provedores
                 stream = true
             });
 
-            var resposta = await http.SendAsync(requisicao, HttpCompletionOption.ResponseHeadersRead);
+            var resposta = await http.SendAsync(requisicao, HttpCompletionOption.ResponseHeadersRead, parar);
 
 
             if (!resposta.IsSuccessStatusCode)
@@ -70,7 +70,7 @@ namespace Hermes.Api.Provedores
 
             }
 
-            using var Stream = await resposta.Content.ReadAsStreamAsync();
+            using var Stream = await resposta.Content.ReadAsStreamAsync(parar);
             using var leitor = new StreamReader(Stream);
             string? linha = await leitor.ReadLineAsync();
 
@@ -122,7 +122,7 @@ namespace Hermes.Api.Provedores
                     }
                 }
 
-                linha = await leitor.ReadLineAsync();
+                linha = await leitor.ReadLineAsync(parar);
             }
             if (!EhPesquisa && !jaSoltou && textoTodo != "")
                 yield return textoTodo;
@@ -130,7 +130,7 @@ namespace Hermes.Api.Provedores
             if (EhPesquisa && !jaPesquisou)
             {
                 jaPesquisou = true;
-                await foreach (var parte in ChamarPesquisa(textoTodo.Replace("[PESQUISA]", "").Trim(), email, endpoint, chave, modelo, mensagens, imagem))
+                await foreach (var parte in ChamarPesquisa(textoTodo.Replace("[PESQUISA]", "").Trim(), email, endpoint, chave, modelo, mensagens, imagem, parar))
                     yield return parte;
                 Pesquisou = true;
                 EhPesquisa = false;
@@ -255,7 +255,7 @@ namespace Hermes.Api.Provedores
 
             return texto;
         }
-        public async IAsyncEnumerable<string> ChamarPesquisa(string busca, string email, string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string? imagem = null)
+        public async IAsyncEnumerable<string> ChamarPesquisa(string busca, string email, string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string? imagem = null, CancellationToken parar = default)
         {
             var chaveUsuario = await cripto.ObterChave(email);
             var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Tavily");
@@ -270,7 +270,7 @@ namespace Hermes.Api.Provedores
                 // entra antes da mensagem do usuário, porque o Enviar coloca a foto na última da lista
                 mensagens.Insert(mensagens.Count - 1, new MensagemResumo("system", "A pesquisa já foi feita. Responda agora usando este resultado e não escreva [PESQUISA].\n\nResultado da pesquisa na internet:\n" + resposta, null));
 
-                await foreach (var parte in Enviar(endpoint, chave, modelo, mensagens, email, imagem))
+                await foreach (var parte in Enviar(endpoint, chave, modelo, mensagens, email, imagem, parar))
                     yield return parte;
             }
         }
