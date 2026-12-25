@@ -268,7 +268,7 @@ namespace Hermes.Api.Provedores
             if (resposta != "")
             {
                 // entra antes da mensagem do usuário, porque o Enviar coloca a foto na última da lista
-                mensagens.Insert(mensagens.Count - 1, new MensagemResumo("system", "Resultado da pesquisa na internet:\n" + resposta, null));
+                mensagens.Insert(mensagens.Count - 1, new MensagemResumo("system", "A pesquisa já foi feita. Responda agora usando este resultado e não escreva [PESQUISA].\n\nResultado da pesquisa na internet:\n" + resposta, null));
 
                 await foreach (var parte in Enviar(endpoint, chave, modelo, mensagens, email, imagem))
                     yield return parte;

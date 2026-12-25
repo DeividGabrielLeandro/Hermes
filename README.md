@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versão 2.5" src="https://img.shields.io/badge/vers%C3%A3o-2.5-D4AF37">
+  <img alt="Versão 2.13" src="https://img.shields.io/badge/vers%C3%A3o-2.13-D4AF37">
   <img alt=".NET 11" src="https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white">
   <img alt="ASP.NET Core" src="https://img.shields.io/badge/ASP.NET%20Core-Minimal%20API-512BD4">
   <img alt="C#" src="https://img.shields.io/badge/C%23-239120">
@@ -38,13 +38,19 @@
 
 <table>
   <tr>
-    <td align="center" colspan="2"><img src="docs/screenshots/inicio-claro.png" alt="Página inicial do Hermes no tema claro" width="760"><br><sub>Página inicial · tema claro</sub></td>
+    <td align="center" colspan="2"><img src="docs/gifs/tema.gif" alt="Página inicial do Hermes trocando do tema escuro para o claro" width="760"><br><sub>Página inicial · tema escuro e claro</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/nova-conversa-escuro.png" alt="Nova conversa com a escolha do modelo, no tema escuro" width="420"><br><sub>Nova conversa: escolha do modelo</sub></td>
-    <td align="center"><img src="docs/screenshots/chat-escuro.png" alt="Conversa com as pastas por provedor, no tema escuro" width="420"><br><sub>Conversa e pastas por provedor</sub></td>
+    <td align="center"><img src="docs/gifs/pesquisa.gif" alt="Conversa nova aparecendo no histórico e a pergunta sobre o dólar respondida com pesquisa na internet" width="420"><br><sub>A IA pesquisa na internet quando precisa</sub></td>
+    <td align="center"><img src="docs/gifs/codigo.gif" alt="Resposta com tabela e código surgindo palavra por palavra e o título da conversa sendo escrito" width="420"><br><sub>Resposta em tempo real, com tabela e código</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/gifs/imagem.gif" alt="Gerador de imagens mostrando a animação de criação e depois uma pintura do Partenon" width="420"><br><sub>Gerador de imagens</sub></td>
+    <td align="center"><img src="docs/gifs/mascote.gif" alt="Mascote do Hermes sendo arrastado e caindo na barra de digitar" width="420"><br><sub>O mascote, que dá para arrastar</sub></td>
   </tr>
 </table>
+
+> Gravados com dados de demonstração e respostas reais das IAs. O tempo de espera das respostas foi encurtado.
 
 ---
 
@@ -61,7 +67,7 @@ O objetivo final vai além de um chat:
 - **IAs conversando entre si** para chegar a uma resposta melhor, como um consenso entre elas.
 - **Várias IAs no mesmo projeto:** colocar ChatGPT, Claude, Gemini e Grok para analisar um projeto juntos, cada um achando falhas e ideias diferentes, ou trabalhando juntos numa mesma tarefa.
 
-A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico de conversas e uma estrutura segura para guardar chaves e mensagens. A **versão 2.0** abriu o Hermes para **vários provedores**: cada conversa pode usar um modelo diferente (Gemini, Groq ou NVIDIA), e o histórico fica separado em pastas por provedor. A **versão 2.5** deu **memória** ao Hermes: a IA lembra do começo de conversas longas e das suas outras conversas com o mesmo provedor, e o chat ficou mais confiável quando um provedor falha. Os próximos estágios estão no [Roadmap](#roadmap).
+A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico de conversas e uma estrutura segura para guardar chaves e mensagens. A **versão 2.0** abriu o Hermes para **vários provedores**: cada conversa pode usar um modelo diferente (Gemini, Groq ou NVIDIA), e o histórico fica separado em pastas por provedor. A **versão 2.5** deu **memória** ao Hermes: a IA lembra do começo de conversas longas e das suas outras conversas com o mesmo provedor, e o chat ficou mais confiável quando um provedor falha. A **versão 2.12** fechou o acabamento: respostas em tempo real, áudio, imagens, **pesquisa na internet**, tela de configurações e um visual novo. A **versão 2.13** deu movimento a ele: a conversa nova aparece na hora, o título se escreve sozinho e o chat, o gerador de imagens e as telas ganharam animações. Os próximos estágios estão no [Roadmap](#roadmap).
 
 ## Para quem é
 
@@ -78,24 +84,37 @@ A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico 
 - Cadastro com **verificação de e-mail por código**
 - Login com e-mail e senha
 - **Recuperação de senha** com código enviado ao e-mail (válido por 15 minutos)
-- Sessão protegida por **token JWT**
+- Sessão protegida por **token JWT**, válida por 7 dias
+- **Perfil** com nome e foto
+- **Apagar a conta** com todos os dados, direto nas configurações
+- Página de **termos de uso e privacidade**, aceita no cadastro
 
 ### 💬 Chat
 
-- **Vários provedores no mesmo chat:** Gemini, Groq e NVIDIA (com modelos como GPT-OSS, Qwen e Nemotron)
+- **Vários provedores no mesmo chat:** Gemini, Groq, NVIDIA, OpenRouter, OpenAI, Mistral e Cerebras
+- **Lista de modelos automática:** buscada direto em cada provedor, com **favoritos** e filtro no seletor
+- **Conversa nova na hora:** ela aparece no histórico assim que a mensagem é enviada, sem esperar a resposta
+- **Resposta em tempo real:** o texto surge palavra por palavra, enquanto a IA escreve
+- **Pesquisa na internet:** a própria IA decide quando precisa pesquisar, e a resposta fica guardada com a marca de que ela pesquisou
+- **Áudio:** grave pelo microfone e o texto aparece na caixa de mensagem, com uma animação enquanto é transcrito
+- **Leitor de imagem:** anexe uma foto e pergunte sobre ela
+- **Gerador de imagem:** uma tela própria, com exemplos do que pedir e uma animação enquanto a imagem é criada; depois é só baixar
+- **Editar e apagar** mensagens, e botão de copiar
 - **Escolha do modelo ao começar a conversa**; a conversa fica ligada a ele, e o modelo aparece no topo da tela
 - A IA diz qual modelo está usando, responde em português, no mesmo tom do usuário, e sabe o nome dele e a data e a hora de Brasília
 - Só fala do Hermes e do criador quando o usuário pergunta
 - **Memória em camadas** (veja abaixo): a IA lembra do que já foi conversado, mesmo em conversas longas
 - **Mais confiável:** se o provedor falhar, o Hermes tenta de novo até 3 vezes; se não der, o erro aparece no chat, o botão destrava e o texto volta para a caixa
 - Respostas com **Markdown**: títulos, negrito, listas e blocos de código com destaque de sintaxe
+- Avisos claros quando falta uma chave, acaba o crédito ou o limite por minuto é atingido
 - Envio com **Enter** e quebra de linha com **Shift + Enter**
 
 ### 🧠 Memória
 
-- **Resumo da conversa:** as mensagens que saem da janela das últimas 15 viram um resumo, então a IA não esquece o começo de conversas longas
+- **Resumo da conversa:** as mensagens que saem da janela das mais recentes (15, por padrão) viram um resumo, então a IA não esquece o começo de conversas longas
 - **Resumo da pasta:** um resumo das suas conversas com cada provedor, atualizado até três vezes por dia (0h, 12h e 18h de Brasília)
-- **Resumo geral:** um resumo de tudo, com todas as IAs; já está pronto, mas fica desligado até chegar a tela de configurações
+- **O que a IA sabe sobre você:** um perfil com quem você é, seus projetos, gostos e planos, levado de uma conversa para outra com qualquer IA; começa desligado
+- **Tudo configurável:** ligar e desligar cada memória, o tamanho dos resumos e quantas mensagens recentes a IA recebe
 - Os resumos são **acumulativos**: o resumo novo junta o antigo com as mensagens novas, guardando decisões, projetos e pendências
 - São feitos com as **próprias chaves do usuário**, num modelo rápido de cada provedor, e ficam **criptografados** no banco
 - Se o provedor que faz o resumo falhar, o Hermes **tenta o próximo**; se todos falharem, o chat continua normal, com o resumo antigo
@@ -104,13 +123,16 @@ A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico 
 
 - Todas as conversas salvas na barra lateral, **separadas em pastas por provedor**, que abrem e fecham
 - Abrir uma conversa antiga e continuar de onde parou
+- **Título criado pela IA**, escrito letra por letra no topo e na lista, com opção de renomear e apagar a conversa
 - Botão de **nova conversa** e **busca** pelo título
 - Barra lateral que pode ser escondida, e que vira gaveta no celular
 
 ### 🔑 Chave de API
 
-- Cada usuário cadastra as **próprias chaves**, uma por provedor (Gemini, Groq, NVIDIA e OpenRouter)
-- O Hermes **reconhece o provedor pelo começo da chave** e libera os modelos dele
+- Cada usuário cadastra as **próprias chaves**, uma por provedor, na aba Chaves das configurações
+- A aba **Chaves aceitas** mostra os provedores disponíveis
+- Além das IAs de conversa, aceita **Pollinations** (gerar imagens) e **Tavily** (pesquisar na internet)
+- O Hermes **reconhece o provedor pelo começo da chave** e libera os modelos dele; quando a chave não tem um começo próprio (Mistral), o usuário escolhe o provedor
 - Uma chave nova do mesmo provedor substitui a antiga; o banco não aceita duas do mesmo provedor
 - As chaves são **criptografadas** antes de ir para o banco, e a tela lista os provedores salvos e quantos modelos cada um libera
 - **Dica:** cadastre chaves de mais de um provedor. A memória também usa as suas chaves e, se um provedor falhar ou bater o limite grátis, passa para o próximo
@@ -119,6 +141,9 @@ A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico 
 
 - Identidade visual inspirada na Grécia Antiga: dourado, mármore e a estátua de Hermes
 - Tema **escuro** (padrão) e **claro**
+- **Animações** nas mensagens, menus, janelas, pastas, botões, configurações, página inicial e login
+- **Esqueleto de carregamento:** ao abrir uma conversa já visitada, a tela mostra o formato das mensagens enquanto elas chegam
+- **Mascote do Hermes** andando pelo chat, que dá para arrastar e também para desligar
 - Layout responsivo para computador e celular
 
 ---
@@ -131,23 +156,26 @@ flowchart LR
     B --> C["Descobre o provedor<br/>e o modelo da conversa"]
     C --> C2["Busca e descriptografa<br/>a chave desse provedor"]
     C2 --> M["Lê os resumos<br/>de memória"]
-    M --> D["Monta a instrução, os resumos<br/>e as últimas 15 mensagens"]
+    M --> D["Monta a instrução, os resumos<br/>e as mensagens recentes"]
     D --> E["API do provedor<br/>(formato OpenAI)"]
-    E --> F["Pergunta e resposta<br/>salvas criptografadas"]
+    E -->|pediu pesquisa| P["Pesquisa na internet<br/>com a Tavily"]
+    P --> E
+    E --> T["Resposta aparece na tela<br/>enquanto é escrita"]
+    T --> F["Pergunta e resposta<br/>salvas criptografadas"]
     F --> R["Atualiza os resumos,<br/>se for a hora"]
-    R --> G["Resposta formatada<br/>na tela"]
 ```
 
 ## Segurança
 
 | O quê | Como é protegido |
 |---|---|
-| Senha do usuário | Guardada apenas como **hash**; a senha original não pode ser recuperada |
+| Senha do usuário | Guardada apenas como **hash** (BCrypt); a senha original não pode ser recuperada |
 | Chave de API do usuário | **Criptografada com AES-256-GCM** antes de ir para o banco; só a API descriptografa, na hora de usar |
 | Mensagens e títulos das conversas | **Criptografados com AES-256-GCM** no banco; descriptografados só na API |
 | Resumos de memória | **Criptografados com AES-256-GCM**, como as mensagens; cada usuário só lê os próprios resumos |
 | Identidade nas requisições | **Token JWT** assinado pela API: as rotas do chat sabem quem é o usuário pelo token, e não por um e-mail enviado pelo navegador |
 | Acesso às conversas | Ao abrir uma conversa ou mandar mensagem nela, a API confere se ela pertence ao usuário do token |
+| Respostas da IA na tela | O HTML é limpo com DOMPurify antes de aparecer, para nenhum código escondido rodar na página |
 | Códigos de verificação | Guardados como hash, com validade de 15 minutos e ligados à conta |
 | Segredos (banco, chaves, e-mail) | Fora do código: User Secrets no desenvolvimento e variáveis de ambiente em produção |
 | Origem das requisições | **CORS** liberado só para o endereço do site |
@@ -164,17 +192,21 @@ flowchart LR
 | Markdown nas respostas | marked, DOMPurify e highlight.js |
 | Back-end | C# com ASP.NET Core (Minimal APIs), .NET 11 |
 | Banco de dados | PostgreSQL no Neon, com Npgsql |
-| Autenticação | JWT Bearer |
+| Autenticação | JWT Bearer e BCrypt |
 | Criptografia | AES-256-GCM (`System.Security.Cryptography`) |
 | E-mail | API da Brevo, por HTTPS |
-| Inteligência artificial | Gemini, Groq e NVIDIA, todos pelo formato da API da OpenAI, com `HttpClient` |
+| Inteligência artificial | Gemini, Groq, NVIDIA, OpenRouter, OpenAI, Mistral e Cerebras, todos pelo formato da API da OpenAI, com `HttpClient` |
+| Pesquisa na internet | Tavily |
+| Áudio e imagem | Whisper (Groq) para transcrever e Pollinations para gerar imagens |
 | Hospedagem | Front no Cloudflare Pages · API no Render, com Docker |
 | Controle de versão | Git e GitHub |
 | Assistente de desenvolvimento | Claude |
 
 ### Uso de IA no desenvolvimento
 
-O CSS foi feito com o Claude, que também me ajudou como apoio no aprendizado e na revisão do código.
+A lógica do site (back-end em C#, banco de dados e JavaScript) foi escrita por mim. Usei o Claude como professor e apoio: ele explicou conceitos que eu ainda não conhecia, ajudou a achar erros e fez algumas correções pontuais no código.
+
+O CSS foi feito 100% com IA, assim como a página de termos de uso, sempre com as minhas decisões e a minha aprovação.
 
 ---
 
@@ -184,10 +216,10 @@ O CSS foi feito com o Claude, que também me ajudou como apoio no aprendizado e 
 HERMES
 ├── frontend/              Site estático (Cloudflare Pages)
 │   ├── index.html         Página inicial
-│   ├── pages/             Cadastro, login, verificação de código, senha e chat
+│   ├── pages/             Cadastro, login, código, senha, chat, configurações e termos
 │   ├── css/               Estilos e temas
-│   ├── js/                Um arquivo por tela, mais o config.js (endereço da API)
-│   └── images/            Estátua de Hermes
+│   ├── js/                Um arquivo por tela, o mascote e o config.js (endereço da API)
+│   └── images/            Estátua de Hermes e mascote
 └── backend/
     └── Hermes.Api/        API em ASP.NET Core (Render)
         ├── Program.cs     Configuração, autenticação e rotas
@@ -198,13 +230,13 @@ HERMES
         │   ├── TokenServices.cs      Geração do token JWT
         │   └── EmailServices.cs      Envio dos códigos por e-mail (Brevo)
         ├── Contexto/
-        │   ├── ConfigMemoria.cs      Limites, horários de corte e liga/desliga de cada resumo
+        │   ├── ConfigMemoria.cs      Configuração de memória de cada usuário
         │   ├── RegrasResumo.cs       Prioridade de quem resume e os prompts
         │   ├── MemoriaServices.cs    Busca e salva os resumos e as mensagens novas
         │   └── ContextoServices.cs   Gera os resumos com a IA
         ├── Provedores/
-        │   ├── ListaProvedores.cs    Provedores aceitos: prefixo da chave, endereço e modelos
-        │   └── OpenAiServices.cs     Envio das mensagens no formato da API da OpenAI
+        │   ├── ListaProvedores.cs    Provedores aceitos (prefixo e endereço) e filtros de modelos
+        │   └── OpenAiServices.cs     Envio em streaming, pesquisa, áudio e imagem
         └── Dockerfile     Receita do container para o deploy
 ```
 
@@ -222,12 +254,28 @@ A IA não lembra de nada entre uma pergunta e outra. Na versão 2.0, a API manda
 
 A solução foi guardar **resumos** em três camadas, numa tabela só (`memorias`), separadas pelo escopo:
 
-- **Conversa:** atualizada por **quantidade**. Quando há mais de 15 mensagens ainda não resumidas, as que saíram da janela entram no resumo, para nenhuma sumir do contexto.
+- **Conversa:** atualizada por **quantidade**. Quando há mais mensagens não resumidas do que cabe na janela (15, por padrão), as que saíram da janela entram no resumo, para nenhuma sumir do contexto.
 - **Pasta** e **geral:** atualizadas por **horário**, na primeira mensagem depois de um corte (0h, 12h e 18h de Brasília). Os horários ficam em UTC no código, porque o servidor roda em UTC.
 
 Cada resumo guarda **até qual mensagem já foi resumido** (`ultima_mensagem_id`). Assim, o resumo novo é feito só com o resumo antigo e as mensagens novas, sem reler tudo.
 
 Um único método gera os três tipos: o que muda é quais mensagens ele lê, o prompt e o limite de palavras. Foi o que permitiu ligar o resumo geral com três linhas, depois que a conversa e a pasta já funcionavam. E a memória **nunca trava o chat**: se o resumo falhar, a resposta chega normal, com o resumo antigo.
+
+### A IA decide quando pesquisar
+
+A instrução de sistema avisa a IA de que ela pode pesquisar. Quando precisa de uma informação atual, em vez de responder ela escreve `[PESQUISA]` e o que quer buscar. A API percebe essa marca logo no começo da resposta, não mostra ao usuário, pesquisa na Tavily e chama o mesmo modelo de novo, agora com o resultado. É a ideia do *tool calling*, feita à mão, e por isso funciona com modelos que não têm esse recurso.
+
+Para não entrar em repetição, cada mensagem só pode pesquisar uma vez.
+
+### Resposta em streaming
+
+A API lê a resposta do provedor aos pedaços e repassa cada um na hora, com `IAsyncEnumerable`. Os primeiros caracteres ficam segurados por um instante, só até dar para saber se é uma resposta normal ou um pedido de pesquisa.
+
+### A conversa nasce antes da resposta
+
+Antes, a conversa nova só aparecia no histórico quando a IA começava a responder. Agora existe uma **rota só para criar a conversa**: o site chama ela primeiro, recebe o ID, mostra "Nova conversa" na lista e só então manda a mensagem.
+
+Isso mudou outra parte: a API gerava o título quando a mensagem chegava sem ID, e agora ela sempre chega com um. Por isso, a API passou a olhar se a conversa **já tem mensagens salvas**. Se não tem, é a primeira, e o título é criado depois da resposta.
 
 ### Quem faz o resumo
 
@@ -247,7 +295,7 @@ No começo, as rotas recebiam o e-mail do usuário no corpo da requisição, e q
 
 ### Um formato só para vários provedores
 
-Cada empresa tem a sua API, mas a maioria aceita o mesmo formato de requisição da OpenAI. Em vez de escrever um código para cada provedor, o Hermes tem uma **lista de provedores** (nome, começo da chave, endereço e modelos) e um único serviço que monta a requisição. Para aceitar um provedor novo nesse formato, basta acrescentar uma linha na lista.
+Cada empresa tem a sua API, mas a maioria aceita o mesmo formato de requisição da OpenAI. Em vez de escrever um código para cada provedor, o Hermes tem uma **lista de provedores** (nome, começo da chave e endereço) e um único serviço que monta a requisição. Para aceitar um provedor novo nesse formato, basta acrescentar uma linha na lista. Os modelos são buscados na API de cada um e guardados em cache por algumas horas, porque os nomes mudam rápido.
 
 ### A conversa guarda o modelo
 
@@ -305,13 +353,14 @@ Antes do Hermes, eu programava em C# com banco de dados, mas nunca tinha feito u
 
 | Habilidade | Como usei no Hermes |
 |---|---|
-| **HTML e JavaScript** | Todas as telas, formulários, `fetch`, manipulação do DOM e `sessionStorage` |
+| **HTML e JavaScript** | Todas as telas, formulários, `fetch`, manipulação do DOM, `localStorage`, leitura de streaming e gravação de áudio |
 | **ASP.NET Core** | Minimal APIs, injeção de dependência, serviços separados por responsabilidade e User Secrets |
 | **PostgreSQL** | Modelagem das tabelas, `JOIN`, subconsultas e várias operações num comando só |
 | **Criptografia** | Diferença entre hash e criptografia, AES-256-GCM, nonce e tag de autenticação |
 | **Autenticação** | Geração e validação de JWT, rotas protegidas e leitura das claims |
 | **Consumo de API** | Vários provedores no formato da OpenAI, histórico, instrução de sistema, montagem de JSON e tratamento de erros |
 | **Memória para IA** | Resumos acumulativos em camadas, gatilhos por quantidade e por horário, nova tentativa e troca de provedor quando um falha |
+| **Pesquisa e ferramentas** | A IA pede uma ação, a API executa e devolve o resultado para ela |
 | **E-mail** | Envio de códigos pela API da Brevo, depois de descobrir que o Render bloqueia SMTP |
 | **Deploy** | Docker, Render, Cloudflare Pages, variáveis de ambiente e CORS |
 | **Git e GitHub** | Commits organizados por funcionalidade |
@@ -321,6 +370,7 @@ Antes do Hermes, eu programava em C# com banco de dados, mas nunca tinha feito u
 - **Fazer front-end e back-end conversarem.** O site manda JSON, a API responde JSON, e cada lado precisa combinar exatamente os nomes dos campos.
 - **Pensar em segurança desde o começo.** Colocar o site na internet mostrou que qualquer pessoa pode chamar a API, e que confiar no que o navegador manda é perigoso. No próximo projeto, o token e a configuração de endereço já entram desde a primeira rota.
 - **Guardar segredos do jeito certo.** Nenhuma senha ou chave fica no código: tudo vai para os User Secrets ou para as variáveis de ambiente.
+- **Fazer a IA usar ferramentas.** A IA só escreve texto; quem age é o código. Entender isso foi o que tornou a pesquisa na internet possível.
 - **Colocar um projeto no ar.** Docker, hospedagem, CORS e as diferenças entre rodar no meu computador e na internet.
 
 ---
@@ -345,34 +395,33 @@ O Hermes vai crescer em estágios, cada um sendo uma versão que já funciona so
 - [x] Histórico separado em pastas por provedor
 - [x] Instrução de sistema: o assistente se apresenta como Hermes e responde em português
 
-### ✅ v2.5 — Memória e confiabilidade (atual)
+### ✅ v2.5 — Memória e confiabilidade
 - [x] Nova tentativa automática, erro no chat e salvar só depois da resposta
 - [x] Memória em camadas: resumo da conversa, da pasta do provedor e geral
 - [x] Resumos acumulativos, criptografados e feitos com a chave do usuário
 - [x] Troca de provedor quando o que faz o resumo falha
 
-### 🔜 v2.6 a v2.10 — Acabamento
-- [ ] Tela de configurações: ligar e desligar cada memória (e o resumo geral), tamanhos e chaves
-- [ ] Resposta aparecendo enquanto a IA escreve (streaming)
-- [ ] Apagar e renomear conversas, com título criado pela IA
-- [ ] Página com os provedores aceitos e onde conseguir cada chave
-- [ ] Anexos: imagem, áudio e arquivos
-- [ ] Favoritar modelos, que aparecem num grupo próprio no topo do seletor
+### ✅ v2.6 a v2.13 — Acabamento (atual)
+- [x] **v2.6:** renomear e apagar conversas, título criado pela IA e botão de copiar
+- [x] **v2.7:** tela de configurações com perfil, memória e chaves
+- [x] **v2.8:** lista de modelos automática e página de chaves aceitas
+- [x] **v2.9:** editar e apagar mensagens, streaming e mascote
+- [x] **v2.10:** transcrição de áudio, leitor e gerador de imagem, e modelos favoritos
+- [x] **v2.11:** pesquisa na internet
+- [x] **v2.12:** termos de uso, apagar conta, login de 7 dias e visual novo
+- [x] **v2.13:** conversa nova na hora, título escrito letra por letra, novo gerador de imagem e animações
 
-### 🔜 v3.0 — Várias IAs ao mesmo tempo
-- [ ] Mandar a mesma mensagem para várias IAs e ver as respostas lado a lado
-- [ ] Continuar uma conversa trocando de IA, mantendo o contexto
+### 🔜 v3.0 — Várias IAs numa conversa
+- [ ] A IA passa a vez para outra quando a tarefa combina mais com ela (código, texto, imagem), mantendo o contexto
 - [ ] Se um provedor falhar, outro assume e continua a resposta
+- [ ] Botão para parar a resposta
+- [ ] Modo conselho: várias IAs respondem a mesma pergunta e uma junta as respostas
 
-### 🔜 v4.0 — IAs trabalhando juntas
-- [ ] IAs conversando entre si para chegar a um consenso
-- [ ] Várias IAs analisando o mesmo projeto, cada uma com um papel (encontrar falhas, sugerir ideias, revisar)
-- [ ] Agentes de IAs diferentes trabalhando numa mesma tarefa
+A v3.0 fecha o Hermes. A ideia de várias IAs trabalhando juntas, cada uma com um papel, continua em outro projeto da Hyerofania: o **Hefesto**.
 
 ### 💡 Ideias para depois
 - [ ] Importar o histórico exportado do ChatGPT, Gemini e Claude
 - [ ] Um agente que responde pelo WhatsApp
-- [ ] Hash de senha com BCrypt
 
 > **Observação:** o roadmap mostra a direção atual do Hermes. As prioridades podem mudar conforme novas necessidades e aprendizados surgirem.
 
@@ -380,8 +429,8 @@ O Hermes vai crescer em estágios, cada um sendo uma versão que já funciona so
 
 ## Versão
 
-**Versão atual:** `v2.5`<br>
-**Status:** vários provedores e memória no ar, em evolução
+**Versão atual:** `v2.13`<br>
+**Status:** no ar, a caminho da v3.0
 
 ## Autor
 

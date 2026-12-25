@@ -198,6 +198,39 @@ app.MapPost("/api/auth/redefinir-senha", async (RedefinirSenha dados, UsuarioSer
         }
 
     });
+
+app.MapPost("/api/auth/chat-bot/buscar", async (ClaimsPrincipal usuario, EnviarMensagem dados, UsuarioServices usuarios, ConversaServices conversa) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+        var perfilUsuario = await usuarios.BuscarPerfil(email);
+
+        // 1. Conversa: cria uma nova ou confere se a antiga é do usuário
+        int? conversaId = dados.idConversa;
+        conversa.IdConversa = conversaId;
+        if (conversa.IdConversa == null)
+        {
+            conversaId = await conversa.CriarConversa("Nova conversa", email, dados.Modelo, dados.Provedor);
+            conversa.IdConversa = conversaId;
+        }
+        else if (!await conversa.ConversaPertence(conversa.IdConversa.Value, email))
+        {
+            return Results.NotFound("Conversa não encontrada.");
+        }
+
+        return Results.Ok(conversa.IdConversa);
+
+
+
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
 app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem dados, UsuarioServices usuarios,
 ConversaServices conversa, ChaveServices chave, OpenAiServices openIA, ContextoServices Contexto, ConfigMemoria config,
 MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
@@ -210,7 +243,7 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
             string resumoPasta = "";
             string resumoGeral = "";
             string resumoParaIA = "";
-            bool conversaNova = false;
+            bool conversaNova = true;
 
             string email = usuario.FindFirst("email")!.Value;
             var perfilUsuario = await usuarios.BuscarPerfil(email);
@@ -219,16 +252,24 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
             if (infoConfig != null)
                 config.AlimentarConfig(infoConfig);
 
-            // 1. Conversa: cria uma nova ou confere se a antiga é do usuário
+
             int? conversaId = dados.idConversa;
+
+
             if (conversaId == null)
             {
-                conversaNova = true;
                 conversaId = await conversa.CriarConversa("Nova conversa", email, dados.Modelo, dados.Provedor);
+                conversa.IdConversa = conversaId;
             }
             else if (!await conversa.ConversaPertence(conversaId.Value, email))
             {
                 return Results.NotFound("Conversa não encontrada.");
+            }
+
+            var mensagem = await conversa.ListarMensagens(conversaId.Value);
+            if (mensagem.Count > 0)
+            {
+                conversaNova = false;
             }
 
             // 2. Qual modelo e provedor essa conversa usa

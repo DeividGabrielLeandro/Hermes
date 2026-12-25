@@ -19,7 +19,7 @@
   --dourado: #d4af37;
   --dourado-claro: #e5c65e;
   --dourado-texto: #d4af37;
-  --botao: #d4af37; /* fundo do botão dourado: igual nos dois temas, pro texto escuro ler bem */
+  --botao: #d4af37;
   --botao-claro: #e5c65e;
   --vidro: rgba(20, 17, 12, 0.9);
   --sombra: rgba(0, 0, 0, 0.42);
@@ -67,6 +67,14 @@
   --dourado-texto: #84630f;
   --vidro: rgba(249, 246, 239, 0.92);
   --sombra: rgba(60, 47, 24, 0.18);
+}
+
+:root {
+  --tempo-rapido: 160ms;
+  --tempo-normal: 240ms;
+  --tempo-chegada: 1200ms;
+  --curva-entrar: cubic-bezier(0.23, 1, 0.32, 1);
+  --curva-mover: cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
 /* ===== Base ===== */
@@ -140,6 +148,10 @@ h2 {
 
 .btn:hover {
   transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: scale(0.98);
 }
 
 /* Quando o .btn é um <button> (ex.: botão de enviar do formulário) */
@@ -309,8 +321,6 @@ button.btn {
   }
 }
 
-/* No toque a área cresce pra 40px, mas o desenho continua do mesmo tamanho:
-   a borda fica transparente e o contorno passa pra dentro */
 @media (hover: none) {
   .btn-tema,
   .btn-tema:hover {
@@ -456,8 +466,6 @@ button.btn {
   pointer-events: none;
 }
 
-/* Tema claro: a foto tem fundo preto, então ela fica dentro de um nicho em arco,
-   de borda limpa, como uma peça de museu numa parede clara */
 :root[data-tema="claro"] .hermes > img {
   top: calc(var(--topo) + 42px);
   right: calc(var(--arte-direita) + var(--arte-largura) * 0.01);
@@ -1364,7 +1372,6 @@ footer > a:hover::after {
   text-decoration: none;
 }
 
-/* Mais área de toque nos links, sem mexer no texto em volta */
 .campo label a,
 .auth-alternativa a {
   position: relative;
@@ -1383,7 +1390,6 @@ footer > a:hover::after {
 
 /* Painel da estátua (sempre escuro) */
 .painel-direito {
-  /* fica parado enquanto o formulário rola */
   position: sticky;
   top: 0;
   height: 100vh;
@@ -1406,7 +1412,6 @@ footer > a:hover::after {
   filter: saturate(0.83) contrast(1.08);
 }
 
-/* Um facho de luz dourada que passa uma vez pela estátua, na entrada */
 .painel-direito::before {
   content: "";
   position: absolute;
@@ -1495,7 +1500,6 @@ footer > a:hover::after {
   }
 }
 
-/* Notebook com tela baixa: o cadastro inteiro cabe com pouca rolagem */
 @media (min-width: 901px) and (max-height: 820px) {
   .painel-esquerdo {
     padding-bottom: 1.5rem;
@@ -1529,7 +1533,6 @@ footer > a:hover::after {
   }
 }
 
-/* Tema claro em tela média: o nicho cabe inteiro, sem cortar na borda */
 @media (min-width: 801px) and (max-width: 1050px) {
   :root[data-tema="claro"] .hermes {
     --arte-largura: 50vw;
@@ -1544,8 +1547,6 @@ footer > a:hover::after {
   }
 }
 
-/* Tela estreita do login/cadastro: a estátua vira uma faixa entre o topo e o formulário.
-   O .painel-esquerdo "some" (contents) pra faixa entrar no meio dos filhos dele. */
 @media (max-width: 900px) {
   .auth {
     grid-template-columns: minmax(0, 1fr);
@@ -1614,7 +1615,6 @@ footer > a:hover::after {
   }
 }
 
-/* Com o teclado aberto ou o celular deitado, a faixa sai pra dar lugar ao formulário */
 @media (max-width: 900px) and (max-height: 620px) {
   .painel-direito {
     display: none;
@@ -1702,7 +1702,6 @@ footer > a:hover::after {
     object-position: 54% 18%;
   }
 
-  /* No tema claro o nicho fica no meio, com a mesma margem do texto */
   :root[data-tema="claro"] .hermes > img {
     top: auto;
     right: auto;
@@ -1957,7 +1956,7 @@ footer > a:hover::after {
 @keyframes surgir {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(16px);
   }
 }
 
@@ -1974,7 +1973,7 @@ footer > a:hover::after {
 }
 
 .hermes > img {
-  animation: revelar-imagem 1.6s ease both;
+  animation: revelar-imagem 1.6s var(--curva-entrar) both;
 }
 
 .hermes::before,
@@ -1983,61 +1982,60 @@ footer > a:hover::after {
 }
 
 .hermes-informacoes > * {
-  animation: surgir 0.8s ease both;
+  animation: surgir 0.7s var(--curva-entrar) both;
 }
 
 .hermes-informacoes > :nth-child(1) {
-  animation-delay: 0.2s;
+  animation-delay: 0.1s;
 }
 
 .hermes-informacoes > :nth-child(2) {
-  animation-delay: 0.35s;
+  animation-delay: 0.18s;
 }
 
 .hermes-informacoes > :nth-child(3) {
-  animation-delay: 0.5s;
+  animation-delay: 0.26s;
 }
 
 .hermes-informacoes > :nth-child(4) {
-  animation-delay: 0.65s;
+  animation-delay: 0.34s;
 }
 
 .previa-chat {
-  animation: surgir 0.8s ease 0.9s both;
+  animation: surgir 0.7s var(--curva-entrar) 0.5s both;
 }
 
 .hermes-legenda,
 .acervo,
 .explorar {
-  animation: aparecer 0.8s ease 1s both;
+  animation: aparecer 0.8s ease 0.6s both;
 }
 
 /* Entrada do cadastro/login */
 .painel-esquerdo header {
-  animation: aparecer 0.8s ease both;
+  animation: aparecer 0.5s ease both;
 }
 
 .auth-conteudo > * {
-  animation: surgir 0.7s ease both;
+  animation: surgir 0.5s var(--curva-entrar) both;
 }
 
 .auth-conteudo > :nth-child(2) {
-  animation-delay: 0.1s;
+  animation-delay: 0.05s;
 }
 
 .auth-conteudo > :nth-child(3) {
-  animation-delay: 0.2s;
+  animation-delay: 0.1s;
 }
 
 .auth-conteudo > :nth-child(4) {
-  animation-delay: 0.3s;
+  animation-delay: 0.15s;
 }
 
 .auth-conteudo > :nth-child(5) {
-  animation-delay: 0.4s;
+  animation-delay: 0.2s;
 }
 
-/* A estátua sai da sombra, como se a luz da sala acendesse */
 @keyframes acender {
   from {
     filter: saturate(0.4) contrast(1.08) brightness(0.12);
