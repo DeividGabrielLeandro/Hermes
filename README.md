@@ -279,9 +279,9 @@ flowchart LR
 
 ### Uso de IA no desenvolvimento
 
-A lógica do site (back-end em C#, banco de dados e JavaScript) foi escrita por mim. Usei o Claude como professor e apoio: ele explicou conceitos que eu ainda não conhecia, ajudou a achar erros e fez algumas correções pontuais no código.
+A lógica do Hermes (back-end em C#, banco de dados e JavaScript) foi escrita por mim, incluindo a ideia e a estrutura do modo Caduceu. Usei o Claude como professor e apoio: ele explicou conceitos que eu ainda não conhecia, ajudou a achar erros, fez correções pontuais e escreveu algumas partes mais repetitivas e mecânicas. Os textos das instruções (prompts) do Caduceu foram escritos com ele.
 
-O CSS foi feito 100% com IA, assim como a página de termos de uso, sempre com as minhas decisões e a minha aprovação.
+O CSS foi todo escrito pelo Claude, assim como a página de termos de uso, sempre com as minhas decisões e a minha aprovação.
 
 ---
 
