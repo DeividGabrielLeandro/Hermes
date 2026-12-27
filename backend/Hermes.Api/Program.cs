@@ -303,7 +303,7 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext, CaduceuSe
                 // 3. A chave desse provedor
                 var chaveCerta = chaveUsuario.FirstOrDefault(c => c.Provedor == infoModelo.Provedor);
                 if (chaveCerta == null)
-                    return Results.BadRequest("Você não tem uma chave salva para esse provedor.");
+                    return Results.BadRequest($"Essa conversa usa {infoModelo.Provedor}, e você não tem uma chave dele salva. Cadastre a chave de novo nas [Configurações](configuracoes.html) ou comece uma conversa nova com outro modelo.");
                 apiKey = chaveCerta.Chave;
 
                 // 4. O endereço do provedor
@@ -665,6 +665,27 @@ app.MapPost("/api/chaves", async (ClaimsPrincipal usuario, ApiKey dados, ChaveSe
 
 }).RequireAuthorization();
 
+app.MapDelete("/api/chaves/{provedor}", async (ClaimsPrincipal usuario, string provedor, ChaveServices chave, IMemoryCache cache) =>
+{
+    try
+    {
+        string email = usuario.FindFirst("email")!.Value;
+        bool apagou = await chave.ApagarChave(email, provedor);
+        cache.Remove("modelos:" + email);
+
+        if (apagou)
+            return Results.Ok();
+        else
+            return Results.NotFound("Você não tem uma chave salva desse provedor.");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine(ex);
+        return Results.Problem(ex.Message);
+    }
+
+}).RequireAuthorization();
+
 app.MapPost("/api/chaves/provedores", (ApiKey dados) =>
 {
     try
@@ -770,6 +791,7 @@ app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuar
             if (modelos == null)
             {
                 algumFalhou = true;
+                provedores.Add(Provedores);
                 continue;
             }
 
