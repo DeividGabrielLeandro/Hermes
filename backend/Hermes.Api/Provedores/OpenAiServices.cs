@@ -27,7 +27,7 @@ namespace Hermes.Api.Provedores
             this.cripto = cripto;
         }
 
-        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string email, string? imagem = null)
+        public async IAsyncEnumerable<string> Enviar(string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string email, string? imagem = null, CancellationToken parar = default)
         {
             // cada mensagem vira { role, content }; a lista é de object porque a mensagem com imagem tem outro formato
             List<object> mensagensApi = mensagens
@@ -60,7 +60,7 @@ namespace Hermes.Api.Provedores
                 stream = true
             });
 
-            var resposta = await http.SendAsync(requisicao, HttpCompletionOption.ResponseHeadersRead);
+            var resposta = await http.SendAsync(requisicao, HttpCompletionOption.ResponseHeadersRead, parar);
 
 
             if (!resposta.IsSuccessStatusCode)
@@ -70,7 +70,7 @@ namespace Hermes.Api.Provedores
 
             }
 
-            using var Stream = await resposta.Content.ReadAsStreamAsync();
+            using var Stream = await resposta.Content.ReadAsStreamAsync(parar);
             using var leitor = new StreamReader(Stream);
             string? linha = await leitor.ReadLineAsync();
 
@@ -122,7 +122,7 @@ namespace Hermes.Api.Provedores
                     }
                 }
 
-                linha = await leitor.ReadLineAsync();
+                linha = await leitor.ReadLineAsync(parar);
             }
             if (!EhPesquisa && !jaSoltou && textoTodo != "")
                 yield return textoTodo;
@@ -130,7 +130,7 @@ namespace Hermes.Api.Provedores
             if (EhPesquisa && !jaPesquisou)
             {
                 jaPesquisou = true;
-                await foreach (var parte in ChamarPesquisa(textoTodo.Replace("[PESQUISA]", "").Trim(), email, endpoint, chave, modelo, mensagens, imagem))
+                await foreach (var parte in ChamarPesquisa(textoTodo.Replace("[PESQUISA]", "").Trim(), email, endpoint, chave, modelo, mensagens, imagem, parar))
                     yield return parte;
                 Pesquisou = true;
                 EhPesquisa = false;
@@ -181,7 +181,7 @@ namespace Hermes.Api.Provedores
             using var doc = JsonDocument.Parse(json);
             return doc.RootElement.GetProperty("text").GetString()!;
         }
-        public async Task<string> GerarImagem(string chave, string modelo, string prompt)
+        public async Task<string> GerarImagemPolli(string chave, string modelo, string prompt)
         {
             string texto = Uri.EscapeDataString(prompt);
             string endereco = "https://gen.pollinations.ai/image/" + texto + "?model=" + Uri.EscapeDataString(modelo) + "&safe=nsfw&seed=" + Random.Shared.Next();
@@ -206,6 +206,40 @@ namespace Hermes.Api.Provedores
 
             string b64 = Convert.ToBase64String(bytes);
             return "data:" + tipo + ";base64," + b64;
+        }
+        public async Task<string> GerarImagemCloudFlare(string chave, string modelo, string prompt, string apiToken)
+        {
+            HttpClient client = new HttpClient();
+            string endereco = $"https://api.cloudflare.com/client/v4/accounts/{chave}/ai/run/@cf/black-forest-labs/flux-1-schnell";
+
+            client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", apiToken);
+
+            var body = new
+            {
+                prompt = prompt,
+                steps = 4
+            };
+
+            var json = JsonSerializer.Serialize(body);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var request = new HttpRequestMessage(HttpMethod.Post, endereco)
+            {
+                Content = content
+            };
+
+            var resposta = await client.SendAsync(request);
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                string erro = await resposta.Content.ReadAsStringAsync();
+                throw new Exception($"O provedor recusou ({(int)resposta.StatusCode}): {erro}");
+            }
+
+            string jsonResposta = await resposta.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(jsonResposta);
+            return "data:image/jpeg;base64," + doc.RootElement.GetProperty("result").GetProperty("image").GetString()!;
         }
 
         public async Task<string> Pesquisar(string busca, string apiKey, string Endpoint)
@@ -255,7 +289,7 @@ namespace Hermes.Api.Provedores
 
             return texto;
         }
-        public async IAsyncEnumerable<string> ChamarPesquisa(string busca, string email, string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string? imagem = null)
+        public async IAsyncEnumerable<string> ChamarPesquisa(string busca, string email, string endpoint, string chave, string modelo, List<MensagemResumo> mensagens, string? imagem = null, CancellationToken parar = default)
         {
             var chaveUsuario = await cripto.ObterChave(email);
             var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Tavily");
@@ -270,7 +304,7 @@ namespace Hermes.Api.Provedores
                 // entra antes da mensagem do usuário, porque o Enviar coloca a foto na última da lista
                 mensagens.Insert(mensagens.Count - 1, new MensagemResumo("system", "A pesquisa já foi feita. Responda agora usando este resultado e não escreva [PESQUISA].\n\nResultado da pesquisa na internet:\n" + resposta, null));
 
-                await foreach (var parte in Enviar(endpoint, chave, modelo, mensagens, email, imagem))
+                await foreach (var parte in Enviar(endpoint, chave, modelo, mensagens, email, imagem, parar))
                     yield return parte;
             }
         }

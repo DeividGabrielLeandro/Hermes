@@ -80,6 +80,21 @@ namespace Hermes.Api.Services
             return finalChave;
 
         }
+        public async Task<bool> ApagarChave(string email, string provedor)
+        {
+            await using var conn = await banco.OpenConnectionAsync();
+
+            var sql = @"DELETE FROM chaves_api
+            WHERE provedor = @provedor
+            AND usuario_id = (SELECT id FROM usuarios WHERE email = @email);";
+
+            await using var comando = new NpgsqlCommand(sql, conn);
+
+            comando.Parameters.AddWithValue("email", email);
+            comando.Parameters.AddWithValue("provedor", provedor);
+
+            return await comando.ExecuteNonQueryAsync() > 0;
+        }
         public async Task<List<ChaveUsuario>> ObterChave(string email)
         {
             await using var conn = await banco.OpenConnectionAsync();

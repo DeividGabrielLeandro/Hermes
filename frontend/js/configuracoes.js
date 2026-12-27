@@ -239,6 +239,43 @@ async function VerificaProvedor(chaveAPI) {
   if (resposta.status === 401) return sessaoExpirou();
 }
 
+const janelaApagarChave = document.getElementById("janelaApagarChave");
+const cancelarApagarChave = document.getElementById("cancelarApagarChave");
+const confirmarApagarChave = document.getElementById("confirmarApagarChave");
+const feedbackApagarChave = document.getElementById("feedbackApagarChave");
+let chaveParaApagar = null;
+
+async function apagarChave(provedor) {
+  let resposta;
+  try {
+    resposta = await fetch(API_URL + "/api/chaves/" + provedor, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token },
+    });
+  } catch (erro) {
+    feedbackApagarChave.textContent = "Não consegui falar com o servidor. Tente de novo.";
+    return;
+  }
+  if (resposta.status === 401) return sessaoExpirou();
+  if (resposta.status === 200 || resposta.status === 404) {
+    janelaApagarChave.close();
+    mensagemApi.textContent = "Chave do " + provedor + " apagada.";
+    await carregarChaves();
+  } else {
+    feedbackApagarChave.textContent = "Não deu pra apagar a chave. Tente de novo.";
+  }
+}
+
+cancelarApagarChave.addEventListener("click", () => {
+  janelaApagarChave.close();
+});
+
+confirmarApagarChave.addEventListener("click", async () => {
+  confirmarApagarChave.disabled = true;
+  await apagarChave(chaveParaApagar);
+  confirmarApagarChave.disabled = false;
+});
+
 async function carregarChaves() {
   const resposta = await fetch(API_URL + "/api/modelos", {
     method: "GET",
@@ -258,9 +295,28 @@ async function carregarChaves() {
       if (provedor.nome === "Tavily") {
         span.textContent = "Provedor para pesquisa";
       }
+      if (provedor.nome === "Cloudflare") {
+        span.textContent = "Provedor para imagens";
+      }
+      if (provedor.modelos.length === 0 && provedor.nome !== "Tavily" && provedor.nome !== "Cloudflare") {
+        span.textContent = "Não respondeu";
+      }
+
+      const apagar = document.createElement("button");
+      apagar.type = "button";
+      apagar.className = "botaoApagarChave";
+      apagar.textContent = "Apagar";
+      apagar.setAttribute("aria-label", "Apagar a chave do " + provedor.nome);
+      apagar.addEventListener("click", () => {
+        chaveParaApagar = provedor.nome;
+        document.getElementById("provedorApagarChave").textContent = provedor.nome;
+        feedbackApagarChave.textContent = "";
+        janelaApagarChave.showModal();
+      });
 
       listaChave.appendChild(strong);
       listaChave.appendChild(span);
+      listaChave.appendChild(apagar);
       listaChaves.appendChild(listaChave);
     }
   } else if (resposta.status === 400) {

@@ -1229,10 +1229,12 @@
 
 /* Cresce sozinho conforme a pessoa escreve (até 200px, depois rola) */
 #mensagem {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
-  max-height: 200px;
-  padding: 11px 0;
+  max-height: min(200px, 34dvh);
+  padding: 11px 12px 11px 0;
   border: 0;
   outline: none;
   resize: none;
@@ -1242,6 +1244,20 @@
   font-size: 15px;
   line-height: 1.5;
   field-sizing: content;
+}
+
+#mensagem:placeholder-shown {
+  flex-basis: 0;
+}
+
+.enviarMensagem:not(.gravando, .transcrevendo) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 0;
+}
+
+.Principal:not(.modoCaduceu) .ChatBot:has(#mensagens:empty):has(#tituloConversa:empty) #mensagem {
+  max-height: max(66px, min(200px, 50dvh - 220px));
 }
 
 #mensagem::placeholder {
@@ -1291,6 +1307,14 @@
 #enviar:focus-visible {
   outline: 2px solid var(--dourado);
   outline-offset: 3px;
+}
+
+#enviar.cancelar:not(:disabled)::before {
+  width: 14px;
+  height: 14px;
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 3px;
 }
 
 /* Aviso embaixo do campo: <p class="aviso">O Hermes pode errar...</p> */
@@ -3019,19 +3043,31 @@
   display: none;
 }
 
+.Principal.modoImagem #mensagens:empty {
+  flex: 0;
+  padding: 0;
+}
+
 .Principal.modoImagem #mensagens:empty + #atelie {
-  position: absolute;
-  top: calc(50% - 24px);
-  left: 50%;
-  display: grid;
-  justify-items: center;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  box-sizing: border-box;
   width: min(520px, 100% - 32px);
-  translate: -50% -50%;
+  min-height: 0;
+  padding: 16px 0;
+  overflow: hidden;
   text-align: center;
+  container-type: size;
 }
 
 #atelie::before {
   content: "";
+  flex-shrink: 0;
+  box-sizing: border-box;
   width: 212px;
   height: 152px;
   margin-bottom: 34px;
@@ -3097,15 +3133,17 @@
   animation-delay: 100ms;
 }
 
-@media (max-height: 640px) {
+@container (max-height: 390px) {
   #atelie::before {
-    display: none;
+    position: absolute;
+    visibility: hidden;
   }
 }
 
-@media (max-height: 420px) {
+@container (max-height: 185px) {
   #atelie :is(p, ul) {
-    display: none;
+    position: absolute;
+    visibility: hidden;
   }
 }
 
@@ -3814,7 +3852,24 @@
 /* Globo */
 .etiqueta.pesquisou {
   --icone-etiqueta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9s.8-6 3.8-9z'/%3E%3C/svg%3E");
-  margin: 2px 0 10px;
+}
+
+.mensagemAPI > .etiqueta {
+  display: inline-flex;
+  margin: 2px 6px 10px 0;
+  vertical-align: top;
+}
+
+.etiqueta.trocouCodigo {
+  --icone-etiqueta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 6-6 6 6 6'/%3E%3Cpath d='m16 6 6 6-6 6'/%3E%3C/svg%3E");
+}
+
+.etiqueta.trocouTexto {
+  --icone-etiqueta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h9'/%3E%3C/svg%3E");
+}
+
+.etiqueta.pensou {
+  --icone-etiqueta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='4.5' cy='4.5' r='2.6'/%3E%3Ccircle cx='12' cy='4.5' r='2.6'/%3E%3Ccircle cx='19.5' cy='4.5' r='2.6'/%3E%3Ccircle cx='12' cy='19.5' r='2.6'/%3E%3Cpath d='M5.5 7.5 10 17M12 7.5V16.5M18.5 7.5 14 17'/%3E%3C/svg%3E");
 }
 
 /* Foto: fica pra fora do balão, em cima dele */
@@ -4107,6 +4162,35 @@
   animation: aparecer-suave var(--tempo-normal) var(--curva-entrar) 4s both;
 }
 
+.avisoFlutuante {
+  position: absolute;
+  bottom: 128px;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid color-mix(in srgb, var(--dourado) 45%, var(--borda));
+  border-radius: 999px;
+  background: var(--superficie);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto);
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+  animation:
+    aparecer-suave var(--tempo-normal) var(--curva-entrar) backwards,
+    aviso-sumir var(--tempo-normal) ease 2.7s forwards;
+}
+
+@keyframes aviso-sumir {
+  to {
+    opacity: 0;
+  }
+}
+
 .palavra[style*="animation-delay"] {
   animation: palavra-surgir var(--tempo-normal) var(--curva-entrar) both;
 }
@@ -4394,5 +4478,592 @@
   }
   75% {
     background-size: 3px 6px, 3px 6px, 3px 12px, 3px 20px, 3px 14px;
+  }
+}
+
+.Principal {
+  --icone-caduceu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
+  --icone-caduceu-fino: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='0.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
+  --caduceu-espera: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2c46a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
+}
+
+:root[data-tema="claro"] .Principal {
+  --caduceu-espera: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23785a0e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema="escuro"]) .Principal {
+    --caduceu-espera: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23785a0e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3.4' r='1.3'/%3E%3Cpath d='M12 4.7V22'/%3E%3Cpath d='M12 6.5C10 4.8 6.5 4.5 4 5.5c2.2.4 4 1.3 5.2 2.6'/%3E%3Cpath d='M12 6.5c2-1.7 5.5-2 8-1-2.2.4-4 1.3-5.2 2.6'/%3E%3Cpath d='M9.5 10.2c1.6 1 3.4 1 5 2.2s-3.4 1.6-5 2.8 3.4 1.6 5 2.8'/%3E%3C/svg%3E");
+  }
+}
+
+.trocaModo {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 48px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border: 1px solid var(--borda);
+  border-radius: var(--canto-m);
+  background: var(--fundo);
+}
+
+.trocaModo::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  box-sizing: border-box;
+  width: calc(50% - 4px);
+  border: 1px solid var(--borda);
+  border-radius: var(--canto-p);
+  background:
+    linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--dourado) 55%, transparent) 50%, transparent 60%) 160% 0 / 250% 100% no-repeat,
+    radial-gradient(ellipse 85% 120% at 50% 110%, color-mix(in srgb, var(--dourado) var(--brilho-troca), transparent), transparent),
+    var(--superficie);
+  transition: translate 360ms var(--curva-mover), --brilho-troca 360ms ease, border-color 360ms ease, box-shadow 360ms ease;
+}
+
+@property --brilho-troca {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.trocaModo button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--canto-p);
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 360ms ease;
+}
+
+.trocaModo button:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+#botaoCaduceu {
+  color: var(--dourado-texto);
+}
+
+#botaoCaduceu::before {
+  content: "";
+  flex-shrink: 0;
+  width: 18px;
+  height: 22px;
+  background: var(--dourado-texto);
+  -webkit-mask: var(--icone-caduceu) center / contain no-repeat;
+  mask: var(--icone-caduceu) center / contain no-repeat;
+}
+
+.Principal:not(.modoCaduceu) #conversasNormais,
+.Principal.modoCaduceu #botaoCaduceu {
+  pointer-events: none;
+}
+
+.Principal:not(.modoCaduceu) #botaoCaduceu:hover,
+.Principal.modoCaduceu #conversasNormais:hover {
+  color: var(--texto);
+}
+
+.Principal.modoCaduceu .trocaModo::before {
+  --brilho-troca: 58%;
+  translate: 100% 0;
+  border-color: var(--dourado);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dourado) 32%, transparent);
+  animation: luz-troca 700ms 260ms ease-out backwards;
+}
+
+.Principal.modoCaduceu #conversasNormais {
+  color: var(--texto-2);
+}
+
+.Principal.modoCaduceu #botaoCaduceu {
+  color: var(--texto-forte);
+}
+
+.Principal.modoCaduceu #botaoCaduceu::before {
+  animation: caduceu-acordar 480ms 160ms var(--curva-entrar) backwards;
+}
+
+@keyframes luz-troca {
+  from {
+    background-position: 160% 0, 0 0, 0 0;
+  }
+  to {
+    background-position: -60% 0, 0 0, 0 0;
+  }
+}
+
+@keyframes caduceu-acordar {
+  from {
+    transform: rotateY(-180deg) scale(0.8);
+  }
+}
+
+#geradorImagem {
+  height: 40px;
+  overflow: hidden;
+  transition: height var(--tempo-normal) var(--curva-mover), min-height var(--tempo-normal) var(--curva-mover),
+    margin var(--tempo-normal) var(--curva-mover), opacity var(--tempo-rapido) ease, visibility 0s,
+    background-color 0.2s ease;
+}
+
+.Principal.modoCaduceu #geradorImagem {
+  height: 0;
+  min-height: 0;
+  margin-bottom: -2px;
+  opacity: 0;
+  visibility: hidden;
+  transition: height var(--tempo-normal) var(--curva-mover), min-height var(--tempo-normal) var(--curva-mover),
+    margin var(--tempo-normal) var(--curva-mover), opacity var(--tempo-rapido) ease, visibility 0s var(--tempo-normal);
+}
+
+.Principal.modoCaduceu #escolherModelo {
+  display: none;
+}
+
+.Principal:not(.modoCaduceu) #historico .pastaCaduceu,
+.Principal.modoCaduceu #historico .pasta:not(.pastaCaduceu) {
+  display: none;
+}
+
+.Principal.modoCaduceu #historico:not(.carregando):not(:has(.pastaCaduceu))::after {
+  content: "Suas conversas com o Caduceu vão aparecer aqui.";
+  display: block;
+  padding: 16px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+
+.Principal.modoCaduceu .Conversas {
+  background: var(--lateral-atelie);
+}
+
+.Principal.modoCaduceu .ChatBot {
+  --luz-atelie: 100%;
+  background:
+    radial-gradient(ellipse 60% 52% at 50% 0%, color-mix(in srgb, var(--luz-janela) var(--luz-atelie), transparent), transparent),
+    var(--fundo);
+}
+
+.Principal.modoCaduceu #provedorApi {
+  gap: 0;
+  border-color: color-mix(in srgb, var(--dourado) 55%, var(--borda));
+  font-size: 0;
+}
+
+.Principal.modoCaduceu #provedorApi::before {
+  width: 18px;
+  height: 20px;
+  margin-right: 7px;
+  border-radius: 0;
+  background: var(--dourado-texto);
+  -webkit-mask: var(--icone-caduceu) center / contain no-repeat;
+  mask: var(--icone-caduceu) center / contain no-repeat;
+}
+
+.Principal.modoCaduceu #provedorApi::after {
+  content: "Caduceu";
+  font-size: 14px;
+}
+
+.Principal.modoCaduceu .ChatBot:has(#mensagens:empty)::before,
+.Principal.modoCaduceu #mensagens:empty:not(.carregando)::before,
+.Principal.modoCaduceu #mensagens:empty::after {
+  content: none;
+}
+
+#telaCaduceu {
+  display: none;
+}
+
+.Principal.modoCaduceu #mensagens:empty:not(.carregando) {
+  flex: 0;
+  padding: 0;
+}
+
+.Principal.modoCaduceu #mensagens:empty:not(.carregando) ~ #telaCaduceu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  box-sizing: border-box;
+  width: min(640px, 100% - 32px);
+  min-height: 0;
+  padding: 16px 0;
+  overflow: hidden;
+  text-align: center;
+  container-type: size;
+}
+
+#telaCaduceu > * {
+  flex-shrink: 0;
+}
+
+#telaCaduceu::before {
+  content: "";
+  flex: 0 1 176px;
+  width: 132px;
+  min-height: 0;
+  margin-bottom: 32px;
+  background: var(--dourado-texto);
+  -webkit-mask: var(--icone-caduceu-fino) center / contain no-repeat;
+  mask: var(--icone-caduceu-fino) center / contain no-repeat;
+}
+
+#telaCaduceu h2 {
+  margin: 0 0 12px;
+  font-family: "Cinzel", serif;
+  font-size: clamp(20px, 5.6vw, 26px);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--texto);
+  text-wrap: balance;
+}
+
+#telaCaduceu p {
+  max-width: 460px;
+  margin: 0 0 28px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto-2);
+  text-wrap: balance;
+}
+
+#telaCaduceu dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  margin: 0;
+}
+
+#telaCaduceu dl > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 12px;
+}
+
+#telaCaduceu dl > div + div {
+  border-left: 1px solid var(--borda);
+}
+
+#telaCaduceu dt {
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dourado-texto);
+}
+
+#telaCaduceu dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--texto-2);
+  text-wrap: balance;
+}
+
+#telaCaduceu .etiquetaModo {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--dourado-texto);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+#telaCaduceu .semEtiqueta {
+  color: var(--texto-3);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+#telaCaduceu .dicaEtiqueta {
+  max-width: 100%;
+  margin: 22px 0 0;
+  font-size: 13px;
+}
+
+#telaCaduceu .dicaEtiqueta strong {
+  color: var(--texto);
+  font-weight: 500;
+}
+
+#telaCaduceu::before,
+#telaCaduceu > * {
+  animation: aparecer-suave var(--tempo-normal) var(--curva-entrar) both;
+}
+
+#telaCaduceu > :is(h2, p) {
+  animation-delay: 50ms;
+}
+
+#telaCaduceu > dl {
+  animation-delay: 100ms;
+}
+
+@media (max-width: 600px) {
+  #telaCaduceu dl {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 20px;
+  }
+
+  #telaCaduceu dl > div:nth-child(3) {
+    border-left: 0;
+  }
+}
+
+@container (max-height: 420px) {
+  #telaCaduceu::before {
+    margin-bottom: 20px;
+  }
+}
+
+@container (max-height: 330px) {
+  #telaCaduceu::before {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+
+@container (max-height: 250px) {
+  #telaCaduceu .dicaEtiqueta {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+
+@container (max-height: 210px) {
+  #telaCaduceu dl {
+    position: absolute;
+    visibility: hidden;
+  }
+
+  #telaCaduceu > p {
+    margin-bottom: 0;
+  }
+}
+
+@container (max-height: 85px) {
+  #telaCaduceu p {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+
+@container (max-width: 568px) and (max-height: 500px) {
+  #telaCaduceu::before {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+
+@container (max-width: 568px) and (max-height: 430px) {
+  #telaCaduceu .dicaEtiqueta {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+
+@container (max-width: 568px) and (max-height: 375px) {
+  #telaCaduceu dl {
+    position: absolute;
+    visibility: hidden;
+  }
+
+  #telaCaduceu > p {
+    margin-bottom: 0;
+  }
+}
+
+@container (max-width: 568px) and (max-height: 146px) {
+  #telaCaduceu p {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+
+@property --min-espera {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --seg-espera {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --brilho-espera {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.Principal.modoCaduceu #mensagens:has(> .mensagemUsuario:last-child)::before {
+  content: "";
+  order: 1;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  background: var(--caduceu-espera) center / contain no-repeat;
+  animation: caduceu-respirar 2.4s ease-in-out infinite;
+}
+
+@keyframes caduceu-respirar {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.Principal.modoCaduceu #mensagens:has(> .mensagemUsuario:last-child)::after {
+  --frase-espera: "Pensando há ";
+  --tempo-espera: counter(segundos) " s";
+  --contagem-espera:
+    contar-segundos 60s steps(60, end) infinite,
+    contar-minutos 3600s steps(60, end) infinite,
+    mostrar-minutos 1s 60s step-start forwards,
+    frases-caduceu 24s step-end infinite,
+    frases-demora 24s 168s step-end infinite;
+  counter-reset: minutos var(--min-espera) segundos var(--seg-espera);
+  content: var(--frase-espera) var(--tempo-espera);
+  order: 2;
+  margin-top: -46px;
+  margin-left: 40px;
+  padding: 0;
+  background: linear-gradient(
+    100deg,
+    var(--texto-2) 40%,
+    var(--dourado-claro) 48%,
+    var(--texto-forte) 50%,
+    var(--dourado-claro) 52%,
+    var(--texto-2) 60%
+  ) calc(100% - var(--brilho-espera)) 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  white-space: pre;
+  animation:
+    var(--contagem-espera),
+    trocar-frase 8s ease-in-out infinite,
+    brilho-espera 2.6s linear infinite;
+}
+
+@keyframes contar-segundos {
+  to {
+    --seg-espera: 60;
+  }
+}
+
+@keyframes contar-minutos {
+  to {
+    --min-espera: 60;
+  }
+}
+
+@keyframes mostrar-minutos {
+  to {
+    --tempo-espera: counter(minutos) " min " counter(segundos, decimal-leading-zero) " s";
+  }
+}
+
+@keyframes frases-caduceu {
+  0% {
+    --frase-espera: "Pensando há ";
+  }
+  33.333% {
+    --frase-espera: "Preparando a resposta há ";
+  }
+  66.666%, 100% {
+    --frase-espera: "Pode levar 3 min, já foram ";
+  }
+}
+
+@keyframes frases-demora {
+  0% {
+    --frase-espera: "Pensando há ";
+  }
+  33.333% {
+    --frase-espera: "Preparando a resposta há ";
+  }
+  66.666%, 100% {
+    --frase-espera: "Ainda pensando, já foram ";
+  }
+}
+
+@keyframes trocar-frase {
+  0%, 100% {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(7px);
+  }
+  7%, 93% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes brilho-espera {
+  to {
+    --brilho-espera: 100%;
+  }
+}
+
+.ChatBot:not(:has(#enviar.cancelar)) #mensagens#mensagens:has(> .mensagemUsuario:last-child)::before,
+.ChatBot:not(:has(#enviar.cancelar)) #mensagens#mensagens:has(> .mensagemUsuario:last-child)::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trocaModo::before,
+  .trocaModo button,
+  #geradorImagem,
+  .Principal.modoCaduceu #geradorImagem {
+    transition: none;
+  }
+
+  .Principal.modoCaduceu .trocaModo::before,
+  .Principal.modoCaduceu #botaoCaduceu::before {
+    animation: none;
+  }
+
+  .Principal.modoCaduceu #mensagens:has(> .mensagemUsuario:last-child)::before {
+    animation: none;
+  }
+
+  .Principal.modoCaduceu #mensagens:has(> .mensagemUsuario:last-child)::after {
+    animation: var(--contagem-espera) !important;
   }
 }

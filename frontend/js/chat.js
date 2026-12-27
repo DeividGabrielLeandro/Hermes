@@ -55,11 +55,12 @@ const novaConversa = document.getElementById("novaConversa");
 const historico = document.getElementById("historico");
 historico.classList.add("carregando");
 
-async function criarChat(id, modelo) {
+async function criarChat(id, modelo, modoCaduceu) {
   const usuario = {
     idConversa: id,
     modelo: modelo,
     provedor: listaModelos.selectedOptions[0].dataset.provedor,
+    modoCaduceu: modoCaduceu,
   };
   const jsonString = JSON.stringify(usuario, null, 2);
 
@@ -89,7 +90,7 @@ async function criarChat(id, modelo) {
   if (resposta.status === 401) return sessaoExpirou();
 }
 
-const titulosAntigos = {}; 
+const titulosAntigos = {};
 
 async function escreverTitulo(elemento, tituloAntigo, tituloNovo) {
   const conversaDoTitulo = idConversa;
@@ -209,6 +210,10 @@ async function carregarHistorico(email) {
       if (!pastas[nomePasta]) {
         const liPasta = document.createElement("li");
         liPasta.className = "pasta";
+        if(nomePasta === "Caduceu"){
+
+          liPasta.classList.add("pastaCaduceu");
+        }
 
         const details = document.createElement("details");
         details.open = true;
@@ -422,18 +427,46 @@ const enviar = document.getElementById("enviar");
 
 function mostrarMensagem(texto, classe, mensagemID) {
   // o banco guarda esse começo no texto; aqui ele sai do texto e vira a etiqueta em cima da mensagem
-  let etiqueta = null;
+  const etiquetas = [];
 
   if (classe === "mensagemAPI" && texto.startsWith("🔎 Pesquisou na internet")) {
     texto = texto.replace("🔎 Pesquisou na internet", "").trim();
-    etiqueta = document.createElement("span");
+    const etiqueta = document.createElement("span");
     etiqueta.className = "etiqueta pesquisou";
     etiqueta.textContent = "Pesquisou";
-  } else if (classe === "mensagemUsuario" && texto.startsWith("🖼️ Imagem enviada")) {
+    etiquetas.push(etiqueta);
+  }
+
+  if (classe === "mensagemUsuario" && texto.startsWith("🖼️ Imagem enviada")) {
     texto = texto.replace("🖼️ Imagem enviada", "").trim();
-    etiqueta = document.createElement("span");
+    const etiqueta = document.createElement("span");
     etiqueta.className = "etiqueta fotoAnexada";
     etiqueta.textContent = "Foto anexada";
+    etiquetas.push(etiqueta);
+  }
+
+  if (classe === "mensagemAPI" && texto.startsWith("🧠 Função pensar")) {
+    texto = texto.replace("🧠 Função pensar", "").trim();
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta pensou";
+    etiqueta.textContent = "Pensou";
+    etiquetas.push(etiqueta);
+  }
+
+  if (classe === "mensagemAPI" && texto.startsWith("💻 Modelo código")) {
+    texto = texto.replace("💻 Modelo código", "").trim();
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta trocouCodigo";
+    etiqueta.textContent = "Modelo código";
+    etiquetas.push(etiqueta);
+  }
+
+  if (classe === "mensagemAPI" && texto.startsWith("📝 Modelo texto")) {
+    texto = texto.replace("📝 Modelo texto", "").trim();
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta trocouTexto";
+    etiqueta.textContent = "Modelo texto";
+    etiquetas.push(etiqueta);
   }
 
   const Mensagem = document.createElement("p");
@@ -442,7 +475,7 @@ function mostrarMensagem(texto, classe, mensagemID) {
     hljs.highlightElement(bloco);
   }
   Mensagem.className = classe;
-  if (etiqueta) Mensagem.prepend(etiqueta);
+  Mensagem.prepend(...etiquetas);
   painel.appendChild(Mensagem);
   painel.scrollTop = painel.scrollHeight;
 
@@ -484,6 +517,17 @@ function mostrarMensagem(texto, classe, mensagemID) {
   });
 }
 
+function mostrarAviso(texto) {
+  document.querySelector(".avisoFlutuante")?.remove();
+
+  const aviso = document.createElement("p");
+  aviso.className = "avisoFlutuante";
+  aviso.textContent = texto;
+  document.querySelector(".ChatBot").appendChild(aviso);
+
+  setTimeout(() => aviso.remove(), 3000);
+}
+
 function separarPalavras(caixa) {
   for (let no of [...caixa.childNodes]) {
     if (no.nodeType === Node.TEXT_NODE) {
@@ -507,9 +551,7 @@ function separarPalavras(caixa) {
     }
   }
 }
-async function enviarJSON(textoMensagem, email, modelo, imagem) {
-  if (enviar.disabled) return;
-  enviar.disabled = true;
+async function enviarJSON(textoMensagem, email, modelo, imagem, signal, modoCaduceu) {
   const conversaDeOrigem = idConversa;
 
   const usuario = {
@@ -519,6 +561,7 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
     modelo: modelo,
     provedor: listaModelos.selectedOptions[0].dataset.provedor,
     imagem: imagem,
+    modoCaduceu: modoCaduceu,
   };
 
   const jsonString = JSON.stringify(usuario, null, 2);
@@ -532,9 +575,12 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
         Authorization: "Bearer " + token,
       },
       body: jsonString,
+      signal,
     });
   } catch (erro) {
-    // sem internet ou servidor acordando: avisa e devolve a mensagem pro campo
+    if (erro.name === "AbortError") {
+      throw erro;
+    }
     if (idConversa === conversaDeOrigem) {
       mostrarMensagem(
         "Não consegui falar com o servidor. Ele pode estar acordando: espere um minuto e envie de novo.",
@@ -544,7 +590,6 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
     }
     return;
   } finally {
-    enviar.disabled = false;
   }
 
   if (resposta.status === 200) {
@@ -584,14 +629,17 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
     let relogio = setInterval(() => {
       desenhar();
     }, 50);
-
-    while (true) {
-      const parte = await leitor.read();
-      if (parte.done) break;
-      const texto = decodificador.decode(parte.value, { stream: true });
-      mensagem += texto;
+    try {
+      while (true) {
+        const parte = await leitor.read();
+        if (parte.done) break;
+        const texto = decodificador.decode(parte.value, { stream: true });
+        mensagem += texto;
+      }
+    } finally {
+      clearInterval(relogio);
     }
-    clearInterval(relogio);
+
     desenhar();
 
     const ultima = horas[horas.length - 1] || 0;
@@ -612,69 +660,98 @@ async function enviarJSON(textoMensagem, email, modelo, imagem) {
 }
 
 mensagem.addEventListener("keydown", (evento) => {
-  if (evento.key === "Enter" && !evento.shiftKey) {
+  if (evento.key === "Enter" && enviar.classList.contains("cancelar")) {
+    return;
+  } else if (evento.key === "Enter" && !evento.shiftKey && !enviar.classList.contains("cancelar")) {
     evento.preventDefault();
     enviar.click();
   }
 });
 
+let controler = null;
 enviar.addEventListener("click", async (evento) => {
   evento.preventDefault();
-  if (mensagemEditando === true) {
-    if (!mensagem.value.trim()) {
-      return;
-    }
-    const deuCerto = await acaoMensagem(email, mensagemDoMenu);
-    if (!deuCerto) {
-      return;
-    }
-    barraEditando.hidden = true;
-    mensagemEditando = null;
-  }
 
-  if (modoImagem === true) {
+  try {
+    if (evento.key === "Enter" && enviar.classList.contains("cancelar")) return;
+
+    if (enviar.classList.contains("cancelar")) {
+      controler?.abort();
+      return;
+    }
+
+    controler = new AbortController();
+    const signal = controler.signal;
+
+    enviar.classList.add("cancelar");
+
+    if (mensagemEditando === true) {
+      if (!mensagem.value.trim()) {
+        return;
+      }
+      const deuCerto = await acaoMensagem(email, mensagemDoMenu);
+      if (!deuCerto) {
+        return;
+      }
+      barraEditando.hidden = true;
+      mensagemEditando = null;
+    }
+
+    if (modoImagem === true) {
+      const texto = mensagem.value.trim();
+      if (!texto) return;
+      mensagem.value = "";
+      mostrarMensagem(texto, "mensagemUsuario");
+      enviar.disabled = true;
+      const deuCerto = await criarImagem(texto);
+
+      if (!deuCerto && modoImagem) {
+        mostrarMensagem(
+          listaProvedores.includes("Cloudflare") || listaProvedores.includes("Pollinations")
+            ? "Não deu pra criar a imagem agora. Espere um pouco e tente de novo, ou mude a descrição."
+            : "Pra gerar imagens, cadastre uma chave grátis do Cloudflare na aba Chaves das [Configurações](configuracoes.html).",
+          "mensagemAPI",
+        );
+        mensagem.value = texto;
+      }
+      enviar.disabled = false;
+      return;
+    }
+
     const texto = mensagem.value.trim();
     if (!texto) return;
     mensagem.value = "";
-    mostrarMensagem(texto, "mensagemUsuario");
-    enviar.disabled = true;
-    const deuCerto = await criarImagem(texto);
+    mostrarMensagem(fotoEscolhida ? "🖼️ Imagem enviada\n\n" + texto : texto, "mensagemUsuario");
 
-    if (!deuCerto && modoImagem) {
+    if (!listaModelos.value) {
       mostrarMensagem(
-        listaProvedores.includes("Pollinations")
-          ? "Não deu pra criar a imagem agora. Espere um pouco e tente de novo, ou mude a descrição."
-          : "Pra gerar imagens, cadastre uma chave grátis do Pollinations na aba Chaves das [Configurações](configuracoes.html).",
+        "Pra conversar, cadastre pelo menos uma chave de API nas [Configurações](configuracoes.html).",
         "mensagemAPI",
       );
-      mensagem.value = texto;
+      return;
     }
-    enviar.disabled = false;
-    return;
+
+    if (idConversa === null) {
+      await criarChat(idConversa, listaModelos.value, modoAtivado);
+    }
+
+    let foto = fotoEscolhida;
+    fotoEscolhida = null;
+    escolherFoto.value = "";
+    anexarImagem.classList.remove("anexado");
+    await enviarJSON(texto, email, listaModelos.value, foto, signal, modoAtivado);
+
+    mensagemEditando = null;
+  } catch (erro) {
+    if (erro.name === "AbortError") {
+      mostrarAviso("Resposta cancelada.");
+      return;
+    }
+    mostrarMensagem("Não consegui falar com o servidor. Tente de novo.", "mensagemAPI");
+  } finally {
+    enviar.classList.remove("cancelar");
+    controler = null;
   }
-
-  const texto = mensagem.value.trim();
-  if (!texto) return;
-  mensagem.value = "";
-  mostrarMensagem(fotoEscolhida ? "🖼️ Imagem enviada\n\n" + texto : texto, "mensagemUsuario");
-
-  if (!listaModelos.value) {
-    mostrarMensagem(
-      "Pra conversar, cadastre pelo menos uma chave de API nas [Configurações](configuracoes.html).",
-      "mensagemAPI",
-    );
-    return;
-  }
-  if (idConversa === null) {
-    await criarChat(idConversa, listaModelos.value);
-  }
-  enviarJSON(texto, email, listaModelos.value, fotoEscolhida);
-
-  fotoEscolhida = null;
-  escolherFoto.value = ""; // deixa escolher a mesma imagem de novo
-  anexarImagem.classList.remove("anexado");
-
-  mensagemEditando = null;
 });
 
 // ============================================================
@@ -790,10 +867,10 @@ async function verModelos() {
     listaModelos.appendChild(grupoFavoritos);
 
     for (const provedor of dados.provedores) {
+      listaProvedores.push(provedor.nome);
       if (provedor.modelos.length === 0) continue;
       const grupo = document.createElement("optgroup");
       grupo.label = provedor.nome;
-      listaProvedores.push(provedor.nome);
 
       for (const modelo of provedor.modelos) {
         const opcao = document.createElement("option");
@@ -1054,11 +1131,11 @@ geradorImagem.addEventListener("click", (evento) => {
   mensagem.placeholder = "Descreva a imagem que você quer criar...";
   tirarDestaque();
 
-  const temProvedor = listaProvedores.includes("Pollinations");
+  const temProvedor = listaProvedores.includes("Cloudflare") || listaProvedores.includes("Pollinations");
 
   if (!temProvedor) {
     mostrarMensagem(
-      "Pra gerar imagens, você precisa de uma chave grátis do Pollinations. Pega em [enter.pollinations.ai](https://enter.pollinations.ai) e cola na aba Chaves das [Configurações](configuracoes.html).",
+      "Pra gerar imagens, você precisa de uma chave grátis do Cloudflare. O passo a passo está na aba Chaves aceitas das [Configurações](configuracoes.html).",
       "mensagemAPI",
     );
   }
@@ -1113,3 +1190,27 @@ escolherFoto.addEventListener("change", async (evento) => {
   fotoEscolhida = await prepararFoto(arquivo);
   anexarImagem.classList.add("anexado");
 });
+
+// ============================================================
+// Parte referente ao modo caduceu (o modelo que responde é trocado de acordo com a necessidade)
+// ============================================================
+
+const modoCadeceu = document.getElementById("botaoCaduceu");
+const conversasNormais = document.getElementById("conversasNormais");
+let modoAtivado = false;
+
+modoCadeceu.addEventListener("click", (evento) => {
+  principal.classList.add("modoCaduceu");
+
+  modoAtivado = true;;
+  novaConversa.click()
+});
+
+conversasNormais.addEventListener("click", (evento) => {
+  principal.classList.remove("modoCaduceu");
+
+  modoAtivado = false;
+  novaConversa.click()
+});
+
+
