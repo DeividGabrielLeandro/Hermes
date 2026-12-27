@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <img alt="Versão 2.13" src="https://img.shields.io/badge/vers%C3%A3o-2.13-D4AF37">
+  <img alt="Versão 3.0" src="https://img.shields.io/badge/vers%C3%A3o-3.0-D4AF37">
+  <img alt="Projeto concluído" src="https://img.shields.io/badge/projeto-conclu%C3%ADdo-2E7D32">
   <img alt=".NET 11" src="https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white">
   <img alt="ASP.NET Core" src="https://img.shields.io/badge/ASP.NET%20Core-Minimal%20API-512BD4">
   <img alt="C#" src="https://img.shields.io/badge/C%23-239120">
@@ -24,6 +25,8 @@
 
 <p align="center">
   <a href="https://hermes-b1r.pages.dev"><strong>Abrir o Hermes</strong></a>
+  ·
+  <a href="#modo-caduceu">Modo Caduceu</a>
   ·
   <a href="#rodando-localmente">Rodar localmente</a>
   ·
@@ -41,6 +44,9 @@
     <td align="center" colspan="2"><img src="docs/gifs/tema.gif" alt="Página inicial do Hermes trocando do tema escuro para o claro" width="760"><br><sub>Página inicial · tema escuro e claro</sub></td>
   </tr>
   <tr>
+    <td align="center" colspan="2"><img src="docs/gifs/caduceu.gif" alt="Modo Caduceu sendo aberto e uma mensagem enviada com a etiqueta PENSAR no começo" width="760"><br><sub>Modo Caduceu · a etiqueta <code>[PENSAR]</code> no começo da mensagem obriga o modo</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/gifs/pesquisa.gif" alt="Conversa nova aparecendo no histórico e a pergunta sobre o dólar respondida com pesquisa na internet" width="420"><br><sub>A IA pesquisa na internet quando precisa</sub></td>
     <td align="center"><img src="docs/gifs/codigo.gif" alt="Resposta com tabela e código surgindo palavra por palavra e o título da conversa sendo escrito" width="420"><br><sub>Resposta em tempo real, com tabela e código</sub></td>
   </tr>
@@ -50,7 +56,7 @@
   </tr>
 </table>
 
-> Gravados com dados de demonstração e respostas reais das IAs. O tempo de espera das respostas foi encurtado.
+> Gravados com dados de demonstração e respostas reais das IAs. O tempo de espera das respostas foi encurtado. O GIF do modo Caduceu mostra só o começo: a resposta do Pensar pode levar alguns minutos.
 
 ---
 
@@ -60,14 +66,15 @@ Hoje, quem usa IA no dia a dia vive pulando de site em site: uma pergunta no Cha
 
 O Hermes nasceu da ideia de **juntar tudo num lugar só**. O nome vem de Hermes, o mensageiro dos deuses gregos, que levava recados entre o Olimpo e o mundo dos homens. Aqui, o Hermes leva as suas mensagens até as IAs e guarda as conversas para você.
 
-O objetivo final vai além de um chat:
+O sonho desde o começo era ir além de um chat:
 
 - **Todas as conversas num ponto só**, sem precisar sair de um site para entrar em outro.
-- **Várias IAs ao mesmo tempo:** mandar uma mensagem para o Grok e, enquanto ele responde, mandar outra para o ChatGPT.
-- **IAs conversando entre si** para chegar a uma resposta melhor, como um consenso entre elas.
-- **Várias IAs no mesmo projeto:** colocar ChatGPT, Claude, Gemini e Grok para analisar um projeto juntos, cada um achando falhas e ideias diferentes, ou trabalhando juntos numa mesma tarefa.
+- **A IA certa para cada pedido**, sem o usuário precisar conhecer cada modelo.
+- **Várias IAs pensando na mesma pergunta**, para chegar a uma resposta melhor, como um conselho.
 
-A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico de conversas e uma estrutura segura para guardar chaves e mensagens. A **versão 2.0** abriu o Hermes para **vários provedores**: cada conversa pode usar um modelo diferente (Gemini, Groq ou NVIDIA), e o histórico fica separado em pastas por provedor. A **versão 2.5** deu **memória** ao Hermes: a IA lembra do começo de conversas longas e das suas outras conversas com o mesmo provedor, e o chat ficou mais confiável quando um provedor falha. A **versão 2.12** fechou o acabamento: respostas em tempo real, áudio, imagens, **pesquisa na internet**, tela de configurações e um visual novo. A **versão 2.13** deu movimento a ele: a conversa nova aparece na hora, o título se escreve sozinho e o chat, o gerador de imagens e as telas ganharam animações. Os próximos estágios estão no [Roadmap](#roadmap).
+A versão 3.0 chegou lá, com o [modo Caduceu](#modo-caduceu), e **fecha o projeto**. A ideia de várias IAs trabalhando juntas num mesmo projeto, cada uma com um papel, continua no **Hefesto**, outro projeto da Hyerofania.
+
+A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico de conversas e uma estrutura segura para guardar chaves e mensagens. A **versão 2.0** abriu o Hermes para **vários provedores**: cada conversa pode usar um modelo diferente (Gemini, Groq ou NVIDIA), e o histórico fica separado em pastas por provedor. A **versão 2.5** deu **memória** ao Hermes: a IA lembra do começo de conversas longas e das suas outras conversas com o mesmo provedor, e o chat ficou mais confiável quando um provedor falha. A **versão 2.12** fechou o acabamento: respostas em tempo real, áudio, imagens, **pesquisa na internet**, tela de configurações e um visual novo. A **versão 2.13** deu movimento a ele: a conversa nova aparece na hora, o título se escreve sozinho e o chat, o gerador de imagens e as telas ganharam animações. A **versão 3.0** trouxe o **modo Caduceu**, em que o Hermes escolhe a IA de cada resposta, o botão de parar e o gerador de imagens com o Cloudflare. O caminho completo está no [Roadmap](#roadmap).
 
 ## Para quem é
 
@@ -91,23 +98,72 @@ A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico 
 
 ### 💬 Chat
 
+- **[Modo Caduceu](#modo-caduceu):** você só escreve, e o Hermes escolhe a IA que vai responder
 - **Vários provedores no mesmo chat:** Gemini, Groq, NVIDIA, OpenRouter, OpenAI, Mistral e Cerebras
 - **Lista de modelos automática:** buscada direto em cada provedor, com **favoritos** e filtro no seletor
 - **Conversa nova na hora:** ela aparece no histórico assim que a mensagem é enviada, sem esperar a resposta
 - **Resposta em tempo real:** o texto surge palavra por palavra, enquanto a IA escreve
+- **Botão de parar:** enquanto a IA responde, o botão de enviar vira o de parar
 - **Pesquisa na internet:** a própria IA decide quando precisa pesquisar, e a resposta fica guardada com a marca de que ela pesquisou
 - **Áudio:** grave pelo microfone e o texto aparece na caixa de mensagem, com uma animação enquanto é transcrito
 - **Leitor de imagem:** anexe uma foto e pergunte sobre ela
-- **Gerador de imagem:** uma tela própria, com exemplos do que pedir e uma animação enquanto a imagem é criada; depois é só baixar
+- **Gerador de imagem:** uma tela própria, com exemplos do que pedir e uma animação enquanto a imagem é criada; depois é só baixar. Usa o Cloudflare e, se ele falhar, o Pollinations
 - **Editar e apagar** mensagens, e botão de copiar
 - **Escolha do modelo ao começar a conversa**; a conversa fica ligada a ele, e o modelo aparece no topo da tela
 - A IA diz qual modelo está usando, responde em português, no mesmo tom do usuário, e sabe o nome dele e a data e a hora de Brasília
 - Só fala do Hermes e do criador quando o usuário pergunta
 - **Memória em camadas** (veja abaixo): a IA lembra do que já foi conversado, mesmo em conversas longas
-- **Mais confiável:** se o provedor falhar, o Hermes tenta de novo até 3 vezes; se não der, o erro aparece no chat, o botão destrava e o texto volta para a caixa
+- **Mais confiável:** numa conversa com modelo fixo, se o provedor falhar, o Hermes tenta de novo até 3 vezes; se não der, o erro aparece no chat, o botão destrava e o texto volta para a caixa
 - Respostas com **Markdown**: títulos, negrito, listas e blocos de código com destaque de sintaxe
 - Avisos claros quando falta uma chave, acaba o crédito ou o limite por minuto é atingido
 - Envio com **Enter** e quebra de linha com **Shift + Enter**
+
+<a id="modo-caduceu"></a>
+
+### ⚕️ Modo Caduceu
+
+O caduceu é o bastão de Hermes. No topo da barra lateral, clique em **Caduceu** e escreva normalmente, sem escolher um modelo. Uma IA leve e rápida lê a mensagem e decide: responde ela mesma ou passa para um destes modos.
+
+| Etiqueta | O que acontece | Bom para |
+|---|---|---|
+| *(nenhuma)* | A IA leve responde ou escolhe um dos modos abaixo | O dia a dia: você só escreve |
+| `[CODIGO]` | Um modelo forte em programação assume a resposta | Criar, corrigir ou explicar código |
+| `[TEXTO]` | Um modelo que escreve melhor assume a resposta | Redação, carta, história ou revisão |
+| `[PENSAR]` | Três modelos analisam o pedido separados, e um quarto junta tudo numa resposta só | Decisões e perguntas difíceis, de qualquer assunto |
+
+#### Você também pode obrigar um modo
+
+Normalmente, **a IA escolhe o modo sozinha**. Se você quiser decidir, escreva a etiqueta **no começo da mensagem**. Ela é uma ordem: o Hermes vai direto para aquele modo, mesmo que a pergunta seja simples.
+
+```text
+[PENSAR] Vale mais a pena aprender C# ou JavaScript primeiro?
+```
+
+Sem o `[PENSAR]`, a IA leve poderia responder essa pergunta sozinha. Com ele, três IAs analisam e uma quarta junta as respostas.
+
+Os outros modos funcionam igual:
+
+```text
+[CODIGO] Faça um jogo da velha em HTML, CSS e JavaScript
+```
+
+```text
+[TEXTO] Escreva um e-mail pedindo uma vaga de estágio
+```
+
+- A etiqueta só vale **no começo** da mensagem e **dentro do modo Caduceu**.
+- Pode ser em minúscula e com acento: `[pensar]` e `[código]` também funcionam.
+- Vale só para aquela mensagem. Na próxima, a IA volta a escolher.
+- O `[PENSAR]` demora mais, às vezes alguns minutos, porque são quatro respostas, uma depois da outra.
+
+#### O que mais ele faz
+
+- **Mostra quem respondeu:** a resposta ganha uma marca, como "Pensou", "Modelo código" ou "Modelo texto"
+- **Troca de modelo quando um falha:** se um modelo der erro ou não responder, o Hermes tenta o próximo da lista, usando as chaves que você tem
+- **Mostra o tempo de espera** enquanto a resposta não chega
+- As conversas do modo ficam numa pasta própria no histórico
+
+> No Caduceu, a resposta aparece quando está pronta, e não enquanto é escrita. Quanto mais chaves de provedores diferentes você cadastrar, mais opções ele tem.
 
 ### 🧠 Memória
 
@@ -131,11 +187,13 @@ A **versão 1.0** foi a base: contas de usuário, chat com o Gemini, histórico 
 
 - Cada usuário cadastra as **próprias chaves**, uma por provedor, na aba Chaves das configurações
 - A aba **Chaves aceitas** mostra os provedores disponíveis
-- Além das IAs de conversa, aceita **Pollinations** (gerar imagens) e **Tavily** (pesquisar na internet)
-- O Hermes **reconhece o provedor pelo começo da chave** e libera os modelos dele; quando a chave não tem um começo próprio (Mistral), o usuário escolhe o provedor
+- Além das IAs de conversa, aceita **Cloudflare** (gerar imagens), **Pollinations** (conversar e gerar imagens) e **Tavily** (pesquisar na internet)
+- A chave do Cloudflare junta dois códigos, separados por dois pontos: `AccountID:token`. O passo a passo está na aba Chaves aceitas
+- O Hermes **reconhece o provedor pelo começo da chave** e libera os modelos dele; quando a chave não tem um começo próprio (Mistral e Cloudflare), o usuário escolhe o provedor
 - Uma chave nova do mesmo provedor substitui a antiga; o banco não aceita duas do mesmo provedor
+- **Apagar uma chave** quando quiser; as conversas continuam salvas
 - As chaves são **criptografadas** antes de ir para o banco, e a tela lista os provedores salvos e quantos modelos cada um libera
-- **Dica:** cadastre chaves de mais de um provedor. A memória também usa as suas chaves e, se um provedor falhar ou bater o limite grátis, passa para o próximo
+- **Dica:** cadastre chaves de mais de um provedor. A memória e o modo Caduceu também usam as suas chaves e, se um provedor falhar ou bater o limite grátis, passa para o próximo
 
 ### 🎨 Interface
 
@@ -163,6 +221,23 @@ flowchart LR
     E --> T["Resposta aparece na tela<br/>enquanto é escrita"]
     T --> F["Pergunta e resposta<br/>salvas criptografadas"]
     F --> R["Atualiza os resumos,<br/>se for a hora"]
+```
+
+No modo Caduceu, o caminho até a resposta é outro:
+
+```mermaid
+flowchart LR
+    A["Você envia<br/>a mensagem"] --> B{"Começa com<br/>uma etiqueta?"}
+    B -->|não| L["IA leve lê<br/>e escolhe"]
+    L -->|responde sozinha| R["Resposta"]
+    L -->|passa adiante| M{"Qual modo?"}
+    B -->|sim| M
+    M -->|CODIGO| C["Modelo<br/>de código"]
+    M -->|TEXTO| T["Modelo<br/>de texto"]
+    M -->|PENSAR| P["Três modelos analisam<br/>e um quarto junta"]
+    C --> R
+    T --> R
+    P --> R
 ```
 
 ## Segurança
@@ -197,7 +272,7 @@ flowchart LR
 | E-mail | API da Brevo, por HTTPS |
 | Inteligência artificial | Gemini, Groq, NVIDIA, OpenRouter, OpenAI, Mistral e Cerebras, todos pelo formato da API da OpenAI, com `HttpClient` |
 | Pesquisa na internet | Tavily |
-| Áudio e imagem | Whisper (Groq) para transcrever e Pollinations para gerar imagens |
+| Áudio e imagem | Whisper (Groq) para transcrever; Cloudflare Workers AI e Pollinations para gerar imagens |
 | Hospedagem | Front no Cloudflare Pages · API no Render, com Docker |
 | Controle de versão | Git e GitHub |
 | Assistente de desenvolvimento | Claude |
@@ -234,8 +309,10 @@ HERMES
         │   ├── RegrasResumo.cs       Prioridade de quem resume e os prompts
         │   ├── MemoriaServices.cs    Busca e salva os resumos e as mensagens novas
         │   └── ContextoServices.cs   Gera os resumos com a IA
+        ├── ModoCaduceu/
+        │   └── CaduceuServices.cs    Escolha do modo, troca de modelo e o Pensar
         ├── Provedores/
-        │   ├── ListaProvedores.cs    Provedores aceitos (prefixo e endereço) e filtros de modelos
+        │   ├── ListaProvedores.cs    Provedores aceitos, listas do Caduceu e filtros de modelos
         │   └── OpenAiServices.cs     Envio em streaming, pesquisa, áudio e imagem
         └── Dockerfile     Receita do container para o deploy
 ```
@@ -266,6 +343,20 @@ Um único método gera os três tipos: o que muda é quais mensagens ele lê, o 
 A instrução de sistema avisa a IA de que ela pode pesquisar. Quando precisa de uma informação atual, em vez de responder ela escreve `[PESQUISA]` e o que quer buscar. A API percebe essa marca logo no começo da resposta, não mostra ao usuário, pesquisa na Tavily e chama o mesmo modelo de novo, agora com o resultado. É a ideia do *tool calling*, feita à mão, e por isso funciona com modelos que não têm esse recurso.
 
 Para não entrar em repetição, cada mensagem só pode pesquisar uma vez.
+
+### O modo Caduceu
+
+A ideia da pesquisa cresceu e virou o Caduceu. A IA leve recebe a explicação de cada modo e, quando acha que outro modelo responde melhor, escreve só a etiqueta: `[CODIGO]`, `[TEXTO]` ou `[PENSAR]`. A API reconhece a etiqueta, chama o modelo indicado e entrega a resposta dele. Só pode haver **uma troca por mensagem**, para os modelos não ficarem passando o pedido um para o outro.
+
+A escolha é da IA, sem regra fixa. Mas ela pode errar, então a **etiqueta escrita pelo usuário vale mais**: a API confere o começo da mensagem antes de chamar qualquer modelo, tira a etiqueta do texto e vai direto para o modo pedido.
+
+No `[PENSAR]`, cada modelo tem uma função: o primeiro **resolve**, o segundo **revisa o pedido** procurando erros e o terceiro **tenta outro caminho**. O quarto recebe as três respostas e escreve a final.
+
+Cada modo tem uma **lista de modelos em ordem de preferência**. A API pula os provedores de que o usuário não tem chave e, quando um modelo falha, passa para o próximo. No Pensar, há também um limite de tempo para cada modelo, para um que travou não segurar os outros.
+
+### Parar a resposta
+
+Parar só no site não bastava: o servidor continuaria esperando a IA. No site, um `AbortController` cancela a requisição. Na API, um `CancellationToken` percebe que o navegador desistiu e cancela a chamada ao provedor também.
 
 ### Resposta em streaming
 
@@ -360,6 +451,8 @@ Antes do Hermes, eu programava em C# com banco de dados, mas nunca tinha feito u
 | **Autenticação** | Geração e validação de JWT, rotas protegidas e leitura das claims |
 | **Consumo de API** | Vários provedores no formato da OpenAI, histórico, instrução de sistema, montagem de JSON e tratamento de erros |
 | **Memória para IA** | Resumos acumulativos em camadas, gatilhos por quantidade e por horário, nova tentativa e troca de provedor quando um falha |
+| **Várias IAs juntas** | Um modelo decide quem responde, três analisam, outro junta, e a lista segue quando um falha |
+| **Cancelamento** | `AbortController` no site e `CancellationToken` na API |
 | **Pesquisa e ferramentas** | A IA pede uma ação, a API executa e devolve o resultado para ela |
 | **E-mail** | Envio de códigos pela API da Brevo, depois de descobrir que o Render bloqueia SMTP |
 | **Deploy** | Docker, Render, Cloudflare Pages, variáveis de ambiente e CORS |
@@ -377,7 +470,7 @@ Antes do Hermes, eu programava em C# com banco de dados, mas nunca tinha feito u
 
 ## Roadmap
 
-O Hermes vai crescer em estágios, cada um sendo uma versão que já funciona sozinha.
+O Hermes cresceu em estágios, cada um sendo uma versão que já funciona sozinha. Com a v3.0, o projeto está **concluído**.
 
 ### ✅ v1.0 — A base
 - [x] Contas com verificação de e-mail e recuperação de senha
@@ -401,7 +494,7 @@ O Hermes vai crescer em estágios, cada um sendo uma versão que já funciona so
 - [x] Resumos acumulativos, criptografados e feitos com a chave do usuário
 - [x] Troca de provedor quando o que faz o resumo falha
 
-### ✅ v2.6 a v2.13 — Acabamento (atual)
+### ✅ v2.6 a v2.13 — Acabamento
 - [x] **v2.6:** renomear e apagar conversas, título criado pela IA e botão de copiar
 - [x] **v2.7:** tela de configurações com perfil, memória e chaves
 - [x] **v2.8:** lista de modelos automática e página de chaves aceitas
@@ -411,26 +504,30 @@ O Hermes vai crescer em estágios, cada um sendo uma versão que já funciona so
 - [x] **v2.12:** termos de uso, apagar conta, login de 7 dias e visual novo
 - [x] **v2.13:** conversa nova na hora, título escrito letra por letra, novo gerador de imagem e animações
 
-### 🔜 v3.0 — Várias IAs numa conversa
-- [ ] A IA passa a vez para outra quando a tarefa combina mais com ela (código, texto, imagem), mantendo o contexto
-- [ ] Se um provedor falhar, outro assume e continua a resposta
-- [ ] Botão para parar a resposta
-- [ ] Modo conselho: várias IAs respondem a mesma pergunta e uma junta as respostas
+### ✅ v3.0 — Várias IAs numa conversa (atual)
+- [x] **Modo Caduceu:** uma IA leve responde ou passa para um modelo de código ou de texto, mantendo o contexto
+- [x] **Pensar:** três IAs analisam a mesma pergunta e uma quarta junta as respostas
+- [x] Etiquetas `[CODIGO]`, `[TEXTO]` e `[PENSAR]` para o usuário obrigar um modo
+- [x] No Caduceu, se um modelo falhar, o próximo da lista assume
+- [x] Marca de quem respondeu e tempo de espera
+- [x] Botão para parar a resposta
+- [x] Gerador de imagens com o Cloudflare
+- [x] Apagar uma chave de API
 
 A v3.0 fecha o Hermes. A ideia de várias IAs trabalhando juntas, cada uma com um papel, continua em outro projeto da Hyerofania: o **Hefesto**.
 
-### 💡 Ideias para depois
+### 💡 Ideias que ficaram de fora
+- [ ] O Caduceu também criar imagens (hoje, elas ficam na tela do gerador)
+- [ ] Trocar de provedor sozinho nas conversas com modelo fixo
 - [ ] Importar o histórico exportado do ChatGPT, Gemini e Claude
 - [ ] Um agente que responde pelo WhatsApp
-
-> **Observação:** o roadmap mostra a direção atual do Hermes. As prioridades podem mudar conforme novas necessidades e aprendizados surgirem.
 
 ---
 
 ## Versão
 
-**Versão atual:** `v2.13`<br>
-**Status:** no ar, a caminho da v3.0
+**Versão atual:** `v3.0`<br>
+**Status:** concluído e no ar
 
 ## Autor
 
