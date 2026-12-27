@@ -55,11 +55,12 @@ const novaConversa = document.getElementById("novaConversa");
 const historico = document.getElementById("historico");
 historico.classList.add("carregando");
 
-async function criarChat(id, modelo) {
+async function criarChat(id, modelo, modoCaduceu) {
   const usuario = {
     idConversa: id,
     modelo: modelo,
     provedor: listaModelos.selectedOptions[0].dataset.provedor,
+    modoCaduceu: modoCaduceu,
   };
   const jsonString = JSON.stringify(usuario, null, 2);
 
@@ -209,6 +210,10 @@ async function carregarHistorico(email) {
       if (!pastas[nomePasta]) {
         const liPasta = document.createElement("li");
         liPasta.className = "pasta";
+        if(nomePasta === "Caduceu"){
+
+          liPasta.classList.add("pastaCaduceu");
+        }
 
         const details = document.createElement("details");
         details.open = true;
@@ -422,18 +427,46 @@ const enviar = document.getElementById("enviar");
 
 function mostrarMensagem(texto, classe, mensagemID) {
   // o banco guarda esse começo no texto; aqui ele sai do texto e vira a etiqueta em cima da mensagem
-  let etiqueta = null;
+  const etiquetas = [];
 
   if (classe === "mensagemAPI" && texto.startsWith("🔎 Pesquisou na internet")) {
     texto = texto.replace("🔎 Pesquisou na internet", "").trim();
-    etiqueta = document.createElement("span");
+    const etiqueta = document.createElement("span");
     etiqueta.className = "etiqueta pesquisou";
     etiqueta.textContent = "Pesquisou";
-  } else if (classe === "mensagemUsuario" && texto.startsWith("🖼️ Imagem enviada")) {
+    etiquetas.push(etiqueta);
+  }
+
+  if (classe === "mensagemUsuario" && texto.startsWith("🖼️ Imagem enviada")) {
     texto = texto.replace("🖼️ Imagem enviada", "").trim();
-    etiqueta = document.createElement("span");
+    const etiqueta = document.createElement("span");
     etiqueta.className = "etiqueta fotoAnexada";
     etiqueta.textContent = "Foto anexada";
+    etiquetas.push(etiqueta);
+  }
+
+  if (classe === "mensagemAPI" && texto.startsWith("🧠 Função pensar")) {
+    texto = texto.replace("🧠 Função pensar", "").trim();
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta pensou";
+    etiqueta.textContent = "Pensou";
+    etiquetas.push(etiqueta);
+  }
+
+  if (classe === "mensagemAPI" && texto.startsWith("💻 Modelo código")) {
+    texto = texto.replace("💻 Modelo código", "").trim();
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta trocouCodigo";
+    etiqueta.textContent = "Modelo código";
+    etiquetas.push(etiqueta);
+  }
+
+  if (classe === "mensagemAPI" && texto.startsWith("📝 Modelo texto")) {
+    texto = texto.replace("📝 Modelo texto", "").trim();
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta trocouTexto";
+    etiqueta.textContent = "Modelo texto";
+    etiquetas.push(etiqueta);
   }
 
   const Mensagem = document.createElement("p");
@@ -442,7 +475,7 @@ function mostrarMensagem(texto, classe, mensagemID) {
     hljs.highlightElement(bloco);
   }
   Mensagem.className = classe;
-  if (etiqueta) Mensagem.prepend(etiqueta);
+  Mensagem.prepend(...etiquetas);
   painel.appendChild(Mensagem);
   painel.scrollTop = painel.scrollHeight;
 
@@ -518,7 +551,7 @@ function separarPalavras(caixa) {
     }
   }
 }
-async function enviarJSON(textoMensagem, email, modelo, imagem, signal) {
+async function enviarJSON(textoMensagem, email, modelo, imagem, signal, modoCaduceu) {
   const conversaDeOrigem = idConversa;
 
   const usuario = {
@@ -528,6 +561,7 @@ async function enviarJSON(textoMensagem, email, modelo, imagem, signal) {
     modelo: modelo,
     provedor: listaModelos.selectedOptions[0].dataset.provedor,
     imagem: imagem,
+    modoCaduceu: modoCaduceu,
   };
 
   const jsonString = JSON.stringify(usuario, null, 2);
@@ -597,11 +631,10 @@ async function enviarJSON(textoMensagem, email, modelo, imagem, signal) {
     }, 50);
     try {
       while (true) {
-          const parte = await leitor.read();
-          if (parte.done) break;
-          const texto = decodificador.decode(parte.value, { stream: true });
-          mensagem += texto;
-        
+        const parte = await leitor.read();
+        if (parte.done) break;
+        const texto = decodificador.decode(parte.value, { stream: true });
+        mensagem += texto;
       }
     } finally {
       clearInterval(relogio);
@@ -699,14 +732,14 @@ enviar.addEventListener("click", async (evento) => {
     }
 
     if (idConversa === null) {
-      await criarChat(idConversa, listaModelos.value);
+      await criarChat(idConversa, listaModelos.value, modoAtivado);
     }
 
     let foto = fotoEscolhida;
     fotoEscolhida = null;
     escolherFoto.value = "";
     anexarImagem.classList.remove("anexado");
-    await enviarJSON(texto, email, listaModelos.value, foto, signal);
+    await enviarJSON(texto, email, listaModelos.value, foto, signal, modoAtivado);
 
     mensagemEditando = null;
   } catch (erro) {
@@ -1157,3 +1190,27 @@ escolherFoto.addEventListener("change", async (evento) => {
   fotoEscolhida = await prepararFoto(arquivo);
   anexarImagem.classList.add("anexado");
 });
+
+// ============================================================
+// Parte referente ao modo caduceu (o modelo que responde é trocado de acordo com a necessidade)
+// ============================================================
+
+const modoCadeceu = document.getElementById("botaoCaduceu");
+const conversasNormais = document.getElementById("conversasNormais");
+let modoAtivado = false;
+
+modoCadeceu.addEventListener("click", (evento) => {
+  principal.classList.add("modoCaduceu");
+
+  modoAtivado = true;;
+  novaConversa.click()
+});
+
+conversasNormais.addEventListener("click", (evento) => {
+  principal.classList.remove("modoCaduceu");
+
+  modoAtivado = false;
+  novaConversa.click()
+});
+
+

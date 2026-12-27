@@ -10,6 +10,7 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Hermes.Api.Contexto;
 using Microsoft.Extensions.Caching.Memory;
+using Hermes.Api.ModoCaduceu;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +39,7 @@ builder.Services.AddScoped<ContextoServices>();
 builder.Services.AddScoped<ConfigMemoria>();
 builder.Services.AddScoped<MemoriaServices>();
 builder.Services.AddScoped<RegrasResumo>();
+builder.Services.AddScoped<CaduceuServices>();
 builder.Services.AddMemoryCache();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -211,7 +213,14 @@ app.MapPost("/api/auth/chat-bot/buscar", async (ClaimsPrincipal usuario, EnviarM
         conversa.IdConversa = conversaId;
         if (conversa.IdConversa == null)
         {
-            conversaId = await conversa.CriarConversa("Nova conversa", email, dados.Modelo, dados.Provedor);
+            if (dados.ModoCaduceu)
+            {
+                conversaId = await conversa.CriarConversa("Nova conversa", email, "caduceu", "Caduceu");
+            }
+            else
+            {
+                conversaId = await conversa.CriarConversa("Nova conversa", email, dados.Modelo, dados.Provedor);
+            }
             conversa.IdConversa = conversaId;
         }
         else if (!await conversa.ConversaPertence(conversa.IdConversa.Value, email))
@@ -233,7 +242,7 @@ app.MapPost("/api/auth/chat-bot/buscar", async (ClaimsPrincipal usuario, EnviarM
 }).RequireAuthorization();
 app.MapPost("/api/auth/chat-bot", async (ClaimsPrincipal usuario, EnviarMensagem dados, UsuarioServices usuarios,
 ConversaServices conversa, ChaveServices chave, OpenAiServices openIA, ContextoServices Contexto, ConfigMemoria config,
-MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
+MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext, CaduceuServices caduceu) =>
     {
         try
         {
@@ -258,7 +267,14 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
 
             if (conversaId == null)
             {
-                conversaId = await conversa.CriarConversa("Nova conversa", email, dados.Modelo, dados.Provedor);
+                if (dados.ModoCaduceu)
+                {
+                    conversaId = await conversa.CriarConversa("Nova conversa", email, "caduceu", "Caduceu");
+                }
+                else
+                {
+                    conversaId = await conversa.CriarConversa("Nova conversa", email, dados.Modelo, dados.Provedor);
+                }
                 conversa.IdConversa = conversaId;
             }
             else if (!await conversa.ConversaPertence(conversaId.Value, email))
@@ -277,17 +293,26 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
             if (infoModelo == null)
                 return Results.NotFound("Conversa não encontrada.");
 
-            // 3. A chave desse provedor
-            var chaveUsuario = await chave.ObterChave(email);
-            var chaveCerta = chaveUsuario.FirstOrDefault(c => c.Provedor == infoModelo.Provedor);
-            if (chaveCerta == null)
-                return Results.BadRequest("Você não tem uma chave salva para esse provedor.");
-            string apiKey = chaveCerta.Chave;
+            string apiKey = "";
+            string enderecoProvedor = "";
 
-            // 4. O endereço do provedor
-            var provedor = ListaProvedores.VerificarNome(chaveCerta.Provedor);
-            if (provedor == null)
-                return Results.BadRequest("Chave não reconhecida.");
+            var chaveUsuario = await chave.ObterChave(email);
+
+            if (!dados.ModoCaduceu)
+            {
+                // 3. A chave desse provedor
+                var chaveCerta = chaveUsuario.FirstOrDefault(c => c.Provedor == infoModelo.Provedor);
+                if (chaveCerta == null)
+                    return Results.BadRequest("Você não tem uma chave salva para esse provedor.");
+                apiKey = chaveCerta.Chave;
+
+                // 4. O endereço do provedor
+                var provedor = ListaProvedores.VerificarNome(chaveCerta.Provedor);
+                if (provedor == null)
+                    return Results.BadRequest("Chave não reconhecida.");
+                enderecoProvedor = provedor.Endpoint;
+            }
+
 
             // 5. Instrução + histórico
             bool temPesquisa = chaveUsuario.Any(c => c.Provedor == "Tavily");
@@ -324,9 +349,7 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
             {
                 try
                 {
-
-                    // Leitor de imagem
-                    string endpoint = provedor.Endpoint;
+                    string endpoint = enderecoProvedor; ;
                     string modelo = infoModelo.Modelo;
                     if (dados.Imagem != null)
                     {
@@ -349,13 +372,49 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                     contexto.Add(new MensagemResumo("user", dados.Mensagem, null));
                     contexto.Insert(0, new MensagemResumo("system", instrucao, null));
 
-                    await foreach (var pedaco in openIA.Enviar(endpoint, apiKey, modelo, contexto, email, dados.Imagem, httpContext.RequestAborted))
+                    if (!dados.ModoCaduceu)
                     {
-                        resposta += pedaco;
-                        await httpContext.Response.WriteAsync(pedaco);
-                        await httpContext.Response.Body.FlushAsync();
+                        await foreach (var pedaco in openIA.Enviar(endpoint, apiKey, modelo, contexto, email, dados.Imagem, httpContext.RequestAborted))
+                        {
+                            resposta += pedaco;
+                            await httpContext.Response.WriteAsync(pedaco);
+                            await httpContext.Response.Body.FlushAsync();
 
+                        }
                     }
+                    else if (dados.ModoCaduceu)
+                    {
+                        foreach (var item in ListaProvedores.ModelosLeves)
+                        {
+                            var chaveLeitor = chaveUsuario.FirstOrDefault(c => c.Provedor == item.Nome);
+                            if (chaveLeitor == null) continue;
+
+                            var mensagemInstrucao = new MensagemResumo("system", instrucao, null);
+
+                            try
+                            {
+                                var resp = await caduceu.Enviar(item.Endpoint, chaveLeitor.Chave, item.Modelo, contexto, email, dados.Imagem, httpContext.RequestAborted);
+                                if (!string.IsNullOrWhiteSpace(resp))
+                                    resposta = resp;
+
+                                if (!string.IsNullOrWhiteSpace(resposta))
+                                {
+
+                                    await httpContext.Response.WriteAsync(resposta);
+                                    break;
+                                }
+                            }
+                            catch (Exception ex) when (!httpContext.RequestAborted.IsCancellationRequested)
+                            {
+                                Console.WriteLine($"[{item.Nome} {item.Modelo}: {ex.Message}]");
+                            }
+
+
+                        }
+                        if (string.IsNullOrWhiteSpace(resposta))
+                            throw new Exception("Nenhum modelo leve respondeu.");
+                    }
+
 
                 }
                 catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)
@@ -383,7 +442,26 @@ MemoriaServices memoria, RegrasResumo resumo, HttpContext httpContext) =>
                 string textoSalvo = dados.Imagem != null ? "🖼️ Imagem enviada\n\n" + dados.Mensagem : dados.Mensagem;
                 await conversa.SalvarMensagem(conversaId.Value, "user", textoSalvo);
 
-                string respostaSalva = openIA.Pesquisou ? "🔎 Pesquisou na internet\n\n" + resposta : resposta;
+                string respostaSalva = "";
+                if (openIA.Pesquisou || caduceu.Pesquisou)
+                {
+                    respostaSalva += "🔎 Pesquisou na internet\n\n";
+                }
+                if (caduceu.jaPensou)
+                {
+                    respostaSalva += "🧠 Função pensar\n\n";
+                }
+                if (caduceu.jaTrocouCodigo)
+                {
+                    respostaSalva += "💻 Modelo código\n\n";
+                }
+                if (caduceu.jaTrocouTexto)
+                {
+                    respostaSalva += "📝 Modelo texto\n\n";
+                }
+
+                respostaSalva += resposta;
+
                 await conversa.SalvarMensagem(conversaId.Value, "model", respostaSalva);
 
                 foreach (var nome in resumo.PrioridadeResumo)

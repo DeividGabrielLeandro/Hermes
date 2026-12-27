@@ -50,6 +50,66 @@ namespace Hermes.Api.Provedores
     "gptimage-large",
     "kontext",
 };
+        public static readonly List<ProvedorContexto> ModelosLeves = new()
+{
+    new("Groq",         "openai/gpt-oss-20b",                      "gsk_",   "https://api.groq.com/openai/v1"),
+    new("Gemini",       "gemini-3.5-flash-lite",                   "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("Cerebras",     "gpt-oss-120b",                            "csk-",   "https://api.cerebras.ai/v1"),
+    new("Mistral",      "mistral-small-latest",                    "",       "https://api.mistral.ai/v1"),
+    new("NVIDIA",       "nvidia/nemotron-3.5-lightning-30b-a3b",   "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("OpenRouter",   "nvidia/nemotron-3.5-lightning:free",      "sk-or-", "https://openrouter.ai/api/v1"),
+    new("OpenRouter",   "openrouter/free",                         "sk-or-", "https://openrouter.ai/api/v1"),
+    new("Groq",         "openai/gpt-oss-120b",                     "gsk_",   "https://api.groq.com/openai/v1"),
+    new("Gemini",       "gemini-3.1-flash-lite",                   "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("Cerebras",     "qwen-3.8-27b",                            "csk-",   "https://api.cerebras.ai/v1"),
+    new("Mistral",      "mistral-5-nano",                          "",       "https://api.mistral.ai/v1"),
+    new("NVIDIA",       "minimaxai/minimax-m3.1-flash",            "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("NVIDIA",       "z-ai/glm-5.3-flash",                      "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("OpenRouter",   "google/gemma-4-26b-a4b-it:free",          "sk-or-", "https://openrouter.ai/api/v1"),
+    new("Pollinations", "openai/gpt-oss-20b",                      "sk_",    "https://gen.pollinations.ai/v1"),
+    new("Pollinations", "google/gemini-3.5-flash-lite",            "sk_",    "https://gen.pollinations.ai/v1"),
+    new("OpenAI",       "gpt-4.1-mini",                            "sk-",    "https://api.openai.com/v1"),
+};
+        public static readonly List<ProvedorContexto> ModelosCodigo = new()
+{
+    new("Gemini",       "gemini-3.8-flash",                        "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("Groq",         "openai/gpt-oss-120b",                     "gsk_",   "https://api.groq.com/openai/v1"),
+    new("Cerebras",     "gpt-oss-120b",                            "csk-",   "https://api.cerebras.ai/v1"),
+    new("Mistral",      "mistral-5-flash",                         "",       "https://api.mistral.ai/v1"),
+    new("NVIDIA",       "z-ai/glm-5.3-flash",                      "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("OpenRouter",   "z-ai/glm-5.3:free",                       "sk-or-", "https://openrouter.ai/api/v1"),
+    new("OpenRouter",   "openrouter/free",                         "sk-or-", "https://openrouter.ai/api/v1"),
+    new("Gemini",       "gemini-3.6-flash",                        "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("Groq",         "qwen/qwen3.8-27b",                        "gsk_",   "https://api.groq.com/openai/v1"),
+    new("Cerebras",     "qwen-3.8-27b",                            "csk-",   "https://api.cerebras.ai/v1"),
+    new("Mistral",      "mistral-large-4-0",                       "",       "https://api.mistral.ai/v1"),
+    new("NVIDIA",       "moonshotai/kimi-k3.1-pro",                "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("NVIDIA",       "poolside/laguna-xs-2.1",                  "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("NVIDIA",       "nvidia/nemotron-3-ultra-550b-a55b",       "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("Pollinations", "qwen/qwen3-coder-next",                   "sk_",    "https://gen.pollinations.ai/v1"),
+    new("Pollinations", "moonshotai/kimi-k2.7-code",               "sk_",    "https://gen.pollinations.ai/v1"),
+    new("OpenAI",       "gpt-4.1",                                 "sk-",    "https://api.openai.com/v1"),
+};
+        public static readonly List<ProvedorContexto> ModelosTexto = new()
+{
+    new("Gemini",       "gemini-3.8-flash",                        "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("Mistral",      "mistral-large-4-0",                       "",       "https://api.mistral.ai/v1"),
+    new("Groq",         "openai/gpt-oss-120b",                     "gsk_",   "https://api.groq.com/openai/v1"),
+    new("OpenRouter",   "z-ai/glm-5.3:free",                       "sk-or-", "https://openrouter.ai/api/v1"),
+    new("NVIDIA",       "moonshotai/kimi-k3.1-pro",                "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("Cerebras",     "gpt-oss-120b",                            "csk-",   "https://api.cerebras.ai/v1"),
+    new("Gemini",       "gemini-3.6-flash",                        "AQ.",    "https://generativelanguage.googleapis.com/v1beta/openai"),
+    new("Mistral",      "mistral-5-flash",                         "",       "https://api.mistral.ai/v1"),
+    new("Groq",         "qwen/qwen3.8-27b",                        "gsk_",   "https://api.groq.com/openai/v1"),
+    new("OpenRouter",   "google/gemma-4-31b-it:free",              "sk-or-", "https://openrouter.ai/api/v1"),
+    new("OpenRouter",   "openrouter/free",                         "sk-or-", "https://openrouter.ai/api/v1"),
+    new("NVIDIA",       "z-ai/glm-5.3-flash",                      "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("NVIDIA",       "nvidia/nemotron-3-ultra-550b-a55b",       "nvapi-", "https://integrate.api.nvidia.com/v1"),
+    new("Cerebras",     "qwen-3.8-27b",                            "csk-",   "https://api.cerebras.ai/v1"),
+    new("Pollinations", "mistralai/mistral-large-4",               "sk_",    "https://gen.pollinations.ai/v1"),
+    new("Pollinations", "moonshotai/kimi-k3.1-pro",                "sk_",    "https://gen.pollinations.ai/v1"),
+    new("OpenAI",       "gpt-4.1",                                 "sk-",    "https://api.openai.com/v1"),
+};
         public static readonly List<ProvedorContexto> ModelosLeitor = new()
 {
     new("Gemini",       "gemini-3.5-flash-lite",                     "AQ.",  "https://generativelanguage.googleapis.com/v1beta/openai"),
