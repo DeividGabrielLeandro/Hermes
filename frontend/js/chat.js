@@ -707,9 +707,9 @@ enviar.addEventListener("click", async (evento) => {
 
       if (!deuCerto && modoImagem) {
         mostrarMensagem(
-          listaProvedores.includes("Pollinations")
+          listaProvedores.includes("Cloudflare") || listaProvedores.includes("Pollinations")
             ? "Não deu pra criar a imagem agora. Espere um pouco e tente de novo, ou mude a descrição."
-            : "Pra gerar imagens, cadastre uma chave grátis do Pollinations na aba Chaves das [Configurações](configuracoes.html).",
+            : "Pra gerar imagens, cadastre uma chave grátis do Cloudflare na aba Chaves das [Configurações](configuracoes.html).",
           "mensagemAPI",
         );
         mensagem.value = texto;
@@ -867,10 +867,10 @@ async function verModelos() {
     listaModelos.appendChild(grupoFavoritos);
 
     for (const provedor of dados.provedores) {
+      listaProvedores.push(provedor.nome);
       if (provedor.modelos.length === 0) continue;
       const grupo = document.createElement("optgroup");
       grupo.label = provedor.nome;
-      listaProvedores.push(provedor.nome);
 
       for (const modelo of provedor.modelos) {
         const opcao = document.createElement("option");
@@ -1131,11 +1131,11 @@ geradorImagem.addEventListener("click", (evento) => {
   mensagem.placeholder = "Descreva a imagem que você quer criar...";
   tirarDestaque();
 
-  const temProvedor = listaProvedores.includes("Pollinations");
+  const temProvedor = listaProvedores.includes("Cloudflare") || listaProvedores.includes("Pollinations");
 
   if (!temProvedor) {
     mostrarMensagem(
-      "Pra gerar imagens, você precisa de uma chave grátis do Pollinations. Pega em [enter.pollinations.ai](https://enter.pollinations.ai) e cola na aba Chaves das [Configurações](configuracoes.html).",
+      "Pra gerar imagens, você precisa de uma chave grátis do Cloudflare. O passo a passo está na aba Chaves aceitas das [Configurações](configuracoes.html).",
       "mensagemAPI",
     );
   }

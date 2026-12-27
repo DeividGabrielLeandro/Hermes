@@ -752,6 +752,11 @@ app.MapGet("/api/modelos", async (ClaimsPrincipal usuario, UsuarioServices usuar
                 provedores.Add(Provedores);
                 continue;
             }
+            if (Provedores.Nome == "Cloudflare")
+            {
+                provedores.Add(Provedores);
+                continue;
+            }
             List<string>? modelos = null;
             try
             {
@@ -859,22 +864,37 @@ app.MapPost("/api/imagem", async (ClaimsPrincipal usuario, ChaveServices chave, 
         string email = usuario.FindFirst("email")!.Value;
 
         var chaveUsuario = await chave.ObterChave(email);
-        var chaves = chaveUsuario.FirstOrDefault(c => c.Provedor == "Pollinations");
-        if (chaves == null) return Results.BadRequest("Você precisa cadastrar uma chave do Pollinations.");
+        var chavesPolli = chaveUsuario.FirstOrDefault(c => c.Provedor == "Pollinations");
+        var chavescloudflare  = chaveUsuario.FirstOrDefault(c => c.Provedor == "Cloudflare");
+        if (chavesPolli == null && chavescloudflare == null) return Results.BadRequest("Você precisa cadastrar uma chave do Pollinations ou do CloudFlare.");
 
-        var provedor = ListaProvedores.VerificarNome(chaves.Provedor);
-        if (provedor == null) return Results.BadRequest("Chave não reconhecida.");
+      
 
-        foreach (var modelo in ListaProvedores.ModelosImagem)
+        if (chavescloudflare != null)
         {
             try
             {
-                imagem = await openAi.GerarImagem(chaves.Chave, modelo, img.Prompt);
-                break;
+                var partes = chavescloudflare.Chave.Split(':');
+                imagem = await openAi.GerarImagemCloudFlare(partes[0], "flux-1-schnell", img.Prompt, partes[1]);
             }
             catch (Exception ex)
             {
                 System.Console.WriteLine(ex.Message);
+            }
+        }
+        if (imagem == "" && chavesPolli != null)
+        {
+            foreach (var modelo in ListaProvedores.ModelosImagem)
+            {
+                try
+                {
+                    imagem = await openAi.GerarImagemPolli(chavesPolli.Chave, modelo, img.Prompt);
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    System.Console.WriteLine(ex.Message);
+                }
             }
         }
 

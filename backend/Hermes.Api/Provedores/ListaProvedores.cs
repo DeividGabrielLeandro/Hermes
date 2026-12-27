@@ -29,6 +29,8 @@ namespace Hermes.Api.Provedores
 
         new("Pollinations", "sk_", "https://gen.pollinations.ai/v1", new()),
 
+        new("Cloudflare", null, "https://api.cloudflare.com/client/v4/accounts", new()),
+
         new("Tavily", "tvly-", "https://api.tavily.com/search", new()),
     };
         public static readonly List<ProvedorContexto> ModelosContexto = new()

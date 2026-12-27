@@ -181,7 +181,7 @@ namespace Hermes.Api.Provedores
             using var doc = JsonDocument.Parse(json);
             return doc.RootElement.GetProperty("text").GetString()!;
         }
-        public async Task<string> GerarImagem(string chave, string modelo, string prompt)
+        public async Task<string> GerarImagemPolli(string chave, string modelo, string prompt)
         {
             string texto = Uri.EscapeDataString(prompt);
             string endereco = "https://gen.pollinations.ai/image/" + texto + "?model=" + Uri.EscapeDataString(modelo) + "&safe=nsfw&seed=" + Random.Shared.Next();
@@ -206,6 +206,40 @@ namespace Hermes.Api.Provedores
 
             string b64 = Convert.ToBase64String(bytes);
             return "data:" + tipo + ";base64," + b64;
+        }
+        public async Task<string> GerarImagemCloudFlare(string chave, string modelo, string prompt, string apiToken)
+        {
+            HttpClient client = new HttpClient();
+            string endereco = $"https://api.cloudflare.com/client/v4/accounts/{chave}/ai/run/@cf/black-forest-labs/flux-1-schnell";
+
+            client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", apiToken);
+
+            var body = new
+            {
+                prompt = prompt,
+                steps = 4
+            };
+
+            var json = JsonSerializer.Serialize(body);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            var request = new HttpRequestMessage(HttpMethod.Post, endereco)
+            {
+                Content = content
+            };
+
+            var resposta = await client.SendAsync(request);
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                string erro = await resposta.Content.ReadAsStringAsync();
+                throw new Exception($"O provedor recusou ({(int)resposta.StatusCode}): {erro}");
+            }
+
+            string jsonResposta = await resposta.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(jsonResposta);
+            return "data:image/jpeg;base64," + doc.RootElement.GetProperty("result").GetProperty("image").GetString()!;
         }
 
         public async Task<string> Pesquisar(string busca, string apiKey, string Endpoint)

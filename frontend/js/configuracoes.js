@@ -258,6 +258,9 @@ async function carregarChaves() {
       if (provedor.nome === "Tavily") {
         span.textContent = "Provedor para pesquisa";
       }
+      if (provedor.nome === "Cloudflare") {
+        span.textContent = "Provedor para imagens";
+      }
 
       listaChave.appendChild(strong);
       listaChave.appendChild(span);

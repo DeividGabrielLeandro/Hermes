@@ -196,7 +196,7 @@
               conversas continuam sendo lembradas.
               <br />
               <strong>Provedores aceitos:</strong>
-              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Mistral, além da Tavily, que libera a pesquisa na internet.
+              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Mistral, além do Cloudflare, que gera imagens, e da Tavily, que libera a pesquisa na internet.
             </p>
           </div>
           <label for="novaChave">Nova chave</label>
@@ -212,8 +212,8 @@
           <div class="selecionarModelo">
             <label for="selecionarProvedor">Provedor</label>
             <p class="ajudaProvedor">
-              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Tavily são reconhecidos sozinhos pelo começo da chave. A Mistral não
-              tem um começo fixo, então você escolhe ela na lista.
+              NVIDIA, Groq, Gemini, OpenRouter, Pollinations, OpenAI, Cerebras e Tavily são reconhecidos sozinhos pelo começo da chave. A Mistral e o
+              Cloudflare não têm um começo fixo, então você escolhe na lista.
             </p>
             <select id="selecionarProvedor" name="provedor"></select>
           </div>
@@ -348,6 +348,37 @@
           </ol>
           <a class="linkChave" href="https://enter.pollinations.ai" target="_blank" rel="noopener noreferrer">
             Abrir o Pollinations
+          </a>
+        </article>
+
+        <article class="cartao cartaoProvedor">
+          <div class="topoProvedor">
+            <h3>Cloudflare</h3>
+            <span class="selo seloGratis">Cota grátis</span>
+          </div>
+          <p class="resumoProvedor">
+            Não é um modelo de chat: é a chave que gera imagens no Hermes. A conta tem uma cota grátis que renova todo
+            dia. Ela usa dois códigos, o Account ID e o token, colados juntos no mesmo campo.
+          </p>
+          <ol class="passos">
+            <li>Crie uma conta no Cloudflare, abra <strong>Workers AI</strong> e clique em <strong>Use REST API</strong>.</li>
+            <li>
+              Clique em <strong>Create a Workers AI API Token</strong>, depois em <strong>Create API Token</strong>, e
+              copie o token. Ele já vem com a permissão certa.
+            </li>
+            <li>Na mesma tela, copie o <strong>Account ID</strong>.</li>
+            <li>
+              Na aba Chaves, cole os dois separados por dois pontos, sem espaço: <code>AccountID:token</code>. Depois
+              escolha <strong>Cloudflare</strong> na lista.
+            </li>
+          </ol>
+          <a
+            class="linkChave"
+            href="https://dash.cloudflare.com/?to=/:account/ai/workers-ai"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Abrir o Workers AI
           </a>
         </article>
 
